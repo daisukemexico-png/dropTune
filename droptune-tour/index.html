@@ -8,6 +8,7 @@
 <meta property="og:title" content="彗星♪dropTune 1st TOUR -Caerublazia-">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/flyer-tokyo.jpg">
+<link rel="icon" href="img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,7 +43,7 @@ a{color:inherit}
 .hd{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;
   padding:12px clamp(16px,4vw,40px);transition:background .3s,box-shadow .3s}
 .hd.is-solid{background:rgba(243,248,252,.9);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--silver)}
-.hd__logo{font-weight:700;font-size:16px;text-decoration:none;color:var(--steel);letter-spacing:.02em}
+.hd__logo img{height:30px;width:auto}
 .hd__nav{display:flex;gap:clamp(14px,2.4vw,30px)}
 .hd__nav a{font-family:var(--serif);font-size:15px;font-weight:500;text-decoration:none;color:var(--steel);letter-spacing:.08em}
 .hd__nav a:hover{color:var(--sapphire)}
@@ -64,7 +65,9 @@ a{color:inherit}
 .kv__photo img{width:100%;aspect-ratio:1214/752;object-fit:cover}
 .kv__body{position:relative;margin-top:clamp(28px,4vw,44px)}
 .kv__group{font-weight:700;font-size:clamp(16px,2.2vw,22px);color:var(--steel);letter-spacing:.04em}
-.kv__group span{font-family:var(--serif);font-weight:500;margin-left:.6em;letter-spacing:.06em}
+.kv__group{display:flex;align-items:flex-end;justify-content:center;gap:.8em;flex-wrap:wrap}
+.kv__group img{width:clamp(220px,30vw,360px)}
+.kv__group span{font-family:var(--serif);font-weight:500;font-size:clamp(20px,2.6vw,30px);letter-spacing:.06em;line-height:1;padding-bottom:.35em}
 .kv__title{font-family:var(--script);font-weight:400;color:var(--steel);font-size:clamp(64px,12vw,150px);line-height:1.05;margin:.05em 0 .1em;
   text-shadow:0 2px 0 rgba(255,255,255,.9)}
 .kv__title .dash{font-family:var(--serif);font-size:.4em;vertical-align:.45em;margin:0 .15em;opacity:.8}
@@ -186,7 +189,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 .notes li{margin-left:1.2em;margin-bottom:6px}
 .share{text-align:center;margin-top:48px}
 .ft{text-align:center;padding:56px 20px;font-size:13px;color:var(--mute);border-top:1px solid var(--silver);background:rgba(255,255,255,.6)}
-.ft__logo{font-size:22px;font-weight:700;color:var(--steel);margin-bottom:2px}
+.ft__logo{margin:0 auto 22px;width:min(300px,70vw)}
 .ft__sub{font-family:var(--script);font-size:26px;color:var(--steel);margin-bottom:20px;line-height:1}
 .ft dl{display:grid;gap:2px;margin-bottom:18px}
 .ft dt{display:inline;margin-right:8px}
@@ -203,7 +206,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 <body>
 
 <header class="hd" id="hd">
-  <a class="hd__logo" href="#top">彗星♪dropTune</a>
+  <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"></a>
   <nav class="hd__nav" aria-label="ページ内メニュー">
     <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a>
   </nav>
@@ -218,7 +221,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <img src="img/kv-members.jpg" alt="彗星♪dropTune メンバー5人" width="1214" height="752">
     </div>
     <div class="kv__body">
-      <p class="kv__group">彗星♪dropTune<span>1st TOUR</span></p>
+      <p class="kv__group"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"><span>1st TOUR</span></p>
       <h1 class="kv__title"><span class="dash">—</span>Caerublazia<span class="dash">—</span></h1>
       <p><span class="ribbon">東名阪ツアー</span></p>
       <ul class="kv__dates" id="kvDates"></ul>
@@ -314,8 +317,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 </main>
 
 <footer class="ft">
-  <p class="ft__logo">彗星♪dropTune</p>
-  <p class="ft__sub">Star♪dropTune</p>
+  <p class="ft__logo"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295" loading="lazy"></p>
   <p class="ft__sister">姉妹グループ <a href="https://kirafore.com/" target="_blank" rel="noopener">煌めき☆アンフォレント</a></p>
   <dl>
     <div><dt>主催</dt><dd>（主催者名）</dd></div>
