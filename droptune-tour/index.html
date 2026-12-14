@@ -144,30 +144,37 @@ a{color:inherit}
 .price__note{font-size:12px;color:var(--mute);flex:1}
 .price__yen{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--steel);white-space:nowrap}
 .price__yen small{font-size:14px;margin-left:2px}
-.sales{list-style:none;position:relative;padding-left:24px}
-.sales::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:1px;background:var(--silver)}
-.sale{position:relative;padding-bottom:22px}
-.sale::before{content:"";position:absolute;left:-24px;top:8px;width:11px;height:11px;rotate:45deg;background:#fff;border:1px solid var(--silver)}
-.sale.is-open::before{background:linear-gradient(135deg,#E9F6FF,var(--sapphire));border-color:var(--sapphire);box-shadow:0 0 0 4px rgba(43,134,201,.18)}
-.sale.is-closed{opacity:.5}
-.sale__name{font-weight:700}
-.sale__term{font-size:13px;color:var(--mute)}
-.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:1px 8px;margin-left:8px;vertical-align:2px}
-.badge--open{background:var(--sapphire);color:#fff}
-.badge--soon{background:#fff;color:var(--mute);border:1px solid var(--silver)}
-.badge--closed{background:var(--mist);color:var(--mute)}
-.sale .btn{margin-top:8px;padding:8px 16px;font-size:12px}
+.tix{list-style:none;display:grid;gap:12px}
+.tix li{display:flex;align-items:center;gap:16px;padding:14px 18px;background:#fff;border:1px solid var(--silver)}
+.tix__info{flex:1;line-height:1.5}
+.tix__date{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--steel);margin-right:8px}
+.tix__venue{font-size:13px;color:var(--mute)}
+.tix .btn{padding:9px 16px;font-size:13px;white-space:nowrap}
+.tix li.is-soon{background:rgba(255,255,255,.55)}
+.soon{font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--mute);white-space:nowrap}
+@media(max-width:520px){.tix li{flex-wrap:wrap}.tix .btn{flex:1 1 100%}}
+
+/* ---------- KV CTA ---------- */
+.kv__cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kv__cta .btn{font-size:16px;padding:15px 40px;box-shadow:0 10px 24px -12px rgba(46,74,114,.6)}
+.kv__cta small{font-size:12px;color:var(--mute)}
 
 /* ---------- goods ---------- */
-.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-.tab{font:inherit;font-size:14px;font-weight:700;padding:9px 22px;border-radius:99px;border:1px solid var(--silver);background:#fff;color:var(--steel);cursor:pointer}
-.tab[aria-selected="true"]{background:var(--steel);color:#fff;border-color:var(--steel)}
-.tab small{font-family:var(--serif);font-weight:500;margin-left:6px;font-size:14px}
-.goods{max-width:720px;margin:0 auto;aspect-ratio:4/3;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center}
+.goods{max-width:720px;margin:0 auto;padding:clamp(48px,8vw,80px) 20px;text-align:center}
+.goods__soon{font-family:var(--script);font-size:clamp(48px,8vw,76px);color:var(--steel);line-height:1.1}
+.goods__jp{font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:.3em;color:var(--steel);margin-top:6px}
+.goods__note{font-size:13px;color:var(--mute);margin-top:14px}
 
-/* ---------- teaser ---------- */
-.movie{max-width:880px;margin:0 auto;aspect-ratio:16/9;display:grid;place-items:center;color:var(--mute);font-size:14px;
-  background:linear-gradient(160deg,#fff,var(--mist))}
+/* ---------- teaser（X 埋め込み） ---------- */
+.teaser{max-width:560px;margin:0 auto}
+.teaser .twitter-tweet{margin:0 auto!important}
+.teaser__fallback{padding:40px 20px;text-align:center;font-size:14px;color:var(--mute)}
+.teaser__fallback a{color:var(--sapphire)}
+
+/* ---------- calendar（TimeTree 埋め込み） ---------- */
+.cal{max-width:760px;margin:0 auto;padding:10px}
+.cal iframe{display:block;width:100%;min-height:420px;aspect-ratio:680/720;border:0;background:#fff}
+.cal__link{text-align:center;margin-top:20px}
 
 /* ---------- member ---------- */
 .members{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.6vw,18px);list-style:none}
@@ -194,6 +201,8 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 .ft dl{display:grid;gap:2px;margin-bottom:18px}
 .ft dt{display:inline;margin-right:8px}
 .ft dd{display:inline;color:var(--deep)}
+.ft__sns{display:flex;gap:20px;justify-content:center;margin-bottom:14px}
+.ft__sns a{color:var(--steel);font-weight:600}
 .ft__sister{margin-bottom:18px}
 .ft__sister a{color:var(--sapphire)}
 
@@ -208,7 +217,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 <header class="hd" id="hd">
   <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"></a>
   <nav class="hd__nav" aria-label="ページ内メニュー">
-    <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a>
+    <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a>
   </nav>
 </header>
 
@@ -225,6 +234,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <h1 class="kv__title"><span class="dash">—</span>Caerublazia<span class="dash">—</span></h1>
       <p><span class="ribbon">東名阪ツアー</span></p>
       <ul class="kv__dates" id="kvDates"></ul>
+      <div class="kv__cta" id="kvCta"></div>
     </div>
   </section>
 
@@ -265,8 +275,9 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
           <p class="note">※+1D：入場時に別途ドリンク代が必要です。<br>※東京公演（12/31 赤羽 ReNY alpha）の料金です。その他の公演は決定次第お知らせします。</p>
         </div>
         <div>
-          <h3>受付スケジュール<span class="tmp">仮</span></h3>
-          <ol class="sales" id="sales"></ol>
+          <h3>チケット申込</h3>
+          <ul class="tix" id="tix"></ul>
+          <p class="note">※名古屋・大阪・東京ファイナル公演のチケット情報は、決まり次第このページと公式SNSでお知らせします。</p>
         </div>
       </div>
     </div>
@@ -275,10 +286,13 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <!-- ===== GOODS ===== -->
   <section class="sec" id="goods">
     <div class="wrap">
-      <div class="sec__ttl"><h2>GOODS</h2><p>会場別グッズ</p></div>
-      <div class="tabs" role="tablist" id="goodsTabs"></div>
-      <div class="goods frame" role="tabpanel" id="goodsPanel" aria-live="polite"></div>
-      <p class="note" style="text-align:center">※グッズのラインナップは会場ごとに異なります。</p>
+      <div class="sec__ttl"><h2>GOODS</h2><p>ツアーグッズ</p></div>
+      <div class="goods frame">
+        <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+        <p class="goods__soon">Coming Soon</p>
+        <p class="goods__jp">乞うご期待</p>
+        <p class="goods__note">ツアーグッズの情報は、決まり次第このページと公式SNSでお知らせします。</p>
+      </div>
     </div>
   </section>
 
@@ -286,7 +300,12 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <section class="sec" id="teaser">
     <div class="wrap">
       <div class="sec__ttl"><h2>TEASER</h2><p>ティザー映像</p></div>
-      <div class="movie frame">ティザー映像は近日公開</div>
+      <div class="teaser">
+        <blockquote class="twitter-tweet" data-lang="ja" data-align="center" data-dnt="true" data-width="550">
+          <p class="teaser__fallback">ティザー映像は X（@star_droptune）で公開中です。<br>
+          <a href="https://twitter.com/star_droptune/status/2114161592506212836">X で動画を見る</a></p>
+        </blockquote>
+      </div>
     </div>
   </section>
 
@@ -295,6 +314,18 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
     <div class="wrap">
       <div class="sec__ttl"><h2>MEMBER</h2><p>メンバー</p></div>
       <ul class="members" id="members"></ul>
+    </div>
+  </section>
+
+  <!-- ===== CALENDAR ===== -->
+  <section class="sec" id="calendar">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>CALENDAR</h2><p>活動スケジュール</p></div>
+      <div class="cal frame">
+        <iframe title="彗星♪dropTune 公式カレンダー（TimeTree）" loading="lazy"
+          src="https://timetreeapp.com/public_calendars/star_droptune/embed/monthly?calendar_name=true&amp;frame_color=%235C80AE"></iframe>
+      </div>
+      <p class="cal__link"><a class="btn btn--line" href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree でカレンダーを開く</a></p>
     </div>
   </section>
 
@@ -318,6 +349,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 
 <footer class="ft">
   <p class="ft__logo"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295" loading="lazy"></p>
+  <p class="ft__sns"><a href="https://x.com/star_droptune" target="_blank" rel="noopener">X（@star_droptune）</a><a href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree</a></p>
   <p class="ft__sister">姉妹グループ <a href="https://kirafore.com/" target="_blank" rel="noopener">煌めき☆アンフォレント</a></p>
   <dl>
     <div><dt>主催</dt><dd>（主催者名）</dd></div>
@@ -336,28 +368,25 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
    ここを書き換えれば中身が差し替わります
    日時は日本時間で "YYYY-MM-DD" / "YYYY-MM-DD HH:MM" の形で記入
    date を null にすると「COMING SOON」表示になります
+   ticket（チケットページのURL）を null にするとチケット欄が「COMING SOON」表示になります
    ========================================================= */
 const TOUR = {
   lastUpdate: "2026.12.14",
   shareText: "彗星♪dropTune 1st TOUR -Caerublazia- 東名阪ツアー開催！",
   shows: [
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
-      open:"15:00", start:"15:30", extra:"特典会 16:15", ticket:"#ticket", flyer:"img/flyer-tokyo.jpg" },
-    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:"#ticket" },
-    { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:"#ticket" },
-    { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:"#ticket" },
+      open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
+      ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo" },
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:null },
+    { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:null },
+    { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
   ],
   prices: [
     { tag:"VIP",  note:"", yen:"7,000" },
     { tag:"前方", note:"", yen:"4,000" },
     { tag:"一般", note:"", yen:"2,000" },
   ],
-  // 受付期間（日付で「受付前／受付中／受付終了」を自動表示）※仮
-  sales: [
-    { name:"先行受付（抽選）", from:"2026-12-14 20:00", to:"2026-12-20 23:59", url:"#" },
-    { name:"一般発売（先着）", from:"2026-12-22 20:00", to:"2026-12-30 23:59", url:"#" },
-  ],
-  // 並びはフライヤー準拠。color はメンバーカラー（要確認）
+  // 並びはフライヤー準拠。color はメンバーカラー
   members: [
     { name:"藤咲かれん", img:"img/member-karen.jpg",  color:"#B9A6E8" },
     { name:"霜凪あお",   img:"img/member-ao.jpg",     color:"#FFFFFF" },
@@ -374,9 +403,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad = n => String(n).padStart(2,"0");
 const parse = s => { const [y,m,d,h=0,mi=0] = s.split(/[- :]/).map(Number); return new Date(y,m-1,d,h,mi); };
 const md = d => `${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
-const fmtJ = d => `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const day = s => s.dayLabel || WD[parse(s.date).getDay()];
-const now = new Date();
 
 $("#lastUpdate").textContent = TOUR.lastUpdate;
 
@@ -402,7 +429,7 @@ $("#shows").innerHTML = TOUR.shows.map(s => {
       <p class="show__time">${s.open?`OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra}</em>`:""}`:`<em>開場・開演時間は後日発表</em>`}</p>
     </div>
     <div class="show__links">
-      <a class="btn btn--fill" href="${s.ticket}">チケット申込</a>
+      ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>`:`<span class="btn btn--line" aria-disabled="true">チケット COMING SOON</span>`}
       ${s.flyer?`<button class="btn btn--line" data-flyer="${s.flyer}" data-alt="${s.jp} フライヤー">フライヤーを見る</button>`:""}
       <a class="btn btn--line" href="${s.access || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.venue)}" target="_blank" rel="noopener">会場アクセス</a>
     </div>
@@ -422,31 +449,16 @@ dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 $("#prices").innerHTML = TOUR.prices.map(p => `<div class="price"><span class="price__tag">${p.tag}</span>
   <span class="price__note">${p.note}</span><span class="price__yen">¥${p.yen}<small>+1D</small></span></div>`).join("");
 
-// sales
-$("#sales").innerHTML = TOUR.sales.map(s => {
-  const f = parse(s.from), t = parse(s.to);
-  const st = now < f ? "soon" : now <= t ? "open" : "closed";
-  const label = {soon:"受付前",open:"受付中",closed:"受付終了"}[st];
-  return `<li class="sale is-${st}">
-    <p class="sale__name">${s.name}<span class="badge badge--${st}">${label}</span></p>
-    <p class="sale__term">${fmtJ(f)} 〜 ${fmtJ(t)}</p>
-    ${st==="open"?`<a class="btn btn--fill" href="${s.url}" target="_blank" rel="noopener">${s.name.replace(/（.*）/,"")}に申し込む</a>`:""}
-  </li>`;
-}).join("");
+// KV：受付中のチケットへのボタン（最初にURLがある公演）
+const main = TOUR.shows.find(s => s.ticket);
+if (main) $("#kvCta").innerHTML = `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
+  <small>${main.venue}／TicketDive で受付中</small>`;
 
-// goods tabs
-const tabs = $("#goodsTabs"), panel = $("#goodsPanel");
-tabs.innerHTML = TOUR.shows.map((s,i) => {
-  const done = s.date && now > new Date(parse(s.date).getTime()+86400000);
-  return `<button class="tab" role="tab" aria-selected="${i===0}" data-i="${i}">${s.jp.replace("公演","")}<small>${s.date?md(parse(s.date)):"TBA"}${done?" 終了":""}</small></button>`;
-}).join("");
-const showGoods = i => {
-  const s = TOUR.shows[i];
-  panel.textContent = s.date ? `${s.jp}／${s.venue} のグッズ画像（差し替え）` : `${s.jp}のグッズ情報は後日発表`;
-  tabs.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.i==i));
-};
-tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) showGoods(b.dataset.i); });
-showGoods(0);
+// 公演別チケット
+$("#tix").innerHTML = TOUR.shows.map(s => `<li class="${s.ticket?"":"is-soon"}">
+  <div class="tix__info"><span class="tix__date">${md(parse(s.date))}</span>${s.jp}<br><span class="tix__venue">${s.venue}</span></div>
+  ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>`:`<span class="soon">COMING SOON</span>`}
+</li>`).join("");
 
 // members
 $("#members").innerHTML = TOUR.members.map(m => `<li><figure class="member frame" style="--c:${m.color}">
@@ -514,5 +526,6 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
   }, {threshold:.5}).observe($("#route"));
 })();
 </script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
