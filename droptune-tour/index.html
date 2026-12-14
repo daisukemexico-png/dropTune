@@ -130,8 +130,8 @@ a{color:inherit}
   .show__links .btn{flex:1 1 40%;padding:11px 8px;white-space:nowrap}
   .show__links .btn--fill{flex-basis:100%}
   .route{margin-inline:-20px}
-  .route__city{font-size:30px}
-  .route__no{font-size:22px}
+  .route__city{font-size:36px}
+  .route__no{font-size:26px}
 }
 
 /* ---------- ticket ---------- */
@@ -236,7 +236,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <div class="sec__ttl"><h2>SCHEDULE</h2><p>公演スケジュール</p></div>
 
       <div class="route" aria-hidden="true">
-        <svg viewBox="0 0 900 270" id="route">
+        <svg viewBox="0 0 900 290" id="route">
           <defs>
             <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="900" y1="0" x2="0" y2="0">
               <stop offset="0" stop-color="#BFDDF1"/><stop offset="1" stop-color="#2B86C9"/>
@@ -262,7 +262,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
         <div>
           <h3>料金</h3>
           <div class="prices" id="prices"></div>
-          <p class="note">※+1D：入場時に別途ドリンク代が必要です。<br>※名古屋・大阪公演の料金は決定次第お知らせします。</p>
+          <p class="note">※+1D：入場時に別途ドリンク代が必要です。<br>※東京公演（12/31 赤羽 ReNY alpha）の料金です。その他の公演は決定次第お知らせします。</p>
         </div>
         <div>
           <h3>受付スケジュール<span class="tmp">仮</span></h3>
@@ -342,11 +342,10 @@ const TOUR = {
   shareText: "彗星♪dropTune 1st TOUR -Caerublazia- 東名阪ツアー開催！",
   shows: [
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
-      open:"15:00", start:"15:30", extra:"特典会 16:15",
-      ticket:"#ticket", access:"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("赤羽 ReNY alpha"),
-      flyer:"img/flyer-tokyo.jpg" },
-    { city:"NAGOYA", jp:"名古屋公演", date:null },
-    { city:"OSAKA",  jp:"大阪公演",   date:null },
+      open:"15:00", start:"15:30", extra:"特典会 16:15", ticket:"#ticket", flyer:"img/flyer-tokyo.jpg" },
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:"#ticket" },
+    { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:"#ticket" },
+    { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:"#ticket" },
   ],
   prices: [
     { tag:"VIP",  note:"", yen:"7,000" },
@@ -400,12 +399,12 @@ $("#shows").innerHTML = TOUR.shows.map(s => {
     <div>
       <h3 class="show__city">${s.city}<small>${s.jp}</small></h3>
       <p class="show__venue">${s.venue}</p>
-      <p class="show__time">OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra.replace(/(\d)/," $1").trim()}</em>`:""}</p>
+      <p class="show__time">${s.open?`OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra}</em>`:""}`:`<em>開場・開演時間は後日発表</em>`}</p>
     </div>
     <div class="show__links">
       <a class="btn btn--fill" href="${s.ticket}">チケット申込</a>
       ${s.flyer?`<button class="btn btn--line" data-flyer="${s.flyer}" data-alt="${s.jp} フライヤー">フライヤーを見る</button>`:""}
-      <a class="btn btn--line" href="${s.access}" target="_blank" rel="noopener">会場アクセス</a>
+      <a class="btn btn--line" href="${s.access || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.venue)}" target="_blank" rel="noopener">会場アクセス</a>
     </div>
   </article>`;
 }).join("");
@@ -489,16 +488,18 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* ---------- SCHEDULE: 彗星が公演順に都市をたどる ---------- */
 (function route(){
-  const X = { TOKYO:740, NAGOYA:450, OSAKA:170 }, Y = { TOKYO:110, NAGOYA:140, OSAKA:160 };
-  const pts = TOUR.shows.map(s => ({x:X[s.city]??450, y:Y[s.city]??140, s}));
-  let d = `M 900 10 Q ${pts[0].x+120} ${pts[0].y-90} ${pts[0].x} ${pts[0].y}`;
+  const X = { TOKYO:630, NAGOYA:400, OSAKA:150 }, Y = { TOKYO:175, NAGOYA:150, OSAKA:150 };
+  const seen = {};
+  const pts = TOUR.shows.map(s => { const n = seen[s.city] = (seen[s.city]||0) + 1;   // 同じ都市2回目は少し北東にずらす
+    return { x:(X[s.city]??450) + (n-1)*180, y:(Y[s.city]??150) - (n-1)*85, s }; });
+  let d = `M 900 0 Q ${pts[0].x+60} ${pts[0].y-120} ${pts[0].x} ${pts[0].y}`;
   for (let i=1;i<pts.length;i++){
-    const a = pts[i-1], b = pts[i], up = i%2 ? 1 : -1;
-    d += ` Q ${(a.x+b.x)/2} ${Math.min(a.y,b.y) + up*100} ${b.x} ${b.y}`;
+    const a = pts[i-1], b = pts[i];
+    d += ` Q ${(a.x+b.x)/2} ${Math.min(a.y,b.y) + (i%2 ? 90 : -110)} ${b.x} ${b.y}`;
   }
   $("#routePath").setAttribute("d", d); $("#routeGuide").setAttribute("d", d);
-  $("#routePoints").innerHTML = pts.map(p => `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>
-      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):"COMING SOON"}</text>
+  $("#routePoints").innerHTML = pts.map((p,i) => `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>
+      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):"COMING SOON"}${i===pts.length-1?" FINAL":""}</text>
       <text class="route__city" x="${p.x}" y="${p.y+62}" text-anchor="middle">${p.s.city}</text>`).join("");
   const path = $("#routePath"), head = $("#routeHead"), L = path.getTotalLength();
   const place = e => { const pt = path.getPointAtLength(L*e); head.setAttribute("cx",pt.x); head.setAttribute("cy",pt.y); };
