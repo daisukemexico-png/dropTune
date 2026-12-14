@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彗星droptune 東名阪ツアー 2027（仮）</title>
+<meta name="description" content="彗星droptune 東名阪ツアー 2027 特設ページ。公演スケジュール、チケット、グッズ情報。">
+<meta property="og:title" content="彗星droptune 東名阪ツアー 2027（仮）">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#141A44;      /* 夜空の藍 */
+  --night-2:#222B66;
+  --ice:#8FE3FF;        /* 彗星の核（氷） */
+  --lilac:#B7A4FF;      /* 尾の残光 */
+  --gold:#E8C468;       /* 姉妹グループと共有する星の金 */
+  --dawn:#EEF1FB;       /* 明け方の空 */
+  --ink:#1B2150;
+  --mute:#5D6590;
+  --line:#D6DBF0;
+  --latin:"Unbounded", system-ui, sans-serif;
+  --jp:"Zen Kaku Gothic New", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:var(--jp);color:var(--ink);background:var(--dawn);line-height:1.8;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:4px}
+
+/* ---------- header ---------- */
+.hd{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(16px,4vw,40px);color:#fff;transition:background .3s}
+.hd.is-solid{background:rgba(20,26,68,.92);backdrop-filter:blur(8px)}
+.hd__logo{font-family:var(--latin);font-weight:500;font-size:15px;letter-spacing:.02em;text-decoration:none}
+.hd__nav{display:flex;gap:clamp(12px,2.4vw,28px)}
+.hd__nav a{font-family:var(--latin);font-size:12px;font-weight:300;text-decoration:none;opacity:.85}
+.hd__nav a:hover{opacity:1}
+@media(max-width:640px){.hd__nav{display:none}}
+
+/* ---------- hero ---------- */
+.kv{position:relative;min-height:100svh;background:radial-gradient(120% 90% at 80% 10%,var(--night-2),var(--night) 60%);
+  color:#fff;overflow:hidden;display:grid;place-items:center;text-align:center;padding:120px 20px 80px}
+.kv__stars{position:absolute;inset:0;pointer-events:none}
+.kv__comet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kv__inner{position:relative;z-index:2}
+.kv__group{font-family:var(--latin);font-weight:300;font-size:clamp(13px,1.6vw,16px);letter-spacing:.08em;opacity:.8}
+.kv__title{margin:.4em 0 .2em;font-weight:700;font-size:clamp(34px,7vw,84px);line-height:1.15;letter-spacing:.04em}
+.kv__title small{display:block;font-size:.32em;font-weight:500;letter-spacing:.1em;opacity:.75;margin-bottom:.6em}
+.kv__tour{font-family:var(--latin);font-weight:500;font-size:clamp(14px,2vw,20px);color:var(--ice)}
+.kv__cities{margin-top:28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.kv__cities li{list-style:none;font-family:var(--latin);font-size:12px;font-weight:300;padding:6px 14px;border:1px solid rgba(143,227,255,.35);border-radius:99px}
+.kv__cities b{font-weight:500;margin-right:6px;color:var(--gold)}
+.kv__scroll{position:absolute;bottom:24px;left:50%;translate:-50% 0;font-family:var(--latin);font-size:10px;font-weight:300;opacity:.6;text-decoration:none}
+.kv__scroll::after{content:"";display:block;width:1px;height:36px;margin:8px auto 0;background:linear-gradient(var(--ice),transparent)}
+
+/* ---------- common ---------- */
+.update{text-align:center;font-family:var(--latin);font-size:11px;font-weight:300;color:var(--mute);padding:18px;border-bottom:1px solid var(--line);background:#fff}
+.sec{padding:clamp(72px,10vw,120px) 20px}
+.wrap{max-width:1040px;margin:0 auto}
+.sec__ttl{text-align:center;margin-bottom:clamp(36px,5vw,56px)}
+.sec__ttl h2{font-family:var(--latin);font-weight:300;font-size:clamp(28px,4.6vw,44px);letter-spacing:.06em}
+.sec__ttl p{font-size:13px;color:var(--mute);margin-top:4px}
+.note{font-size:12px;color:var(--mute);margin-top:20px}
+.tmp{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#E0637A;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:2px;letter-spacing:.05em}
+
+/* ---------- artist photo ---------- */
+.photo{padding:clamp(48px,8vw,88px) 20px 0}
+.photo__frame{max-width:880px;margin:0 auto;aspect-ratio:16/9;border-radius:6px;overflow:hidden;
+  background:linear-gradient(135deg,#C9D3FF,#E7E0FF 50%,#CFF3FF);display:grid;place-items:center;color:var(--mute);font-size:14px;
+  box-shadow:0 30px 60px -30px rgba(27,33,80,.35)}
+
+/* ---------- schedule ---------- */
+.route{position:relative;max-width:900px;margin:0 auto 56px}
+.route svg{width:100%;height:auto;overflow:visible}
+.route__path{fill:none;stroke:url(#tail);stroke-width:2.5;stroke-linecap:round}
+.route__guide{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
+.route__dot{fill:var(--night)}
+.route__city{font-family:var(--latin);font-size:15px;font-weight:500;fill:var(--ink)}
+.route__no{font-family:var(--latin);font-size:11px;font-weight:300;fill:var(--mute)}
+.route__head{fill:#fff;filter:drop-shadow(0 0 6px var(--ice)) drop-shadow(0 0 14px var(--lilac))}
+
+.shows{display:grid;gap:16px}
+.show{display:grid;grid-template-columns:120px 1fr auto;gap:24px;align-items:center;background:#fff;border-radius:6px;padding:26px 30px;border-left:4px solid var(--c,var(--ice))}
+.show__date{font-family:var(--latin);line-height:1.2}
+.show__date b{display:block;font-size:30px;font-weight:500}
+.show__date span{font-size:12px;font-weight:300;color:var(--mute)}
+.show__city{font-family:var(--latin);font-size:22px;font-weight:500;letter-spacing:.04em}
+.show__city small{font-family:var(--jp);font-size:12px;font-weight:500;color:var(--mute);margin-left:10px;letter-spacing:0}
+.show__venue{font-weight:700;margin-top:2px}
+.show__time{font-size:13px;color:var(--mute)}
+.show__goods{font-size:12px;color:var(--mute);margin-top:6px}
+.show__links{display:flex;flex-direction:column;gap:8px;min-width:150px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;text-decoration:none;
+  padding:11px 18px;border-radius:99px;border:1px solid var(--ink);transition:background .2s,color .2s}
+.btn--fill{background:var(--ink);color:#fff}
+.btn--fill:hover{background:var(--night-2)}
+.btn--line:hover{background:var(--ink);color:#fff}
+@media(max-width:720px){
+  .show{grid-template-columns:1fr;gap:10px;padding:22px}
+  .show__date b{display:inline;font-size:24px;margin-right:8px}
+  .show__links{flex-direction:row;min-width:0}
+  .show__links .btn{flex:1;padding:11px 10px;white-space:nowrap}
+  .route{margin-inline:-20px}
+  .route__city{font-size:30px}
+  .route__no{font-size:22px}
+  .route__dot{r:8px}
+  .route__head{r:11px}
+}
+
+/* ---------- ticket ---------- */
+.tk{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:820px){.tk{grid-template-columns:1fr}}
+.tk h3{font-size:16px;margin-bottom:14px}
+.price{width:100%;border-collapse:collapse;background:#fff;border-radius:6px;overflow:hidden}
+.price th,.price td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+.price td{text-align:right;font-family:var(--latin);font-weight:500}
+.price tr:last-child th,.price tr:last-child td{border-bottom:0}
+.price th small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.sales{list-style:none;position:relative;padding-left:22px}
+.sales::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.sale{position:relative;padding:0 0 22px}
+.sale::before{content:"";position:absolute;left:-22px;top:7px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+.sale.is-open::before{background:var(--ice);border-color:var(--night);box-shadow:0 0 0 4px rgba(143,227,255,.35)}
+.sale.is-closed{opacity:.5}
+.sale__name{font-weight:700}
+.sale__term{font-size:13px;color:var(--mute)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:3px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.badge--open{background:var(--night);color:var(--ice)}
+.badge--soon{background:#fff;color:var(--mute);border:1px solid var(--line)}
+.badge--closed{background:var(--line);color:var(--mute)}
+.sale .btn{margin-top:8px;padding:8px 16px;font-size:12px}
+
+/* ---------- goods ---------- */
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.tab{font:inherit;font-size:14px;font-weight:700;padding:10px 22px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab small{font-family:var(--latin);font-weight:300;margin-left:6px;font-size:11px}
+.goods{max-width:720px;margin:0 auto;aspect-ratio:4/3;background:#fff;border-radius:6px;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:20px}
+
+/* ---------- teaser ---------- */
+.teaser{background:var(--night);color:#fff}
+.teaser .sec__ttl p{color:rgba(255,255,255,.6)}
+.movie{max-width:880px;margin:0 auto;aspect-ratio:16/9;border-radius:6px;border:1px solid rgba(143,227,255,.25);display:grid;place-items:center;color:rgba(255,255,255,.6);font-size:14px}
+
+/* ---------- member ---------- */
+.members{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+@media(max-width:820px){.members{grid-template-columns:repeat(2,1fr)}}
+.mb__ph{aspect-ratio:3/4;border-radius:6px;background:linear-gradient(160deg,var(--c),#fff 120%);position:relative;overflow:hidden}
+.mb__ph::after{content:"";position:absolute;right:-20%;top:-10%;width:80%;height:2px;background:linear-gradient(90deg,transparent,#fff);rotate:-35deg;opacity:.8}
+.mb__name{margin-top:10px;font-weight:700}
+.mb__name span{display:block;font-family:var(--latin);font-weight:300;font-size:11px;color:var(--mute)}
+
+/* ---------- notes / share / footer ---------- */
+.notes{background:#fff;border-radius:6px;padding:clamp(24px,4vw,40px);font-size:14px}
+.notes li{margin-left:1.2em;margin-bottom:6px}
+.share{text-align:center;margin-top:48px}
+.ft{background:var(--night);color:rgba(255,255,255,.75);text-align:center;padding:56px 20px;font-size:12px}
+.ft__logo{font-family:var(--latin);font-size:18px;color:#fff;margin-bottom:18px}
+.ft dl{display:grid;gap:4px;margin-bottom:24px}
+.ft dt{display:inline;opacity:.6;margin-right:8px}
+.ft dd{display:inline}
+.ft__sister{margin-bottom:20px}
+.ft__sister a{color:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hd" id="hd">
+  <a class="hd__logo" href="#top">彗星droptune</a>
+  <nav class="hd__nav" aria-label="ページ内メニュー">
+    <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- ===== KV ===== -->
+  <section class="kv" aria-label="ツアータイトル">
+    <canvas class="kv__stars" id="stars" aria-hidden="true"></canvas>
+    <svg class="kv__comet" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="kvTail" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#B7A4FF" stop-opacity="0"/>
+          <stop offset=".7" stop-color="#B7A4FF" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#8FE3FF"/>
+        </linearGradient>
+      </defs>
+      <path id="kvPath" d="M-80 760 C 380 700, 820 460, 1180 180" fill="none" stroke="url(#kvTail)" stroke-width="3" stroke-linecap="round"/>
+      <circle id="kvHead" r="5" fill="#fff" style="filter:drop-shadow(0 0 8px #8FE3FF) drop-shadow(0 0 22px #B7A4FF)"/>
+    </svg>
+    <div class="kv__inner">
+      <p class="kv__group">SUISEI droptune</p>
+      <h1 class="kv__title"><small>彗星droptune 東名阪ツアー 2027</small>ほうき星のゆくえ<span class="tmp">仮</span></h1>
+      <p class="kv__tour">2027.03.06 — 03.28</p>
+      <ul class="kv__cities" id="kvCities"></ul>
+    </div>
+    <a class="kv__scroll" href="#schedule">SCROLL</a>
+  </section>
+
+  <p class="update">LAST UPDATE : <span id="lastUpdate"></span></p>
+
+  <div class="photo"><div class="photo__frame">アーティスト写真（差し替え）</div></div>
+
+  <!-- ===== SCHEDULE ===== -->
+  <section class="sec" id="schedule">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>SCHEDULE</h2><p>公演スケジュール</p></div>
+
+      <div class="route" aria-hidden="true">
+        <svg viewBox="0 0 900 260" id="route">
+          <defs>
+            <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="900" y2="0">
+              <stop offset="0" stop-color="#B7A4FF"/><stop offset="1" stop-color="#8FE3FF"/>
+            </linearGradient>
+          </defs>
+          <path class="route__guide" id="routeGuide"/>
+          <path class="route__path" id="routePath"/>
+          <g id="routePoints"></g>
+          <circle class="route__head" id="routeHead" r="6" opacity="0"/>
+        </svg>
+      </div>
+
+      <div class="shows" id="shows"></div>
+      <p class="note">※公演情報は予告なく変更となる場合があります。</p>
+    </div>
+  </section>
+
+  <!-- ===== TICKET ===== -->
+  <section class="sec" id="ticket" style="background:#fff">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>TICKET</h2><p>チケット</p></div>
+      <div class="tk">
+        <div>
+          <h3>料金<span class="tmp">仮</span></h3>
+          <table class="price" id="price"></table>
+          <p class="note">※全席（自由／指定）・税込。入場時ドリンク代別途。<br>※未就学児入場不可。</p>
+        </div>
+        <div>
+          <h3>受付スケジュール<span class="tmp">仮</span></h3>
+          <ol class="sales" id="sales"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GOODS ===== -->
+  <section class="sec" id="goods">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>GOODS</h2><p>会場別グッズ</p></div>
+      <div class="tabs" role="tablist" id="goodsTabs"></div>
+      <div class="goods" role="tabpanel" id="goodsPanel" aria-live="polite"></div>
+      <p class="note" style="text-align:center">※グッズのラインナップは会場ごとに異なります。</p>
+    </div>
+  </section>
+
+  <!-- ===== TEASER ===== -->
+  <section class="sec teaser" id="teaser">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>TEASER</h2><p>ティザー映像</p></div>
+      <div class="movie">ティザー映像は近日公開</div>
+    </div>
+  </section>
+
+  <!-- ===== MEMBER ===== -->
+  <section class="sec" id="member">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>MEMBER</h2><p>メンバー</p></div>
+      <div class="members" id="members"></div>
+    </div>
+  </section>
+
+  <!-- ===== NOTES ===== -->
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>NOTES</h2><p>ご来場の注意事項</p></div>
+      <ul class="notes">
+        <li>チケットの転売・譲渡は禁止です。不正に入手されたチケットでは入場できません。</li>
+        <li>入場時に本人確認を行う場合があります。顔写真付きの身分証をお持ちください。</li>
+        <li>公演中の撮影・録音・録画は禁止です（撮影可能タイムを除く）。</li>
+        <li>会場周辺での待機・座り込みはご遠慮ください。</li>
+        <li>出演者・内容は予告なく変更となる場合があります。</li>
+      </ul>
+      <div class="share">
+        <a class="btn btn--fill" id="shareX" target="_blank" rel="noopener">X でツアーをシェアする</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft">
+  <p class="ft__logo">彗星droptune</p>
+  <p class="ft__sister">姉妹グループ <a href="https://kirafore.com/" target="_blank" rel="noopener">煌めき☆アンフォレント</a></p>
+  <dl>
+    <div><dt>主催</dt><dd>（主催者名）</dd></div>
+    <div><dt>制作</dt><dd>（制作会社名）</dd></div>
+  </dl>
+  <p>© 彗星droptune</p>
+</footer>
+
+<script>
+/* =========================================================
+   ここを書き換えれば中身が差し替わります（すべて仮）
+   ========================================================= */
+const TOUR = {
+  lastUpdate: "2026.12.14",
+  shareText: "彗星droptune 東名阪ツアー 2027 開催決定！",
+  // 公演順（彗星はこの順に都市をたどります）
+  shows: [
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-03-06", venue:"Zepp Nagoya（仮）", open:"17:00", start:"18:00",
+      goods:"14:00〜 グッズ・チェキ券販売", access:"#", ticket:"#ticket", color:"#B7A4FF" },
+    { city:"OSAKA",  jp:"大阪公演",   date:"2027-03-14", venue:"Zepp Namba（仮）",  open:"17:00", start:"18:00",
+      goods:"14:00〜 グッズ・チェキ券販売", access:"#", ticket:"#ticket", color:"#8FE3FF" },
+    { city:"TOKYO",  jp:"東京公演",   date:"2027-03-28", venue:"Zepp DiverCity（仮）", open:"16:00", start:"17:00",
+      goods:"13:00〜 グッズ・チェキ券販売", access:"#", ticket:"#ticket", color:"#E8C468", final:true },
+  ],
+  prices: [
+    { name:"VIPチケット", note:"最前ブロック・特典付き", price:"¥15,000" },
+    { name:"一般チケット", note:"整理番号付き", price:"¥5,500" },
+    { name:"学割チケット", note:"当日学生証提示", price:"¥3,500" },
+  ],
+  // 受付期間（日付で「受付前／受付中／終了」を自動表示）
+  sales: [
+    { name:"FC先行（抽選）",       from:"2026-12-14 20:00", to:"2026-12-27 23:59", url:"#" },
+    { name:"オフィシャル先行（抽選）", from:"2027-01-08 20:00", to:"2027-01-19 23:59", url:"#" },
+    { name:"一般発売（先着）",       from:"2027-02-01 10:00", to:"2027-03-27 23:59", url:"#" },
+  ],
+  members: [
+    { name:"メンバー名A", en:"Member A", color:"#8FE3FF" },
+    { name:"メンバー名B", en:"Member B", color:"#B7A4FF" },
+    { name:"メンバー名C", en:"Member C", color:"#FF9EC4" },
+    { name:"メンバー名D", en:"Member D", color:"#E8C468" },
+    { name:"メンバー名E", en:"Member E", color:"#9EF0C8" },
+  ],
+};
+/* ========================================================= */
+
+const $ = s => document.querySelector(s);
+const WD = ["日","月","火","水","木","金","土"];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad = n => String(n).padStart(2,"0");
+// "YYYY-MM-DD" または "YYYY-MM-DD HH:MM"（日本時間で記入）
+const parse = s => { const [y,m,d,h=0,mi=0] = s.split(/[- :]/).map(Number); return new Date(y,m-1,d,h,mi); };
+const fmt = d => `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+const fmtJ = d => `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const now = new Date();
+
+$("#lastUpdate").textContent = TOUR.lastUpdate;
+
+// KV cities
+$("#kvCities").innerHTML = TOUR.shows.map(s => {
+  const d = parse(s.date); return `<li><b>${pad(d.getMonth()+1)}.${pad(d.getDate())}</b>${s.city}</li>`;
+}).join("");
+
+// schedule cards
+$("#shows").innerHTML = TOUR.shows.map((s,i) => {
+  const d = parse(s.date);
+  return `<article class="show" style="--c:${s.color}">
+    <p class="show__date"><b>${pad(d.getMonth()+1)}.${pad(d.getDate())}</b><span>${d.getFullYear()}（${WD[d.getDay()]}）</span></p>
+    <div>
+      <h3 class="show__city">${s.city}<small>${s.jp}${s.final?"・ツアーファイナル":""}</small></h3>
+      <p class="show__venue">${s.venue}</p>
+      <p class="show__time">OPEN ${s.open} / START ${s.start}</p>
+      ${s.goods?`<p class="show__goods">物販 ${s.goods}</p>`:""}
+    </div>
+    <div class="show__links">
+      <a class="btn btn--fill" href="${s.ticket}">チケット申込</a>
+      <a class="btn btn--line" href="${s.access}" target="_blank" rel="noopener">会場アクセス</a>
+    </div>
+  </article>`;
+}).join("");
+
+// price
+$("#price").innerHTML = TOUR.prices.map(p => `<tr><th>${p.name}<small>${p.note}</small></th><td>${p.price}</td></tr>`).join("");
+
+// sales timeline with auto status
+$("#sales").innerHTML = TOUR.sales.map(s => {
+  const f = parse(s.from), t = parse(s.to);
+  const st = now < f ? "soon" : now <= t ? "open" : "closed";
+  const label = {soon:"受付前",open:"受付中",closed:"受付終了"}[st];
+  return `<li class="sale is-${st}">
+    <p class="sale__name">${s.name}<span class="badge badge--${st}">${label}</span></p>
+    <p class="sale__term">${fmtJ(f)} 〜 ${fmtJ(t)}</p>
+    ${st==="open"?`<a class="btn btn--fill" href="${s.url}" target="_blank" rel="noopener">${s.name.replace(/（.*）/,"")}に申し込む</a>`:""}
+  </li>`;
+}).join("");
+
+// goods tabs
+const tabs = $("#goodsTabs"), panel = $("#goodsPanel");
+tabs.innerHTML = TOUR.shows.map((s,i) => {
+  const d = parse(s.date), done = now > new Date(d.getTime()+86400000);
+  return `<button class="tab" role="tab" aria-selected="${i===0}" data-i="${i}">${s.jp.replace("公演","")}<small>${pad(d.getMonth()+1)}.${pad(d.getDate())}${done?" 終了":""}</small></button>`;
+}).join("");
+const showGoods = i => {
+  const s = TOUR.shows[i];
+  panel.textContent = `${s.jp}／${s.venue} のグッズ画像（差し替え）`;
+  tabs.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.i==i));
+};
+tabs.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) showGoods(b.dataset.i); });
+showGoods(0);
+
+// members
+$("#members").innerHTML = TOUR.members.map(m => `<figure><div class="mb__ph" style="--c:${m.color}"></div>
+  <figcaption class="mb__name">${m.name}<span>${m.en}</span></figcaption></figure>`).join("");
+
+// share
+$("#shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(TOUR.shareText) + "&url=" + encodeURIComponent(location.href);
+
+// header bg
+const hd = $("#hd");
+addEventListener("scroll", () => hd.classList.toggle("is-solid", scrollY > innerHeight*0.6), {passive:true});
+
+/* ---------- KV: stars + comet ---------- */
+(function stars(){
+  const c = $("#stars"), ctx = c.getContext("2d");
+  const draw = () => {
+    const dpr = devicePixelRatio||1; c.width = c.offsetWidth*dpr; c.height = c.offsetHeight*dpr;
+    ctx.scale(dpr,dpr);
+    const n = Math.round(c.offsetWidth*c.offsetHeight/5000);
+    for (let i=0;i<n;i++){
+      ctx.globalAlpha = Math.random()*.7+.15;
+      ctx.fillStyle = Math.random()<.1 ? "#E8C468" : "#fff";
+      ctx.beginPath(); ctx.arc(Math.random()*c.offsetWidth, Math.random()*c.offsetHeight, Math.random()*1.2+.2, 0, 7); ctx.fill();
+    }
+  };
+  draw(); addEventListener("resize", draw);
+})();
+
+function animateAlong(path, head, dur, onDone){
+  const L = path.getTotalLength();
+  path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+  head.setAttribute("opacity",1);
+  const t0 = performance.now();
+  const ease = t => 1-Math.pow(1-t,3);
+  (function step(t){
+    const p = Math.min(1,(t-t0)/dur), e = ease(p);
+    path.style.strokeDashoffset = L*(1-e);
+    const pt = path.getPointAtLength(L*e); head.setAttribute("cx",pt.x); head.setAttribute("cy",pt.y);
+    if (p<1) requestAnimationFrame(step); else onDone && onDone();
+  })(t0);
+}
+(function kvComet(){
+  const p = $("#kvPath"), h = $("#kvHead");
+  if (reduce){ const pt = p.getPointAtLength(p.getTotalLength()); h.setAttribute("cx",pt.x); h.setAttribute("cy",pt.y); return; }
+  animateAlong(p, h, 2200);
+})();
+
+/* ---------- SCHEDULE: comet traces the tour route ---------- */
+(function route(){
+  // 東→西の地理的な位置（x）。公演順に線でつなぐ
+  const X = { TOKYO:760, NAGOYA:470, OSAKA:170 }, Y = { TOKYO:120, NAGOYA:150, OSAKA:170 };
+  const pts = TOUR.shows.map(s => ({x:X[s.city]??450, y:Y[s.city]??140, s}));
+  // 始点は画面右上の外から飛来
+  let d = `M 900 20 Q ${pts[0].x+160} ${pts[0].y-90} ${pts[0].x} ${pts[0].y}`;
+  for (let i=1;i<pts.length;i++){
+    const a = pts[i-1], b = pts[i], up = i%2 ? 1 : -1;
+    d += ` Q ${(a.x+b.x)/2} ${Math.min(a.y,b.y) + up*110} ${b.x} ${b.y}`;
+  }
+  $("#routePath").setAttribute("d", d); $("#routeGuide").setAttribute("d", d);
+  $("#routePoints").innerHTML = pts.map((p,i) => {
+    const dt = parse(p.s.date);
+    return `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="4"/>
+      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${pad(dt.getMonth()+1)}.${pad(dt.getDate())}</text>
+      <text class="route__city" x="${p.x}" y="${p.y+62}" text-anchor="middle">${p.s.city}</text>`;
+  }).join("");
+  const path = $("#routePath"), head = $("#routeHead");
+  if (reduce){ const pt = path.getPointAtLength(path.getTotalLength()); head.setAttribute("cx",pt.x); head.setAttribute("cy",pt.y); head.setAttribute("opacity",1); return; }
+  path.style.strokeDasharray = path.getTotalLength(); path.style.strokeDashoffset = path.getTotalLength();
+  new IntersectionObserver((es,ob) => { if (es[0].isIntersecting){ ob.disconnect(); animateAlong(path, head, 2600); } }, {threshold:.5})
+    .observe($("#route"));
+})();
+</script>
+</body>
+</html>
