@@ -3,280 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>彗星♪dropTune 1st TOUR -Caerublazia-</title>
-<meta name="description" content="彗星♪dropTune 1st TOUR -Caerublazia- 東名阪ツアー特設ページ。公演スケジュール、チケット、グッズ情報。">
-<meta property="og:title" content="彗星♪dropTune 1st TOUR -Caerublazia-">
+<title>彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<meta name="description" content="彗星♩dropTune° 1st TOUR -Caerublazia- 東名阪ツアー公式サイト。公演スケジュール、チケット、メンバー情報。">
+<meta property="og:title" content="彗星♩dropTune° 1st TOUR -Caerublazia-">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/flyer-tokyo.jpg">
 <link rel="icon" href="img/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ice:#F3F8FC;      /* 水面の白 */
-  --mist:#E3F0F9;     /* 淡い水色 */
-  --aqua:#BFDDF1;     /* 水の青 */
-  --steel:#5C80AE;    /* ポスターの文字色 */
-  --deep:#2E4A72;     /* 本文 */
-  --silver:#B6C0CC;   /* 装飾枠の銀 */
-  --sapphire:#2B86C9; /* 宝石 */
-  --mute:#6F84A0;
-  --script:"Great Vibes", cursive;
-  --serif:"Cormorant Garamond", "Zen Old Mincho", serif;
-  --jp:"Zen Old Mincho", serif;
+  --paper:#F6F9FC;     /* 五線紙 */
+  --ink:#2C4A75;       /* インク（ロゴの青） */
+  --soft:#7A92B2;
+  --rule:#C9D4E3;
+  --drop:#9ED8EC;      /* 雫 */
+  --sena:#4F7FE0;
+  --script:"Great Vibes",cursive;
+  --serif:"Bodoni Moda","Zen Old Mincho",serif;
+  --jp:"Zen Old Mincho",serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:60px}
-body{font-family:var(--jp);color:var(--deep);background:var(--ice);line-height:1.9;-webkit-font-smoothing:antialiased;
-  background-image:
-    radial-gradient(60% 40% at 0% 20%, rgba(191,221,241,.55), transparent 70%),
-    radial-gradient(50% 35% at 100% 60%, rgba(191,221,241,.45), transparent 70%),
-    radial-gradient(60% 30% at 10% 95%, rgba(191,221,241,.5), transparent 70%);
-  background-attachment:fixed}
-img{max-width:100%;height:auto;display:block}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font-family:var(--jp);color:var(--ink);background:var(--paper);line-height:1.85;-webkit-font-smoothing:antialiased;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(201,212,227,.25) 31px 32px)}
+img{display:block;max-width:100%;height:auto}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--sapphire);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:2px solid var(--sena);outline-offset:3px;border-radius:4px}
 
 /* ---------- header ---------- */
-.hd{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;
-  padding:12px clamp(16px,4vw,40px);transition:background .3s,box-shadow .3s}
-.hd.is-solid{background:rgba(243,248,252,.9);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--silver)}
+.hd{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,48px);
+  transition:background .3s,box-shadow .3s,opacity .3s}
+.hd:not(.is-solid){opacity:0;pointer-events:none}
+.hd.is-solid{background:rgba(246,249,252,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--rule)}
 .hd__logo img{height:30px;width:auto}
-.hd__nav{display:flex;gap:clamp(14px,2.4vw,30px)}
-.hd__nav a{font-family:var(--serif);font-size:15px;font-weight:500;text-decoration:none;color:var(--steel);letter-spacing:.08em}
-.hd__nav a:hover{color:var(--sapphire)}
-@media(max-width:680px){.hd__nav{display:none}}
-
-/* ---------- ornate frame（ポスターの銀枠） ---------- */
-.frame{position:relative;padding:10px;border:1px solid var(--silver);background:rgba(255,255,255,.55)}
-.frame::before{content:"";position:absolute;inset:4px;border:1px solid rgba(182,192,204,.6);pointer-events:none}
-.gem{position:absolute;width:14px;height:14px;rotate:45deg;
-  background:linear-gradient(135deg,#E9F6FF 0%,#7CC3F0 35%,var(--sapphire) 60%,#16507F 100%);
-  box-shadow:0 0 0 1px #fff, 0 0 0 2px var(--silver), 0 2px 6px rgba(43,134,201,.35);z-index:2}
-.gem--tl{top:-7px;left:-7px}.gem--tr{top:-7px;right:-7px}.gem--bl{bottom:-7px;left:-7px}.gem--br{bottom:-7px;right:-7px}
+.hd__nav{display:flex;gap:clamp(14px,2.2vw,28px)}
+.hd__nav a{font-family:var(--serif);font-size:14px;text-decoration:none;letter-spacing:.04em}
+.hd__nav a:hover{color:var(--sena)}
+@media(max-width:760px){.hd__nav{display:none}}
 
 /* ---------- KV ---------- */
-.kv{position:relative;overflow:hidden;padding:88px 20px 64px;text-align:center;
-  background:linear-gradient(180deg,#D9ECF8 0%,var(--ice) 75%)}
-.kv__bubbles{position:absolute;inset:0;pointer-events:none}
-.kv__photo{position:relative;max-width:min(900px,calc((100svh - 300px) * 1.59));min-width:min(100%,320px);margin:0 auto}
-.kv__photo img{width:100%;aspect-ratio:1214/752;object-fit:cover}
-.kv__body{position:relative;margin-top:clamp(28px,4vw,44px)}
-.kv__group{font-weight:700;font-size:clamp(16px,2.2vw,22px);color:var(--steel);letter-spacing:.04em}
-.kv__group{display:flex;align-items:flex-end;justify-content:center;gap:.8em;flex-wrap:wrap}
-.kv__group img{width:clamp(220px,30vw,360px)}
-.kv__group span{font-family:var(--serif);font-weight:500;font-size:clamp(20px,2.6vw,30px);letter-spacing:.06em;line-height:1;padding-bottom:.35em}
-.kv__title{font-family:var(--script);font-weight:400;color:var(--steel);font-size:clamp(64px,12vw,150px);line-height:1.05;margin:.05em 0 .1em;
-  text-shadow:0 2px 0 rgba(255,255,255,.9)}
-.kv__title .dash{font-family:var(--serif);font-size:.4em;vertical-align:.45em;margin:0 .15em;opacity:.8}
-.ribbon{display:inline-block;position:relative;padding:6px 34px;color:#fff;font-weight:600;letter-spacing:.35em;font-size:clamp(14px,1.8vw,18px);
-  background:linear-gradient(180deg,#7E9DC6,var(--steel));clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
-.kv__dates{margin-top:24px;display:flex;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap}
-.kv__dates li{list-style:none;min-width:120px}
-.kv__dates b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(26px,3.6vw,38px);line-height:1.1;color:var(--steel)}
-.kv__dates span{font-size:13px;color:var(--mute)}
-.kv__dates .tba b{font-size:clamp(18px,2.4vw,24px);padding:6px 0 4px;letter-spacing:.06em}
+.kv{position:relative;min-height:100svh;overflow:hidden;padding:clamp(24px,4vw,48px) clamp(16px,4vw,56px) 48px}
+.kv__top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;position:relative;z-index:3}
+.kv__logo{width:clamp(180px,22vw,300px)}
+.kv__meta{text-align:right;font-family:var(--serif);font-size:clamp(12px,1.2vw,15px);line-height:1.7;color:var(--soft)}
+.kv__meta b{display:block;font-weight:600;color:var(--ink);font-size:1.15em;letter-spacing:.2em}
+/* 五線：5本の線＝5人のメンバーカラー */
+.staff{position:absolute;left:0;right:0;top:36%;height:clamp(120px,16vw,220px);z-index:1}
+.staff svg{width:100%;height:100%;overflow:visible}
+.staff path{fill:none;stroke-width:2.2;stroke-linecap:round}
+.clef{position:absolute;left:clamp(6px,2vw,40px);top:calc(36% - clamp(30px,4vw,60px));font-size:clamp(150px,22vw,300px);line-height:1;color:var(--ink);opacity:.9;z-index:2;font-family:serif}
+.title{position:relative;z-index:3;margin-top:clamp(40px,9vh,110px);text-align:center}
+.title h1{font-family:var(--script);font-weight:400;font-size:clamp(84px,17vw,240px);line-height:.9;color:var(--ink);text-shadow:6px 6px 0 rgba(158,216,236,.55)}
+.title p{display:inline-block;font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,20px);color:var(--soft);margin-top:8px;letter-spacing:.05em;
+  background:var(--paper);padding:0 14px;position:relative;z-index:4}
+/* 雫の音符 */
+.note{position:absolute;z-index:2;width:clamp(18px,2.4vw,30px);aspect-ratio:1;border-radius:50% 0 50% 50%;rotate:-45deg;
+  background:linear-gradient(135deg,#fff,var(--drop) 45%,#5AAFD6);box-shadow:inset -2px -3px 6px rgba(44,74,117,.25)}
+.note::after{content:"";position:absolute;width:2px;height:280%;background:var(--ink);right:-1px;bottom:50%;rotate:45deg;transform-origin:bottom}
+.comet{position:absolute;z-index:2;right:-10%;top:4%;width:55vw;height:2px;rotate:-24deg;background:linear-gradient(90deg,transparent,rgba(158,216,236,.9));
+  animation:fall 7s cubic-bezier(.3,.6,.4,1) infinite}
+.comet::after{content:"";position:absolute;left:0;top:-7px;width:16px;height:16px;border-radius:50% 0 50% 50%;rotate:45deg;background:#fff;box-shadow:0 0 16px 4px var(--drop)}
+@keyframes fall{0%{translate:20vw -20vh;opacity:0}15%{opacity:1}60%,100%{translate:-90vw 40vh;opacity:0}}
+/* 鍵盤のように並ぶ5人 */
+.keys{position:relative;z-index:3;display:flex;max-width:980px;margin:clamp(28px,5vh,56px) auto 0;height:clamp(220px,34vw,420px);gap:4px;list-style:none}
+.key{position:relative;flex:1;overflow:hidden;border-radius:0 0 10px 10px;transition:flex .5s cubic-bezier(.2,.7,.2,1);border-top:6px solid var(--c)}
+.key img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.key span{position:absolute;left:0;right:0;bottom:0;padding:26px 6px 10px;text-align:center;font-size:clamp(10px,1.1vw,14px);font-weight:700;color:#fff;
+  background:linear-gradient(transparent,rgba(44,74,117,.75))}
+@media(hover:hover){.keys:hover .key{flex:.8}.keys .key:hover{flex:2.2}}
+.kv__cta{position:relative;z-index:3;text-align:center;margin-top:36px}
+.kv__cta small{display:block;margin-top:8px;font-size:12px;color:var(--soft)}
+@media(max-width:520px){.keys{height:260px}.clef{opacity:.15}}
 
-.update{text-align:center;font-family:var(--serif);font-size:14px;color:var(--mute);padding:14px;border-block:1px solid var(--silver);letter-spacing:.06em;background:rgba(255,255,255,.5)}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--jp);font-weight:700;font-size:14px;text-decoration:none;
+  padding:11px 22px;border-radius:99px;border:1px solid var(--ink);color:var(--ink);background:#fff;cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn--fill{background:var(--ink);color:#fff}
+.btn--fill:hover{background:#1D355A}
+.btn--main{font-size:15px;padding:16px 36px}
+.btn--main::before{content:"♪";font-size:20px;line-height:1;color:var(--drop)}
+.btn--soon{border-color:var(--rule);color:var(--soft);background:transparent;font-family:var(--serif);letter-spacing:.15em;font-weight:400;pointer-events:none}
 
 /* ---------- section ---------- */
-.sec{padding:clamp(72px,10vw,120px) 20px}
-.wrap{max-width:1000px;margin:0 auto}
-.sec__ttl{text-align:center;margin-bottom:clamp(36px,5vw,56px)}
-.sec__ttl h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,50px);letter-spacing:.14em;color:var(--steel);line-height:1.2}
-.sec__ttl h2::before,.sec__ttl h2::after{content:"";display:inline-block;width:8px;height:8px;rotate:45deg;background:var(--aqua);border:1px solid var(--silver);vertical-align:.35em;margin:0 .7em}
-.sec__ttl p{font-size:13px;color:var(--mute)}
-.note{font-size:12px;color:var(--mute);margin-top:18px}
-.tmp{display:inline-block;font-family:system-ui,sans-serif;font-size:10px;font-weight:700;color:#fff;background:#E0708A;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:2px;letter-spacing:.05em}
+.update{text-align:center;font-family:var(--serif);font-style:italic;font-size:13px;color:var(--soft);padding:12px;border-block:1px solid var(--rule);background:rgba(255,255,255,.5)}
+.sec{padding:clamp(80px,10vw,120px) 20px}
+.wrap{max-width:1100px;margin:0 auto}
+.head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:40px}
+.head h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:.04em;line-height:1.1}
+.head p{font-size:13px;color:var(--soft)}
+.head i{margin-left:auto;font-family:var(--serif);color:var(--soft);font-size:14px}
+.note-text{font-size:12px;color:var(--soft);margin-top:18px}
 
-/* ---------- schedule route ---------- */
-.route{max-width:880px;margin:0 auto 48px}
-.route svg{width:100%;height:auto;overflow:visible}
-.route__path{fill:none;stroke:url(#tail);stroke-width:2;stroke-linecap:round}
-.route__guide{fill:none;stroke:var(--silver);stroke-width:1;stroke-dasharray:2 7}
-.route__dot{fill:#fff;stroke:var(--steel);stroke-width:1.5}
-.route__city{font-family:var(--serif);font-size:20px;font-weight:600;fill:var(--steel);letter-spacing:.1em}
-.route__no{font-family:var(--serif);font-size:15px;fill:var(--mute)}
-.route__head{fill:#fff;filter:drop-shadow(0 0 4px #7CC3F0) drop-shadow(0 0 10px var(--sapphire))}
+/* ---------- SCHEDULE：4小節の楽譜 ---------- */
+.bars{display:grid;grid-template-columns:repeat(4,1fr);border-left:2px solid var(--ink);margin-top:-40px}
+.bar{position:relative;padding:28px 22px 26px;border-right:1px solid var(--ink);display:flex;flex-direction:column}
+.bar__staff{position:relative;height:93px;margin:18px -22px 18px;
+  background:repeating-linear-gradient(180deg,var(--rule) 0 1px,transparent 1px 23px) 0 0/100% 93px no-repeat}
+.bar:last-child{border-right:6px double var(--ink)}
+.bar__no{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--soft)}
+.bar__date{font-family:var(--serif);font-size:clamp(34px,3.4vw,46px);line-height:1;margin:6px 0 4px}
+.bar__day{font-size:12px;color:var(--soft)}
+.bar .note{position:absolute;left:var(--x);top:var(--y);width:22px}
+.bar__body{margin-top:auto}
+.bar__city{font-family:var(--serif);font-size:20px;letter-spacing:.16em;font-weight:600}
+.bar__venue{font-weight:700;font-size:16px;line-height:1.5}
+.bar__venue small{display:block;font-weight:400;font-size:12px;color:var(--soft)}
+.bar__time{font-size:12px;color:var(--soft);margin:4px 0 14px}
+.bar__links{display:flex;flex-wrap:wrap;gap:6px}
+.bar__links .btn{padding:8px 14px;font-size:12px}
+.fine{position:absolute;right:16px;top:22px;font-family:var(--serif);font-style:italic;font-size:22px}
+@media(max-width:900px){.bars{grid-template-columns:1fr 1fr}.bar:nth-child(2){border-right:1px solid var(--ink)}}
+@media(max-width:540px){.bars{grid-template-columns:1fr}.bar{border-bottom:1px solid var(--rule)}.bar:last-child{border-bottom:0}}
 
-/* ---------- schedule cards ---------- */
-.shows{display:grid;gap:22px}
-.show{display:grid;grid-template-columns:150px 1fr auto;gap:28px;align-items:center;padding:28px 32px}
-.show__date{font-family:var(--serif);color:var(--steel);line-height:1.1;text-align:center}
-.show__date b{display:block;font-size:46px;font-weight:500}
-.show__date span{font-family:var(--jp);font-size:13px;color:var(--mute)}
-.show__date .tba{font-size:22px;letter-spacing:.06em;display:block;padding:8px 0}
-.show__city{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.12em;color:var(--steel);line-height:1.3}
-.show__city small{font-family:var(--jp);font-size:13px;font-weight:600;color:var(--mute);margin-left:12px;letter-spacing:.05em}
-.show__venue{font-weight:700;font-size:18px;margin-top:2px}
-.show__time{font-family:var(--serif);font-size:16px;color:var(--deep);letter-spacing:.03em}
-.show__time em{font-style:normal;font-family:var(--jp);font-size:13px}
-.show__links{display:flex;flex-direction:column;gap:8px;min-width:160px}
-.show.is-tba{opacity:.75}
-.btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--jp);font-size:14px;font-weight:700;text-decoration:none;
-  padding:11px 20px;border-radius:99px;border:1px solid var(--steel);color:var(--steel);background:#fff;transition:background .2s,color .2s;cursor:pointer}
-.btn--fill{background:var(--steel);color:#fff}
-.btn--fill:hover{background:var(--deep);border-color:var(--deep)}
-.btn--line:hover{background:var(--steel);color:#fff}
-.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-@media(max-width:720px){
-  .show{grid-template-columns:1fr;gap:10px;padding:26px 22px;text-align:left}
-  .show__date{text-align:left}
-  .show__date b{display:inline;font-size:36px;margin-right:8px}
-  .show__links{flex-direction:row;min-width:0;margin-top:6px}
-  .show__links{flex-wrap:wrap}
-  .show__links .btn{flex:1 1 40%;padding:11px 8px;white-space:nowrap}
-  .show__links .btn--fill{flex-basis:100%}
-  .route{margin-inline:-20px}
-  .route__city{font-size:36px}
-  .route__no{font-size:26px}
-}
+/* ---------- TICKET：プログラムの値段表 ---------- */
+.tk{display:grid;grid-template-columns:1fr 1.2fr;gap:56px}
+@media(max-width:860px){.tk{grid-template-columns:1fr;gap:40px}}
+.tk h3{font-family:var(--serif);font-weight:400;font-style:italic;font-size:22px;margin-bottom:10px}
+.rows{list-style:none}
+.rows li{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.rows .lead{flex:1;border-bottom:1px dotted var(--soft);translate:0 -4px;min-width:20px}
+.price__tag{font-weight:700;font-size:16px;letter-spacing:.1em}
+.price__yen{font-family:var(--serif);font-size:30px;line-height:1}
+.price__yen small{font-size:13px;margin-left:3px;color:var(--soft)}
+.tix__date{font-family:var(--serif);font-size:24px;line-height:1;min-width:2.6em}
+.tix__info{line-height:1.45}
+.tix__info small{display:block;font-size:12px;color:var(--soft)}
+@media(max-width:520px){.tix li{flex-wrap:wrap}.tix .lead{display:none}.tix .btn{flex:1 1 100%}}
 
-/* ---------- ticket ---------- */
-.tk{display:grid;grid-template-columns:1fr 1fr;gap:40px}
-@media(max-width:820px){.tk{grid-template-columns:1fr}}
-.tk h3{font-size:17px;margin-bottom:14px;color:var(--steel)}
-.prices{display:grid;gap:12px}
-.price{display:flex;align-items:center;gap:16px;padding:14px 18px;background:#fff;border:1px solid var(--silver)}
-.price__tag{flex:none;width:76px;text-align:center;font-size:13px;font-weight:700;letter-spacing:.3em;color:#fff;background:var(--steel);border-radius:99px;padding:3px 0 3px .3em}
-.price__note{font-size:12px;color:var(--mute);flex:1}
-.price__yen{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--steel);white-space:nowrap}
-.price__yen small{font-size:14px;margin-left:2px}
-.tix{list-style:none;display:grid;gap:12px}
-.tix li{display:flex;align-items:center;gap:16px;padding:14px 18px;background:#fff;border:1px solid var(--silver)}
-.tix__info{flex:1;line-height:1.5}
-.tix__date{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--steel);margin-right:8px}
-.tix__venue{font-size:13px;color:var(--mute)}
-.tix .btn{padding:9px 16px;font-size:13px;white-space:nowrap}
-.tix li.is-soon{background:rgba(255,255,255,.55)}
-.soon{font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--mute);white-space:nowrap}
-@media(max-width:520px){.tix li{flex-wrap:wrap}.tix .btn{flex:1 1 100%}}
+/* ---------- GOODS：休符 ---------- */
+.rest{text-align:center;padding:clamp(48px,7vw,80px) 20px;
+  background:repeating-linear-gradient(180deg,transparent 0 22px,var(--rule) 22px 23px) center/100% 115px no-repeat}
+.rest__script{display:inline-block;font-family:var(--script);font-size:clamp(56px,9vw,96px);line-height:1.1;background:var(--paper);padding:0 24px}
+.rest__jp{font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:.3em;margin-top:18px}
+.rest__note{font-size:13px;color:var(--soft);margin-top:10px}
 
-/* ---------- KV CTA ---------- */
-.kv__cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.kv__cta .btn{font-size:16px;padding:15px 40px;box-shadow:0 10px 24px -12px rgba(46,74,114,.6)}
-.kv__cta small{font-size:12px;color:var(--mute)}
-
-/* ---------- goods ---------- */
-.goods{max-width:720px;margin:0 auto;padding:clamp(48px,8vw,80px) 20px;text-align:center}
-.goods__soon{font-family:var(--script);font-size:clamp(48px,8vw,76px);color:var(--steel);line-height:1.1}
-.goods__jp{font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:.3em;color:var(--steel);margin-top:6px}
-.goods__note{font-size:13px;color:var(--mute);margin-top:14px}
-
-/* ---------- teaser（X 埋め込み） ---------- */
+/* ---------- TEASER ---------- */
 .teaser{max-width:560px;margin:0 auto}
 .teaser .twitter-tweet{margin:0 auto!important}
-.teaser__fallback{padding:40px 20px;text-align:center;font-size:14px;color:var(--mute)}
-.teaser__fallback a{color:var(--sapphire)}
+.teaser__fallback{padding:40px 20px;text-align:center;font-size:14px;color:var(--soft)}
+.teaser__fallback a{color:var(--sena)}
 
-/* ---------- calendar（TimeTree 埋め込み） ---------- */
-.cal{max-width:760px;margin:0 auto;padding:10px}
-.cal iframe{display:block;width:100%;min-height:420px;aspect-ratio:680/720;border:0;background:#fff}
-.cal__link{text-align:center;margin-top:20px}
-
-/* ---------- member ---------- */
+/* ---------- MEMBER：5つのパート ---------- */
 .members{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,1.6vw,18px);list-style:none}
 @media(max-width:760px){.members{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:6px 20px 14px}
   .members li{flex:0 0 42%;scroll-snap-align:center}}
-.member{padding:6px}
+.member{border-top:6px solid var(--c)}
 .member img{width:100%;aspect-ratio:426/2048;object-fit:cover}
-.member figcaption{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-weight:600;font-size:14px}
-.member figcaption::before{content:"";width:10px;height:10px;rotate:45deg;background:var(--c);border:1px solid var(--silver)}
+.member figcaption{margin-top:10px;text-align:center;font-weight:700;font-size:14px;line-height:1.4}
+.member figcaption small{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:12px;color:var(--soft)}
+
+/* ---------- CALENDAR ---------- */
+.cal{max-width:780px;margin:0 auto;border:1px solid var(--rule);background:#fff;padding:8px}
+.cal iframe{display:block;width:100%;min-height:420px;aspect-ratio:680/720;border:0}
+.cal__link{text-align:center;margin-top:20px}
+
+/* ---------- NOTES ---------- */
+.notes{list-style:none;counter-reset:n}
+.notes li{position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--rule);font-size:15px}
+.notes li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:10px;font-family:var(--serif);font-style:italic;font-size:22px;color:var(--soft)}
+.share{text-align:center;margin-top:48px}
 
 /* ---------- flyer modal ---------- */
 dialog{border:0;padding:0;background:transparent;max-width:min(92vw,560px);margin:auto}
-dialog::backdrop{background:rgba(46,74,114,.6);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(44,74,117,.65);backdrop-filter:blur(4px)}
 dialog img{width:100%;max-height:86vh;object-fit:contain}
 .dlg__close{position:absolute;top:-44px;right:0;font-size:14px;color:#fff;background:none;border:1px solid #fff;border-radius:99px;padding:4px 14px;cursor:pointer;font-family:var(--jp)}
 
-/* ---------- notes / share / footer ---------- */
-.notes{padding:clamp(24px,4vw,40px);font-size:14px}
-.notes li{margin-left:1.2em;margin-bottom:6px}
-.share{text-align:center;margin-top:48px}
-.ft{text-align:center;padding:56px 20px;font-size:13px;color:var(--mute);border-top:1px solid var(--silver);background:rgba(255,255,255,.6)}
+/* ---------- footer：終止線 ---------- */
+.ft{text-align:center;padding:56px 20px;font-size:13px;color:var(--soft);border-top:6px double var(--ink);background:rgba(255,255,255,.6)}
 .ft__logo{margin:0 auto 22px;width:min(300px,70vw)}
-.ft__sns{display:flex;gap:20px;justify-content:center;margin-bottom:14px}
-.ft__sns a{color:var(--steel);font-weight:600}
-.ft__sister{margin-bottom:18px}
-.ft__sister a{color:var(--sapphire)}
-.ft__links{margin-bottom:10px}
-.ft__links a{color:var(--mute)}
+.ft__sns{display:flex;gap:20px;justify-content:center;margin-bottom:12px}
+.ft__sns a{color:var(--ink);font-weight:700}
+.ft__sister{margin-bottom:16px}
+.ft__sister a{color:var(--sena)}
+.ft__links{margin-bottom:8px}
 .ft__copy{font-size:12px}
 
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{animation:none!important;transition:none!important}
-}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <header class="hd" id="hd">
-  <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"></a>
+  <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♩dropTune°" width="1400" height="295"></a>
   <nav class="hd__nav" aria-label="ページ内メニュー">
-    <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a>
+    <a href="#schedule">Schedule</a><a href="#ticket">Ticket</a><a href="#goods">Goods</a><a href="#teaser">Teaser</a><a href="#member">Member</a><a href="#calendar">Calendar</a>
   </nav>
 </header>
 
 <main id="top">
   <!-- ===== KV ===== -->
   <section class="kv" aria-label="ツアータイトル">
-    <canvas class="kv__bubbles" id="bubbles" aria-hidden="true"></canvas>
-    <div class="kv__photo frame">
-      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
-      <img src="img/kv-members.jpg" alt="彗星♪dropTune メンバー5人" width="1214" height="752">
+    <div class="kv__top">
+      <img class="kv__logo" src="img/logo.png" alt="彗星♩dropTune°" width="1400" height="295">
+      <p class="kv__meta" id="kvMeta"></p>
     </div>
-    <div class="kv__body">
-      <p class="kv__group"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"><span>1st TOUR</span></p>
-      <h1 class="kv__title"><span class="dash">—</span>Caerublazia<span class="dash">—</span></h1>
-      <p><span class="ribbon">東名阪ツアー</span></p>
-      <ul class="kv__dates" id="kvDates"></ul>
-      <div class="kv__cta" id="kvCta"></div>
-    </div>
+    <div class="clef" aria-hidden="true">𝄞</div>
+    <div class="staff" aria-hidden="true"><svg viewBox="0 0 1440 200" preserveAspectRatio="none" id="staff"></svg></div>
+    <span class="note" style="left:22%;top:41%" aria-hidden="true"></span>
+    <span class="note" style="left:41%;top:46%" aria-hidden="true"></span>
+    <span class="note" style="left:63%;top:39%" aria-hidden="true"></span>
+    <span class="note" style="left:84%;top:44%" aria-hidden="true"></span>
+    <div class="comet" aria-hidden="true"></div>
+
+    <div class="title"><h1>Caerublazia</h1><p>— 1st TOUR, a song in four movements —</p></div>
+    <ul class="keys" id="keys"></ul>
+    <div class="kv__cta" id="kvCta"></div>
   </section>
 
-  <p class="update">LAST UPDATE : <span id="lastUpdate"></span></p>
+  <p class="update">Last update : <span id="lastUpdate"></span></p>
 
   <!-- ===== SCHEDULE ===== -->
   <section class="sec" id="schedule">
     <div class="wrap">
-      <div class="sec__ttl"><h2>SCHEDULE</h2><p>公演スケジュール</p></div>
-
-      <div class="route" aria-hidden="true">
-        <svg viewBox="0 0 900 290" id="route">
-          <defs>
-            <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="900" y1="0" x2="0" y2="0">
-              <stop offset="0" stop-color="#BFDDF1"/><stop offset="1" stop-color="#2B86C9"/>
-            </linearGradient>
-          </defs>
-          <path class="route__guide" id="routeGuide"/>
-          <path class="route__path" id="routePath"/>
-          <g id="routePoints"></g>
-          <circle class="route__head" id="routeHead" r="6" opacity="0"/>
-        </svg>
-      </div>
-
-      <div class="shows" id="shows"></div>
-      <p class="note">※公演情報は予告なく変更となる場合があります。</p>
+      <div class="head"><h2>Schedule</h2><p>公演スケジュール</p><i>4 movements</i></div>
+      <div class="bars" id="bars"></div>
+      <p class="note-text">※公演情報は予告なく変更となる場合があります。</p>
     </div>
   </section>
 
   <!-- ===== TICKET ===== -->
   <section class="sec" id="ticket">
     <div class="wrap">
-      <div class="sec__ttl"><h2>TICKET</h2><p>チケット</p></div>
+      <div class="head"><h2>Ticket</h2><p>チケット</p></div>
       <div class="tk">
         <div>
-          <h3>料金</h3>
-          <div class="prices" id="prices"></div>
-          <p class="note">※+1D：入場時に別途ドリンク代が必要です。<br>※東京公演（12/31 赤羽 ReNY alpha）の料金です。その他の公演は決定次第お知らせします。</p>
+          <h3>Price</h3>
+          <ul class="rows" id="prices"></ul>
+          <p class="note-text">※+1D：入場時に別途ドリンク代が必要です。<br>※東京公演（12/31 赤羽 ReNY alpha）の料金です。その他の公演は決定次第お知らせします。</p>
         </div>
         <div>
-          <h3>チケット申込</h3>
-          <ul class="tix" id="tix"></ul>
-          <p class="note">※名古屋・大阪・東京ファイナル公演のチケット情報は、決まり次第このページと公式SNSでお知らせします。</p>
+          <h3>Entry</h3>
+          <ul class="rows tix" id="tix"></ul>
+          <p class="note-text">※名古屋・大阪・東京ファイナル公演のチケット情報は、決まり次第このページと公式SNSでお知らせします。</p>
         </div>
       </div>
     </div>
@@ -285,12 +248,11 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <!-- ===== GOODS ===== -->
   <section class="sec" id="goods">
     <div class="wrap">
-      <div class="sec__ttl"><h2>GOODS</h2><p>ツアーグッズ</p></div>
-      <div class="goods frame">
-        <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
-        <p class="goods__soon">Coming Soon</p>
-        <p class="goods__jp">乞うご期待</p>
-        <p class="goods__note">ツアーグッズの情報は、決まり次第このページと公式SNSでお知らせします。</p>
+      <div class="head"><h2>Goods</h2><p>ツアーグッズ</p></div>
+      <div class="rest">
+        <p class="rest__script">Coming Soon</p>
+        <p class="rest__jp">乞うご期待</p>
+        <p class="rest__note">ツアーグッズの情報は、決まり次第このページと公式SNSでお知らせします。</p>
       </div>
     </div>
   </section>
@@ -298,7 +260,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <!-- ===== TEASER ===== -->
   <section class="sec" id="teaser">
     <div class="wrap">
-      <div class="sec__ttl"><h2>TEASER</h2><p>ティザー映像</p></div>
+      <div class="head"><h2>Teaser</h2><p>ティザー映像</p></div>
       <div class="teaser">
         <blockquote class="twitter-tweet" data-lang="ja" data-align="center" data-dnt="true" data-width="550">
           <p class="teaser__fallback">ティザー映像は X（@star_droptune）で公開中です。<br>
@@ -311,7 +273,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <!-- ===== MEMBER ===== -->
   <section class="sec" id="member">
     <div class="wrap">
-      <div class="sec__ttl"><h2>MEMBER</h2><p>メンバー</p></div>
+      <div class="head"><h2>Member</h2><p>メンバー</p><i>5 parts</i></div>
       <ul class="members" id="members"></ul>
     </div>
   </section>
@@ -319,35 +281,33 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <!-- ===== CALENDAR ===== -->
   <section class="sec" id="calendar">
     <div class="wrap">
-      <div class="sec__ttl"><h2>CALENDAR</h2><p>活動スケジュール</p></div>
-      <div class="cal frame">
-        <iframe title="彗星♪dropTune 公式カレンダー（TimeTree）" loading="lazy"
-          src="https://timetreeapp.com/public_calendars/star_droptune/embed/monthly?calendar_name=true&amp;frame_color=%235C80AE"></iframe>
+      <div class="head"><h2>Calendar</h2><p>活動スケジュール</p></div>
+      <div class="cal">
+        <iframe title="彗星♩dropTune° 公式カレンダー（TimeTree）" loading="lazy"
+          src="https://timetreeapp.com/public_calendars/star_droptune/embed/monthly?calendar_name=true&amp;frame_color=%232C4A75"></iframe>
       </div>
-      <p class="cal__link"><a class="btn btn--line" href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree でカレンダーを開く</a></p>
+      <p class="cal__link"><a class="btn" href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree でカレンダーを開く</a></p>
     </div>
   </section>
 
   <!-- ===== NOTES ===== -->
-  <section class="sec" style="padding-top:0">
+  <section class="sec" id="notes">
     <div class="wrap">
-      <div class="sec__ttl"><h2>NOTES</h2><p>ご来場の注意事項</p></div>
-      <ul class="notes frame">
+      <div class="head"><h2>Notes</h2><p>ご来場の注意事項</p></div>
+      <ol class="notes">
         <li>チケットの転売・譲渡は禁止です。不正に入手されたチケットでは入場できません。</li>
         <li>入場時に本人確認を行う場合があります。顔写真付きの身分証をお持ちください。</li>
         <li>公演中の撮影・録音・録画は禁止です（撮影可能タイムを除く）。</li>
         <li>会場周辺での待機・座り込みはご遠慮ください。</li>
         <li>出演者・内容は予告なく変更となる場合があります。</li>
-      </ul>
-      <div class="share">
-        <a class="btn btn--fill" id="shareX" target="_blank" rel="noopener">X でツアーをシェアする</a>
-      </div>
+      </ol>
+      <div class="share"><a class="btn btn--fill" id="shareX" target="_blank" rel="noopener">X でツアーをシェアする</a></div>
     </div>
   </section>
 </main>
 
 <footer class="ft">
-  <p class="ft__logo"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295" loading="lazy"></p>
+  <p class="ft__logo"><img src="img/logo.png" alt="彗星♩dropTune°" width="1400" height="295" loading="lazy"></p>
   <p class="ft__sns"><a href="https://x.com/star_droptune" target="_blank" rel="noopener">X（@star_droptune）</a><a href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree</a></p>
   <p class="ft__sister">姉妹グループ <a href="https://kirafore.com/" target="_blank" rel="noopener">煌めき☆アンフォレント</a></p>
   <p class="ft__links"><a href="privacy-policy/">プライバシーポリシー</a></p>
@@ -362,13 +322,12 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 <script>
 /* =========================================================
    ここを書き換えれば中身が差し替わります
-   日時は日本時間で "YYYY-MM-DD" / "YYYY-MM-DD HH:MM" の形で記入
-   date を null にすると「COMING SOON」表示になります
+   日付は "YYYY-MM-DD" の形で記入
    ticket（チケットページのURL）を null にするとチケット欄が「COMING SOON」表示になります
    ========================================================= */
 const TOUR = {
-  lastUpdate: "2026.12.14",
-  shareText: "彗星♪dropTune 1st TOUR -Caerublazia- 東名阪ツアー開催！",
+  lastUpdate: "2026.12.15",
+  shareText: "彗星♩dropTune° 1st TOUR -Caerublazia- 東名阪ツアー開催！",
   shows: [
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
       open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
@@ -378,61 +337,71 @@ const TOUR = {
     { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
   ],
   prices: [
-    { tag:"VIP",  note:"", yen:"7,000" },
-    { tag:"前方", note:"", yen:"4,000" },
-    { tag:"一般", note:"", yen:"2,000" },
+    { tag:"VIP",  yen:"7,000" },
+    { tag:"前方", yen:"4,000" },
+    { tag:"一般", yen:"2,000" },
   ],
-  // 並びはフライヤー準拠。color はメンバーカラー
+  // 並びはフライヤー準拠。color はメンバーカラー（ファーストビューの五線の色にもなります）
   members: [
-    { name:"藤咲かれん", img:"img/member-karen.jpg",  color:"#B9A6E8" },
-    { name:"霜凪あお",   img:"img/member-ao.jpg",     color:"#FFFFFF" },
-    { name:"星山せな",   img:"img/member-sena.jpg",   color:"#5B86E0" },
-    { name:"丸知るう",   img:"img/member-ruu.jpg",    color:"#F3CF7A" },
-    { name:"空音くるみ", img:"img/member-kurumi.jpg", color:"#F6AFC8" },
+    { name:"藤咲かれん", photo:"img/p-karen.jpg",  strip:"img/member-karen.jpg",  color:"#B79BEA" },
+    { name:"霜凪あお",   photo:"img/p-ao.jpg",     strip:"img/member-ao.jpg",     color:"#B9C3D3" },
+    { name:"星山せな",   photo:"img/p-sena.jpg",   strip:"img/member-sena.jpg",   color:"#4F7FE0" },
+    { name:"丸知るう",   photo:"img/p-ruu.jpg",    strip:"img/member-ruu.jpg",    color:"#EBC458" },
+    { name:"空音くるみ", photo:"img/p-kurumi.jpg", strip:"img/member-kurumi.jpg", color:"#F29BBE" },
   ],
 };
 /* ========================================================= */
 
 const $ = s => document.querySelector(s);
 const WD = ["日","月","火","水","木","金","土"];
+const ROMAN = ["I","II","III","IV","V","VI","VII","VIII"];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad = n => String(n).padStart(2,"0");
-const parse = s => { const [y,m,d,h=0,mi=0] = s.split(/[- :]/).map(Number); return new Date(y,m-1,d,h,mi); };
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
 const md = d => `${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
 const day = s => s.dayLabel || WD[parse(s.date).getDay()];
+const shows = TOUR.shows, last = shows.length - 1;
 
 $("#lastUpdate").textContent = TOUR.lastUpdate;
 
-// KV dates
-$("#kvDates").innerHTML = TOUR.shows.map(s => s.date
-  ? `<li><b>${md(parse(s.date))}</b><span>${s.jp.replace("公演","")}（${day(s)}）</span></li>`
-  : `<li class="tba"><b>COMING SOON</b><span>${s.jp.replace("公演","")}</span></li>`).join("");
+// KV 右上：都市と会期
+const first = parse(shows[0].date), end = parse(shows[last].date);
+const cap = s => s[0] + s.slice(1).toLowerCase();
+$("#kvMeta").innerHTML = `<b>1st TOUR</b>${shows.map(s => cap(s.city)).join(" ／ ")}<br>${first.getFullYear()}.${md(first)} — ${end.getFullYear()}.${md(end)}`;
 
-// schedule cards
-$("#shows").innerHTML = TOUR.shows.map(s => {
-  if (!s.date) return `<article class="show frame is-tba">
-    <p class="show__date"><span class="tba">COMING<br>SOON</span></p>
-    <div><h3 class="show__city">${s.city}<small>${s.jp}</small></h3><p class="show__time"><em>日程・会場は後日発表</em></p></div>
-    <div class="show__links"><span class="btn btn--line" aria-disabled="true">チケット申込</span></div>
-  </article>`;
+// KV：鍵盤のように並ぶ5人
+$("#keys").innerHTML = TOUR.members.map(m => `<li class="key" style="--c:${m.color}"><img src="${m.photo}" alt="${m.name}" width="226" height="752"><span>${m.name}</span></li>`).join("");
+
+// KV：メインのチケットボタン（最初にURLがある公演）
+const main = shows.find(s => s.ticket);
+if (main) $("#kvCta").innerHTML = `<a class="btn btn--fill btn--main" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
+  <small>${main.venue} ／ TicketDive で受付中</small>`;
+
+// SCHEDULE：1公演＝1小節。雫の音符の高さは都市ごとに変わる
+const PITCH = { TOKYO:58, NAGOYA:69, OSAKA:80 };
+$("#bars").innerHTML = shows.map((s,i) => {
   const d = parse(s.date);
-  return `<article class="show frame">
-    <i class="gem gem--tl"></i><i class="gem gem--br"></i>
-    <p class="show__date"><b>${md(d)}</b><span>${d.getFullYear()}（${day(s)}）</span></p>
-    <div>
-      <h3 class="show__city">${s.city}<small>${s.jp}</small></h3>
-      <p class="show__venue">${s.venue}</p>
-      <p class="show__time">${s.open?`OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra}</em>`:""}`:`<em>開場・開演時間は後日発表</em>`}</p>
-    </div>
-    <div class="show__links">
-      ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>`:`<span class="btn btn--line" aria-disabled="true">チケット COMING SOON</span>`}
-      ${s.flyer?`<button class="btn btn--line" data-flyer="${s.flyer}" data-alt="${s.jp} フライヤー">フライヤーを見る</button>`:""}
-      <a class="btn btn--line" href="${s.access || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.venue)}" target="_blank" rel="noopener">会場アクセス</a>
+  const label = i === 0 ? `${ROMAN[i]}. Overture` : i === last ? `${ROMAN[i]}. Finale` : `${ROMAN[i]}.`;
+  const y = (PITCH[s.city] ?? 64) - (i === last ? 34 : 0);
+  const access = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.venue);
+  return `<article class="bar">
+    <p class="bar__no">${label}</p>${i === last ? `<span class="fine" aria-hidden="true">Fine.</span>` : ""}
+    <p class="bar__date">${md(d)}</p><p class="bar__day">${d.getFullYear()}（${day(s)}）</p>
+    <div class="bar__staff" aria-hidden="true"><span class="note" style="--x:${[30,48,66,78][i%4]}%;--y:${y}px"></span></div>
+    <div class="bar__body">
+      <p class="bar__city">${s.city}</p>
+      <p class="bar__venue">${s.venue}<small>${s.jp}</small></p>
+      <p class="bar__time">${s.open ? `OPEN ${s.open} / START ${s.start}${s.extra ? `<br>${s.extra}` : ""}` : "開場・開演時間は後日発表"}</p>
+      <div class="bar__links">
+        ${s.ticket ? `<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>` : `<span class="btn btn--soon">COMING SOON</span>`}
+        ${s.flyer ? `<button class="btn" data-flyer="${s.flyer}" data-alt="${s.jp} フライヤー">フライヤー</button>` : ""}
+        <a class="btn" href="${access}" target="_blank" rel="noopener">会場アクセス</a>
+      </div>
     </div>
   </article>`;
 }).join("");
 
-// flyer modal
+// フライヤーの拡大表示
 const dlg = $("#flyer");
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-flyer]"); if (!b) return;
@@ -441,85 +410,34 @@ document.addEventListener("click", e => {
 $("#flyerClose").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
-// prices
-$("#prices").innerHTML = TOUR.prices.map(p => `<div class="price"><span class="price__tag">${p.tag}</span>
-  <span class="price__note">${p.note}</span><span class="price__yen">¥${p.yen}<small>+1D</small></span></div>`).join("");
+// TICKET
+$("#prices").innerHTML = TOUR.prices.map(p => `<li><span class="price__tag">${p.tag}</span><span class="lead"></span>
+  <span class="price__yen">¥${p.yen}<small>+1D</small></span></li>`).join("");
+$("#tix").innerHTML = shows.map(s => `<li><span class="tix__date">${md(parse(s.date))}</span>
+  <span class="tix__info">${s.jp}<small>${s.venue}</small></span><span class="lead"></span>
+  ${s.ticket ? `<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>` : `<span class="btn btn--soon">COMING SOON</span>`}</li>`).join("");
 
-// KV：受付中のチケットへのボタン（最初にURLがある公演）
-const main = TOUR.shows.find(s => s.ticket);
-if (main) $("#kvCta").innerHTML = `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
-  <small>${main.venue}／TicketDive で受付中</small>`;
+// MEMBER
+$("#members").innerHTML = TOUR.members.map((m,i) => `<li><figure class="member" style="--c:${m.color}">
+  <img src="${m.strip}" alt="${m.name}" width="426" height="2048" loading="lazy"><figcaption>${m.name}<small>Part ${ROMAN[i]}</small></figcaption></figure></li>`).join("");
 
-// 公演別チケット
-$("#tix").innerHTML = TOUR.shows.map(s => `<li class="${s.ticket?"":"is-soon"}">
-  <div class="tix__info"><span class="tix__date">${md(parse(s.date))}</span>${s.jp}<br><span class="tix__venue">${s.venue}</span></div>
-  ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>`:`<span class="soon">COMING SOON</span>`}
-</li>`).join("");
-
-// members
-$("#members").innerHTML = TOUR.members.map(m => `<li><figure class="member frame" style="--c:${m.color}">
-  <img src="${m.img}" alt="${m.name}" width="426" height="2048" loading="lazy"><figcaption>${m.name}</figcaption></figure></li>`).join("");
-
-// share
+// シェア
 $("#shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(TOUR.shareText) + "&url=" + encodeURIComponent(location.href);
 
-// header bg
+// ヘッダー：KV を過ぎたら表示
 const hd = $("#hd");
-const onScroll = () => hd.classList.toggle("is-solid", scrollY > 40);
+const onScroll = () => hd.classList.toggle("is-solid", scrollY > innerHeight * .5);
 addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
-/* ---------- KV: 泡 ---------- */
-(function bubbles(){
-  const c = $("#bubbles"), ctx = c.getContext("2d");
-  let W, H, list = [];
-  const make = (y) => ({ x:Math.random()*W, y:y ?? H+20, r:Math.random()*14+3, v:Math.random()*.35+.15, w:Math.random()*6.28 });
-  const size = () => {
-    const dpr = devicePixelRatio||1; W = c.offsetWidth; H = c.offsetHeight;
-    c.width = W*dpr; c.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-    list = Array.from({length:Math.round(W/45)}, () => make(Math.random()*H));
+// KV の五線：5人のメンバーカラーの線が、ゆっくり波打つ
+(function staff(){
+  const svg = $("#staff");
+  const paths = TOUR.members.map(m => { const p = document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("stroke", m.color); svg.appendChild(p); return p; });
+  const draw = t => {
+    paths.forEach((p,i) => { let d = ""; for (let x = 0; x <= 1440; x += 24) { const y = 20 + i*40 + Math.sin(x/220 + t/1400 + i*.5) * 10 * Math.sin(x/900 + .3); d += (x ? "L" : "M") + x + " " + y.toFixed(1); } p.setAttribute("d", d); });
+    if (!reduce) requestAnimationFrame(draw);
   };
-  const draw = () => {
-    ctx.clearRect(0,0,W,H);
-    for (const b of list){
-      const g = ctx.createRadialGradient(b.x-b.r*.35, b.y-b.r*.35, b.r*.1, b.x, b.y, b.r);
-      g.addColorStop(0,"rgba(255,255,255,.95)"); g.addColorStop(.5,"rgba(214,236,250,.35)"); g.addColorStop(1,"rgba(124,195,240,.55)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
-    }
-  };
-  const tick = () => {
-    for (const b of list){ b.y -= b.v; b.w += .01; b.x += Math.sin(b.w)*.15; if (b.y < -30) Object.assign(b, make()); }
-    draw(); requestAnimationFrame(tick);
-  };
-  size(); addEventListener("resize", size);
-  reduce ? draw() : tick();
-})();
-
-/* ---------- SCHEDULE: 彗星が公演順に都市をたどる ---------- */
-(function route(){
-  const X = { TOKYO:630, NAGOYA:400, OSAKA:150 }, Y = { TOKYO:175, NAGOYA:150, OSAKA:150 };
-  const seen = {};
-  const pts = TOUR.shows.map(s => { const n = seen[s.city] = (seen[s.city]||0) + 1;   // 同じ都市2回目は少し北東にずらす
-    return { x:(X[s.city]??450) + (n-1)*180, y:(Y[s.city]??150) - (n-1)*85, s }; });
-  let d = `M 900 0 Q ${pts[0].x+60} ${pts[0].y-120} ${pts[0].x} ${pts[0].y}`;
-  for (let i=1;i<pts.length;i++){
-    const a = pts[i-1], b = pts[i];
-    d += ` Q ${(a.x+b.x)/2} ${Math.min(a.y,b.y) + (i%2 ? 90 : -110)} ${b.x} ${b.y}`;
-  }
-  $("#routePath").setAttribute("d", d); $("#routeGuide").setAttribute("d", d);
-  $("#routePoints").innerHTML = pts.map((p,i) => `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>
-      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):"COMING SOON"}${i===pts.length-1?" FINAL":""}</text>
-      <text class="route__city" x="${p.x}" y="${p.y+62}" text-anchor="middle">${p.s.city}</text>`).join("");
-  const path = $("#routePath"), head = $("#routeHead"), L = path.getTotalLength();
-  const place = e => { const pt = path.getPointAtLength(L*e); head.setAttribute("cx",pt.x); head.setAttribute("cy",pt.y); };
-  head.setAttribute("opacity",1);
-  if (reduce){ place(1); return; }
-  path.style.strokeDasharray = L; path.style.strokeDashoffset = L; place(0);
-  new IntersectionObserver((es,ob) => {
-    if (!es[0].isIntersecting) return; ob.disconnect();
-    const t0 = performance.now(), dur = 2600, ease = t => 1-Math.pow(1-t,3);
-    (function step(t){ const p = Math.min(1,(t-t0)/dur), e = ease(p);
-      path.style.strokeDashoffset = L*(1-e); place(e); if (p<1) requestAnimationFrame(step); })(t0);
-  }, {threshold:.5}).observe($("#route"));
+  draw(0);
 })();
 </script>
 <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
