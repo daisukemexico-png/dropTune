@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案C SAPPHIRE｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--velvet:#13254A;--velvet-2:#1D3768;--sapphire:#2F7FD0;--ice:#BFE3FA;--silver:#D9E1EA;--silver-2:#9BA9BA;--pearl:#F4F8FC;
+  --script:"Great Vibes",cursive;--serif:"Cormorant Garamond","Zen Old Mincho",serif;--jp:"Zen Old Mincho",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--jp);color:var(--pearl);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(80% 60% at 50% 30%,var(--velvet-2),var(--velvet) 70%);background-attachment:fixed}
+img{display:block;max-width:100%}
+.silver{background:linear-gradient(100deg,#8E9BAC 0%,#fff 22%,#AEB9C7 40%,#F4F8FC 58%,#8E9BAC 78%,#fff 100%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+
+/* 銀のフィリグリー（四隅の装飾） */
+.filigree{position:fixed;width:clamp(120px,18vw,240px);opacity:.55;pointer-events:none;z-index:0}
+.filigree path{fill:none;stroke:var(--silver);stroke-width:1.2}
+.f-tl{top:12px;left:12px}.f-tr{top:12px;right:12px;scale:-1 1}.f-bl{bottom:12px;left:12px;scale:1 -1}.f-br{bottom:12px;right:12px;scale:-1 -1}
+
+/* ---------- KV ---------- */
+.kv{position:relative;z-index:1;min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(20px,4vw,60px);
+  max-width:1280px;margin:0 auto;padding:clamp(40px,6vh,80px) clamp(20px,4vw,48px)}
+.gem{position:relative;width:min(100%,620px);aspect-ratio:1;justify-self:center}
+.gem svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
+.gem .facet{mix-blend-mode:screen}
+.gem .shine{animation:turn 14s linear infinite;transform-origin:500px 500px}
+@keyframes turn{to{rotate:360deg}}
+.spark{position:absolute;width:26px;height:26px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+  filter:drop-shadow(0 0 8px #fff);animation:twinkle 3.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{scale:.2;opacity:0}50%{scale:1;opacity:1}}
+
+.copy{position:relative}
+.copy__logo{width:clamp(200px,24vw,320px);background:var(--pearl);padding:10px 16px;border-radius:4px}
+.copy__tour{font-family:var(--serif);font-size:clamp(14px,1.4vw,18px);letter-spacing:.6em;margin:26px 0 0;color:var(--silver)}
+.copy h1{font-family:var(--script);font-weight:400;font-size:clamp(70px,9vw,140px);line-height:1;margin:6px 0 4px;margin-left:-.06em}
+.copy__sub{font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.5vw,19px);color:var(--ice)}
+.dates{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 26px;margin-top:34px;border-top:1px solid rgba(217,225,234,.3);padding-top:20px}
+.dates b{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(24px,2.4vw,32px)}
+.dates span{font-size:11px;color:var(--silver-2)}
+.btn{display:inline-block;margin-top:34px;font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--velvet);text-decoration:none;padding:16px 38px;
+  background:linear-gradient(180deg,#fff,var(--silver));clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.copy small{display:block;margin-top:10px;font-size:12px;color:var(--silver-2)}
+@media(max-width:860px){.kv{grid-template-columns:1fr;text-align:center}.copy__logo{margin:0 auto}.dates{justify-content:center;grid-template-columns:repeat(2,auto);gap:14px 30px}}
+
+/* ---------- SCHEDULE：宝石のタグ ---------- */
+.sched{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:80px 20px 140px}
+.sched__head{text-align:center;margin-bottom:56px}
+.sched__head h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,60px);letter-spacing:.24em}
+.sched__head p{font-size:13px;color:var(--silver-2)}
+.tags{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.tag{--cut:22px;position:relative;padding:2px;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+  background:linear-gradient(160deg,#fff,var(--silver-2) 40%,#fff 60%,var(--silver-2))}
+.tag__in{clip-path:inherit;height:100%;padding:34px 24px 28px;text-align:center;background:linear-gradient(170deg,rgba(47,127,208,.35),rgba(19,37,74,.96) 55%)}
+.tag__gem{width:30px;height:30px;margin:0 auto 14px;rotate:45deg;background:linear-gradient(135deg,#fff,var(--ice) 30%,var(--sapphire) 60%,#0D3F78);box-shadow:0 0 18px rgba(191,227,250,.6)}
+.tag__date{font-family:var(--serif);font-weight:500;font-size:44px;line-height:1}
+.tag__day{font-size:12px;color:var(--silver-2)}
+.tag__city{font-family:var(--serif);letter-spacing:.3em;font-size:18px;margin-top:16px;padding-left:.3em}
+.tag__venue{font-weight:700;margin-top:2px}
+.tag__time{font-size:12px;color:var(--silver-2);margin-top:4px;min-height:3.2em}
+.tag a,.tag .soon{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;padding:9px 18px;text-decoration:none}
+.tag a{background:var(--pearl);color:var(--velvet)}
+.tag .soon{border:1px solid rgba(217,225,234,.4);color:var(--silver-2);font-family:var(--serif);letter-spacing:.2em}
+.tag--final{background:linear-gradient(160deg,#fff,var(--ice) 35%,#fff 55%,var(--sapphire))}
+.tag--final .tag__gem{width:40px;height:40px}
+.tag--final .tag__in::before{content:"GRAND FINALE";display:block;font-family:var(--serif);font-size:11px;letter-spacing:.4em;color:var(--ice);margin-bottom:10px}
+@media(max-width:960px){.tags{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.tags{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="filigree f-tl" viewBox="0 0 200 200" aria-hidden="true"><path d="M4 196 V40 Q4 4 40 4 H196"/><path d="M14 150 Q14 30 70 26 Q110 24 104 60 Q98 86 72 76 Q56 68 66 54"/><path d="M150 14 Q30 14 26 70"/><path d="M40 40 q20 -6 30 6 q-14 2 -30 -6z"/></svg>
+<svg class="filigree f-tr" viewBox="0 0 200 200" aria-hidden="true"><use href="#fil"/><path d="M4 196 V40 Q4 4 40 4 H196"/><path d="M14 150 Q14 30 70 26 Q110 24 104 60 Q98 86 72 76 Q56 68 66 54"/><path d="M150 14 Q30 14 26 70"/></svg>
+<svg class="filigree f-bl" viewBox="0 0 200 200" aria-hidden="true"><path d="M4 196 V40 Q4 4 40 4 H196"/><path d="M14 150 Q14 30 70 26 Q110 24 104 60 Q98 86 72 76 Q56 68 66 54"/><path d="M150 14 Q30 14 26 70"/></svg>
+<svg class="filigree f-br" viewBox="0 0 200 200" aria-hidden="true"><path d="M4 196 V40 Q4 4 40 4 H196"/><path d="M14 150 Q14 30 70 26 Q110 24 104 60 Q98 86 72 76 Q56 68 66 54"/><path d="M150 14 Q30 14 26 70"/></svg>
+
+<section class="kv">
+  <div class="gem">
+    <svg viewBox="0 0 1000 1000" id="gem" role="img" aria-label="彗星♩dropTune° メンバー5人"></svg>
+    <i class="spark" style="left:18%;top:20%"></i><i class="spark" style="left:76%;top:12%;animation-delay:-1.1s"></i>
+    <i class="spark" style="left:84%;top:66%;animation-delay:-2s;width:18px;height:18px"></i><i class="spark" style="left:8%;top:70%;animation-delay:-.6s;width:16px;height:16px"></i>
+  </div>
+  <div class="copy">
+    <img class="copy__logo" src="img/logo.png" alt="彗星♩dropTune°">
+    <p class="copy__tour">1st TOUR</p>
+    <h1 class="silver">Caerublazia</h1>
+    <p class="copy__sub">— 青く燃える、4つの夜 —</p>
+    <div class="dates">
+      <p><b>12.31</b><span>東京</span></p><p><b>01.10</b><span>名古屋</span></p><p><b>02.06</b><span>大阪</span></p><p><b>03.21</b><span>東京 FINAL</span></p>
+    </div>
+    <a class="btn" href="#">12.31 東京公演のチケットを申し込む</a>
+    <small>赤羽 ReNY alpha ／ TicketDive で受付中</small>
+  </div>
+</section>
+
+<section class="sched">
+  <div class="sched__head"><h2 class="silver">SCHEDULE</h2><p>4つの宝石、4つの夜。</p></div>
+  <div class="tags">
+    <div class="tag"><div class="tag__in"><div class="tag__gem"></div><p class="tag__date">12.31</p><p class="tag__day">2026（木・祝）</p>
+      <p class="tag__city">TOKYO</p><p class="tag__venue">赤羽 ReNY alpha</p><p class="tag__time">OPEN 15:00 / START 15:30<br>特典会 16:15</p><a href="#">チケット申込</a></div></div>
+    <div class="tag"><div class="tag__in"><div class="tag__gem"></div><p class="tag__date">01.10</p><p class="tag__day">2027（日）</p>
+      <p class="tag__city">NAGOYA</p><p class="tag__venue">RADNINE</p><p class="tag__time">開場・開演時間は<br>後日発表</p><span class="soon">COMING SOON</span></div></div>
+    <div class="tag"><div class="tag__in"><div class="tag__gem"></div><p class="tag__date">02.06</p><p class="tag__day">2027（土）</p>
+      <p class="tag__city">OSAKA</p><p class="tag__venue">OsakaRUIDO</p><p class="tag__time">開場・開演時間は<br>後日発表</p><span class="soon">COMING SOON</span></div></div>
+    <div class="tag tag--final"><div class="tag__in"><div class="tag__gem"></div><p class="tag__date">03.21</p><p class="tag__day">2027（日）</p>
+      <p class="tag__city">TOKYO</p><p class="tag__venue">渋谷音楽堂</p><p class="tag__time">開場・開演時間は<br>後日発表</p><span class="soon">COMING SOON</span></div></div>
+  </div>
+</section>
+<script>
+// ブリリアントカットの宝石：写真を八角形に切り抜き、ファセットの光を重ねる
+const NS='http://www.w3.org/2000/svg',g=document.getElementById('gem');
+const pt=(r,i,n=8,o=Math.PI/8)=>[500+r*Math.cos(o+i*2*Math.PI/n),500+r*Math.sin(o+i*2*Math.PI/n)];
+const poly=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+const outer=[...Array(8)].map((_,i)=>pt(470,i)), table=[...Array(8)].map((_,i)=>pt(250,i)), star=[...Array(8)].map((_,i)=>pt(380,i+.5));
+let h=`<defs><clipPath id="cut"><polygon points="${poly(outer)}"/></clipPath>
+ <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#2F7FD0" stop-opacity=".1"/></linearGradient>
+ <linearGradient id="f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3FA" stop-opacity=".45"/><stop offset="1" stop-color="#0D3F78" stop-opacity=".25"/></linearGradient>
+ <radialGradient id="shine" cx=".3" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3FA"/><stop offset=".5" stop-color="#2F7FD0"/><stop offset="1" stop-color="#0D3F78"/></linearGradient>
+ <g clip-path="url(#cut)"><rect width="1000" height="1000" fill="url(#deep)"/>
+ <image href="img/kv-members.jpg" x="40" y="${500-920*752/1214/2}" width="920" height="${920*752/1214}"/>
+ <rect width="1000" height="1000" fill="#2F7FD0" opacity=".16"/>`;
+for(let i=0;i<8;i++){const a=outer[i],b=outer[(i+1)%8],s=star[i],t1=table[i],t2=table[(i+1)%8];
+  h+=`<polygon class="facet" points="${poly([a,b,s])}" fill="url(#f${i%2+1})"/>`;
+  h+=`<polygon class="facet" points="${poly([t1,t2,s])}" fill="url(#f${(i+1)%2+1})" opacity=".55"/>`;
+  h+=`<polygon class="facet" points="${poly([a,s,t1])}" fill="#fff" opacity="${(.04+(i%3)*.05).toFixed(2)}"/>`;}
+h+=`<polygon points="${poly(table)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>
+ <circle class="shine" cx="330" cy="260" r="420" fill="url(#shine)" style="mix-blend-mode:screen"/></g>
+ <polygon points="${poly(outer)}" fill="none" stroke="#fff" stroke-width="4"/><polygon points="${poly(outer)}" fill="none" stroke="#9BA9BA" stroke-width="12" stroke-opacity=".35" transform="translate(0,0)"/>`;
+for(let i=0;i<8;i++)h+=`<line x1="${outer[i][0]}" y1="${outer[i][1]}" x2="${star[i][0]}" y2="${star[i][1]}" stroke="#fff" stroke-opacity=".35"/><line x1="${star[i][0]}" y1="${star[i][1]}" x2="${outer[(i+1)%8][0]}" y2="${outer[(i+1)%8][1]}" stroke="#fff" stroke-opacity=".35"/>`;
+g.innerHTML=h;
+</script>
+</body>
+</html>

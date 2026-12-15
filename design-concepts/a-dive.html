@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案A DIVE｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--surface:#E4F5FC;--shallow:#9FD3EE;--mid:#3F86C2;--deep:#163E73;--abyss:#0B2147;--pearl:#F7FBFF;--silver:#C3CEDB;
+  --script:"Great Vibes",cursive;--serif:"Cormorant Garamond","Zen Old Mincho",serif;--jp:"Zen Old Mincho",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--jp);color:var(--pearl);background:var(--abyss);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+
+/* 背景：スクロールするほど深くなる水 */
+.ocean{position:relative;background:linear-gradient(180deg,var(--surface) 0%,var(--shallow) 14%,var(--mid) 34%,var(--deep) 62%,var(--abyss) 100%);overflow:hidden}
+.rays{position:absolute;inset:0 0 auto;height:1400px;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.rays i{position:absolute;top:-10%;width:14vw;height:120%;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,0) 75%);
+  filter:blur(18px);transform-origin:top center;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{to{rotate:6deg}}
+.caustics{position:absolute;inset:0 0 auto;height:900px;opacity:.35;mix-blend-mode:overlay;pointer-events:none}
+
+/* ---------- KV ---------- */
+.kv{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding-top:clamp(28px,5vh,56px)}
+.kv__logo{width:clamp(200px,24vw,320px);filter:drop-shadow(0 2px 10px rgba(255,255,255,.6))}
+.kv__tour{font-family:var(--serif);font-size:clamp(14px,1.4vw,18px);letter-spacing:.5em;color:#2E5E93;margin-top:10px;padding-left:.5em}
+.title{position:relative;margin-top:clamp(4px,2vh,24px);text-align:center;line-height:1}
+.title h1{font-family:var(--script);font-weight:400;font-size:clamp(78px,15vw,210px);color:#fff;
+  text-shadow:0 0 30px rgba(255,255,255,.7),0 4px 0 rgba(46,94,147,.25)}
+/* 水面：タイトルが水面に映り込む */
+.surface{position:relative;width:100%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);box-shadow:0 0 24px 6px rgba(255,255,255,.6)}
+.reflect{font-family:var(--script);font-size:clamp(78px,15vw,210px);line-height:1;text-align:center;color:#fff;opacity:.28;
+  transform:scaleY(-1);filter:url(#ripple) blur(1px);margin-top:-.2em;
+  -webkit-mask-image:linear-gradient(0deg,#000 10%,transparent 70%);mask-image:linear-gradient(0deg,#000 10%,transparent 70%)}
+
+/* 水中に浮かぶ5人：アーチ窓 */
+.crew{position:relative;display:flex;justify-content:center;gap:clamp(8px,1.6vw,22px);margin-top:clamp(-140px,-8vw,-40px);padding:0 16px}
+.crew figure{width:clamp(58px,13vw,190px);animation:bob 6s ease-in-out infinite}
+.crew figure:nth-child(2){animation-delay:-1.2s;margin-top:40px}
+.crew figure:nth-child(3){animation-delay:-2.4s;margin-top:-10px}
+.crew figure:nth-child(4){animation-delay:-3.6s;margin-top:40px}
+.crew figure:nth-child(5){animation-delay:-4.8s}
+.crew img{width:100%;aspect-ratio:3/5.2;object-fit:cover;object-position:50% 15%;border-radius:999px 999px 14px 14px;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.12),0 24px 40px -18px rgba(11,33,71,.8)}
+.crew figcaption{margin-top:10px;text-align:center;font-size:clamp(10px,1vw,13px);letter-spacing:.1em}
+.crew figcaption::before{content:"";display:block;width:8px;height:8px;margin:0 auto 6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+@keyframes bob{50%{translate:0 -14px}}
+
+.kv__cta{margin:clamp(40px,6vh,64px) 0 90px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.btn{display:inline-block;font-family:var(--jp);font-weight:700;font-size:15px;letter-spacing:.08em;text-decoration:none;color:var(--deep);
+  background:var(--pearl);padding:16px 44px;border-radius:99px;box-shadow:0 0 0 6px rgba(255,255,255,.15),0 0 40px rgba(159,211,238,.6)}
+.kv__cta small{font-size:12px;opacity:.8}
+
+/* 泡 */
+.bubble{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(255,255,255,.7);
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.08) 45%,rgba(159,211,238,.2));animation:rise linear infinite}
+@keyframes rise{to{translate:var(--dx) -130vh;opacity:0}}
+
+/* ---------- SCHEDULE：水深計 ---------- */
+.depth{position:relative;max-width:980px;margin:0 auto;padding:40px 20px 140px}
+.depth__head{text-align:center;margin-bottom:60px}
+.depth__head h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,56px);letter-spacing:.2em}
+.depth__head p{font-size:13px;opacity:.75}
+.gauge{position:relative;padding-left:120px}
+.gauge::before{content:"";position:absolute;left:70px;top:0;bottom:0;width:1px;background:linear-gradient(var(--pearl),rgba(255,255,255,.15))}
+.stop{position:relative;margin-bottom:64px}
+.stop__m{position:absolute;left:-120px;top:10px;width:60px;text-align:right;font-family:var(--serif);font-size:14px;opacity:.7}
+.stop::before{content:"";position:absolute;left:-55px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--pearl);box-shadow:0 0 0 5px rgba(255,255,255,.18),0 0 18px #fff}
+.stop__card{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:26px 30px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)}
+.stop__date{font-family:var(--serif);font-size:clamp(40px,5vw,60px);font-weight:500;line-height:1}
+.stop__date small{display:block;font-family:var(--jp);font-size:12px;opacity:.75;margin-top:6px}
+.stop__city{font-family:var(--serif);font-size:24px;letter-spacing:.18em}
+.stop__venue{font-weight:700;font-size:17px}
+.stop__time{font-size:13px;opacity:.8}
+.stop .btn{padding:11px 22px;font-size:13px}
+.stop .btn--ghost{background:transparent;color:var(--pearl);border:1px solid rgba(255,255,255,.5);box-shadow:none;opacity:.7}
+.stop--final .stop__card{background:linear-gradient(135deg,rgba(159,211,238,.35),rgba(255,255,255,.06));border-color:rgba(255,255,255,.7)}
+.stop--final::before{width:17px;height:17px;left:-58px;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.2),0 0 40px 6px #9FD3EE}
+.tag{display:inline-block;font-family:var(--serif);font-size:12px;letter-spacing:.3em;border:1px solid currentColor;border-radius:99px;padding:0 10px;margin-left:10px;vertical-align:4px}
+@media(max-width:720px){
+  .gauge{padding-left:56px}.gauge::before{left:22px}
+  .stop__m{left:-58px;width:30px;font-size:11px;top:-18px;text-align:left}
+  .stop::before{left:-39px}.stop--final::before{left:-42px}
+  .stop__card{grid-template-columns:1fr;gap:10px;padding:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ripple"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.06" numOctaves="2" seed="3">
+    <animate attributeName="baseFrequency" dur="8s" values="0.008 0.06;0.01 0.08;0.008 0.06" repeatCount="indefinite"/></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="18"/></filter>
+  <filter id="caustic"><feTurbulence type="turbulence" baseFrequency="0.012" numOctaves="2" seed="8">
+    <animate attributeName="seed" dur="6s" values="8;9;10;11;8" repeatCount="indefinite"/></feTurbulence>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.6"/></filter>
+</svg>
+
+<div class="ocean">
+  <svg class="caustics" width="100%" height="900" aria-hidden="true"><rect width="100%" height="100%" filter="url(#caustic)"/></svg>
+  <div class="rays" aria-hidden="true"><i style="left:8%"></i><i style="left:30%;animation-delay:-3s;width:9vw"></i><i style="left:55%;animation-delay:-5s"></i><i style="left:78%;animation-delay:-1s;width:8vw"></i></div>
+  <div id="bubbles" aria-hidden="true"></div>
+
+  <section class="kv">
+    <img class="kv__logo" src="img/logo.png" alt="彗星♩dropTune°">
+    <p class="kv__tour">1st TOUR</p>
+    <div class="title"><h1>Caerublazia</h1></div>
+    <div class="surface"></div>
+    <div class="reflect" aria-hidden="true">Caerublazia</div>
+    <div class="crew">
+      <figure style="--c:#C3A8F0"><img src="img/p-karen.jpg" alt=""><figcaption>藤咲かれん</figcaption></figure>
+      <figure style="--c:#FFFFFF"><img src="img/p-ao.jpg" alt=""><figcaption>霜凪あお</figcaption></figure>
+      <figure style="--c:#6E9BFF"><img src="img/p-sena.jpg" alt=""><figcaption>星山せな</figcaption></figure>
+      <figure style="--c:#FFD978"><img src="img/p-ruu.jpg" alt=""><figcaption>丸知るう</figcaption></figure>
+      <figure style="--c:#FFB3CF"><img src="img/p-kurumi.jpg" alt=""><figcaption>空音くるみ</figcaption></figure>
+    </div>
+    <div class="kv__cta">
+      <a class="btn" href="#">12.31 東京公演のチケットを申し込む</a>
+      <small>赤羽 ReNY alpha ／ TicketDive で受付中</small>
+    </div>
+  </section>
+
+  <section class="depth">
+    <div class="depth__head"><h2>SCHEDULE</h2><p>水面から、いちばん深い場所へ。</p></div>
+    <div class="gauge">
+      <div class="stop"><span class="stop__m">0m</span>
+        <div class="stop__card"><p class="stop__date">12.31<small>2026（木・祝）</small></p>
+          <div><p class="stop__city">TOKYO</p><p class="stop__venue">赤羽 ReNY alpha</p><p class="stop__time">OPEN 15:00 / START 15:30 / 特典会 16:15</p></div>
+          <a class="btn" href="#">チケット申込</a></div></div>
+      <div class="stop"><span class="stop__m">−300m</span>
+        <div class="stop__card"><p class="stop__date">01.10<small>2027（日）</small></p>
+          <div><p class="stop__city">NAGOYA</p><p class="stop__venue">RADNINE</p><p class="stop__time">開場・開演時間は後日発表</p></div>
+          <span class="btn btn--ghost">COMING SOON</span></div></div>
+      <div class="stop"><span class="stop__m">−600m</span>
+        <div class="stop__card"><p class="stop__date">02.06<small>2027（土）</small></p>
+          <div><p class="stop__city">OSAKA</p><p class="stop__venue">OsakaRUIDO</p><p class="stop__time">開場・開演時間は後日発表</p></div>
+          <span class="btn btn--ghost">COMING SOON</span></div></div>
+      <div class="stop stop--final"><span class="stop__m">−1000m</span>
+        <div class="stop__card"><p class="stop__date">03.21<small>2027（日）</small></p>
+          <div><p class="stop__city">TOKYO<span class="tag">FINAL</span></p><p class="stop__venue">渋谷音楽堂</p><p class="stop__time">開場・開演時間は後日発表</p></div>
+          <span class="btn btn--ghost">COMING SOON</span></div></div>
+    </div>
+  </section>
+</div>
+<script>
+const box=document.getElementById('bubbles');
+for(let i=0;i<26;i++){const b=document.createElement('i');const s=4+Math.random()*22;b.className='bubble';
+  b.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()-.5)*80}px;animation-duration:${12+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;box.appendChild(b)}
+</script>
+</body>
+</html>

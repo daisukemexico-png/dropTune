@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案B SCORE｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F9FC;--ink:#2C4A75;--soft:#7A92B2;--rule:#C9D4E3;--drop:#9ED8EC;
+  --karen:#B79BEA;--ao:#B9C3D3;--sena:#4F7FE0;--ruu:#EBC458;--kurumi:#F29BBE;
+  --script:"Great Vibes",cursive;--serif:"Bodoni Moda","Zen Old Mincho",serif;--jp:"Zen Old Mincho",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--jp);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(201,212,227,.25) 31px 32px)}
+img{display:block;max-width:100%}
+
+/* ---------- KV ---------- */
+.kv{position:relative;min-height:100svh;overflow:hidden;padding:clamp(24px,4vw,48px) clamp(16px,4vw,56px) 40px}
+.kv__top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;position:relative;z-index:3}
+.kv__logo{width:clamp(180px,22vw,300px)}
+.kv__meta{text-align:right;font-family:var(--serif);font-size:clamp(12px,1.2vw,15px);line-height:1.7;color:var(--soft)}
+.kv__meta b{display:block;font-weight:600;color:var(--ink);font-size:1.15em;letter-spacing:.2em}
+
+/* 五線譜：5本の線＝5人のメンバーカラー */
+.staff{position:absolute;left:0;right:0;top:36%;height:clamp(120px,16vw,220px);z-index:1}
+.staff svg{width:100%;height:100%;overflow:visible}
+.staff path{fill:none;stroke-width:2.2;stroke-linecap:round}
+.clef{position:absolute;left:clamp(6px,2vw,40px);top:calc(36% - clamp(30px,4vw,60px));font-size:clamp(150px,22vw,300px);line-height:1;color:var(--ink);opacity:.9;z-index:2;font-family:serif}
+
+.title{position:relative;z-index:3;margin-top:clamp(40px,9vh,110px);text-align:center}
+.title h1{font-family:var(--script);font-weight:400;font-size:clamp(84px,17vw,240px);line-height:.9;color:var(--ink);
+  text-shadow:0 0 0 var(--paper),6px 6px 0 rgba(158,216,236,.55)}
+.title p{display:inline-block;font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,20px);color:var(--soft);margin-top:8px;letter-spacing:.05em;background:var(--paper);padding:0 14px;position:relative;z-index:4}
+
+/* 雫の音符（ロゴの♩と雫から） */
+.note{position:absolute;z-index:2;width:clamp(18px,2.4vw,30px);aspect-ratio:1;border-radius:50% 0 50% 50%;rotate:-45deg;
+  background:linear-gradient(135deg,#fff,var(--drop) 45%,#5AAFD6);box-shadow:inset -2px -3px 6px rgba(44,74,117,.25)}
+.note::after{content:"";position:absolute;width:2px;height:280%;background:var(--ink);right:-1px;bottom:50%;rotate:45deg;transform-origin:bottom}
+.comet{position:absolute;z-index:2;right:-10%;top:4%;width:55vw;height:2px;rotate:-24deg;
+  background:linear-gradient(90deg,transparent,rgba(158,216,236,.9));animation:fall 7s cubic-bezier(.3,.6,.4,1) infinite}
+.comet::after{content:"";position:absolute;left:0;top:-7px;width:16px;height:16px;border-radius:50% 0 50% 50%;rotate:45deg;background:#fff;box-shadow:0 0 16px 4px var(--drop)}
+@keyframes fall{0%{translate:20vw -20vh;opacity:0}15%{opacity:1}60%,100%{translate:-90vw 40vh;opacity:0}}
+
+/* メンバー：鍵盤のように並ぶ */
+.keys{position:relative;z-index:3;display:flex;max-width:980px;margin:clamp(28px,5vh,56px) auto 0;height:clamp(220px,34vw,420px);gap:4px}
+.key{position:relative;flex:1;overflow:hidden;border-radius:0 0 10px 10px;transition:flex .5s cubic-bezier(.2,.7,.2,1);border-top:6px solid var(--c)}
+.key img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:saturate(.9)}
+.key span{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 10px;text-align:center;font-size:clamp(10px,1.1vw,14px);font-weight:700;color:#fff;
+  background:linear-gradient(transparent,rgba(44,74,117,.75));writing-mode:horizontal-tb}
+.keys:hover .key{flex:.8}.keys .key:hover{flex:2.2}
+.kv__cta{position:relative;z-index:3;text-align:center;margin-top:36px}
+.btn{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:15px;text-decoration:none;color:#fff;background:var(--ink);padding:16px 36px;border-radius:99px}
+.btn::before{content:"♪";font-size:20px;line-height:1;color:var(--drop)}
+.kv__cta small{display:block;margin-top:8px;font-size:12px;color:var(--soft)}
+
+/* ---------- SCHEDULE：小節で区切った楽譜 ---------- */
+.score{max-width:1100px;margin:0 auto;padding:110px 20px 140px}
+.score__head{display:flex;align-items:baseline;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:0}
+.score__head h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:.06em}
+.score__head p{font-family:var(--serif);font-style:italic;color:var(--soft)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);border-left:2px solid var(--ink);position:relative}
+.bar{position:relative;padding:28px 22px 30px;border-right:1px solid var(--ink);min-height:400px;
+  background:repeating-linear-gradient(180deg,transparent 0 22px,var(--rule) 22px 23px) 0 120px/100% 115px no-repeat}
+.bar:last-child{border-right:6px double var(--ink)}
+.bar__no{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--soft)}
+.bar__date{font-family:var(--serif);font-size:clamp(34px,3.4vw,46px);font-weight:400;line-height:1;margin:6px 0 4px}
+.bar__day{font-size:12px;color:var(--soft)}
+.bar .note{position:absolute;left:var(--x);top:var(--y);width:26px}
+.bar__body{position:absolute;left:22px;right:22px;bottom:26px}
+.bar__city{font-family:var(--serif);font-size:20px;letter-spacing:.16em;font-weight:600}
+.bar__venue{font-weight:700;font-size:15px}
+.bar__time{font-size:12px;color:var(--soft);margin:2px 0 12px}
+.bar a,.bar .soon{display:inline-block;font-size:12px;font-weight:700;padding:8px 16px;border-radius:99px;text-decoration:none}
+.bar a{background:var(--ink);color:#fff}
+.bar .soon{border:1px solid var(--rule);color:var(--soft);font-family:var(--serif);letter-spacing:.15em}
+.fine{position:absolute;right:16px;top:20px;font-family:var(--serif);font-style:italic;font-size:22px}
+@media(max-width:860px){
+  .bars{grid-template-columns:1fr 1fr}.bar:nth-child(2){border-right:1px solid var(--ink)}
+  .bar{min-height:390px}
+}
+@media(max-width:520px){
+  .bars{grid-template-columns:1fr}
+  .keys{height:260px}
+  .clef{opacity:.15}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section class="kv">
+  <div class="kv__top">
+    <img class="kv__logo" src="img/logo.png" alt="彗星♩dropTune°">
+    <p class="kv__meta"><b>1st TOUR</b>Tokyo ／ Nagoya ／ Osaka ／ Tokyo<br>2026.12.31 — 2027.03.21</p>
+  </div>
+
+  <div class="clef" aria-hidden="true">𝄞</div>
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none" id="staff"></svg>
+  </div>
+  <span class="note" style="left:22%;top:41%" aria-hidden="true"></span>
+  <span class="note" style="left:41%;top:46%" aria-hidden="true"></span>
+  <span class="note" style="left:63%;top:39%" aria-hidden="true"></span>
+  <span class="note" style="left:84%;top:44%" aria-hidden="true"></span>
+  <div class="comet" aria-hidden="true"></div>
+
+  <div class="title"><h1>Caerublazia</h1><p>— a song in four movements —</p></div>
+
+  <div class="keys">
+    <div class="key" style="--c:var(--karen)"><img src="img/p-karen.jpg" alt=""><span>藤咲かれん</span></div>
+    <div class="key" style="--c:var(--ao)"><img src="img/p-ao.jpg" alt=""><span>霜凪あお</span></div>
+    <div class="key" style="--c:var(--sena)"><img src="img/p-sena.jpg" alt=""><span>星山せな</span></div>
+    <div class="key" style="--c:var(--ruu)"><img src="img/p-ruu.jpg" alt=""><span>丸知るう</span></div>
+    <div class="key" style="--c:var(--kurumi)"><img src="img/p-kurumi.jpg" alt=""><span>空音くるみ</span></div>
+  </div>
+  <div class="kv__cta"><a class="btn" href="#">12.31 東京公演のチケットを申し込む</a><small>赤羽 ReNY alpha ／ TicketDive で受付中</small></div>
+</section>
+
+<section class="score">
+  <div class="score__head"><h2>Schedule</h2><p>4 movements</p></div>
+  <div class="bars">
+    <article class="bar"><p class="bar__no">I. Overture</p><p class="bar__date">12.31</p><p class="bar__day">2026（木・祝）</p>
+      <span class="note" style="--x:62%;--y:150px"></span>
+      <div class="bar__body"><p class="bar__city">TOKYO</p><p class="bar__venue">赤羽 ReNY alpha</p><p class="bar__time">OPEN 15:00 / START 15:30</p><a href="#">チケット申込</a></div></article>
+    <article class="bar"><p class="bar__no">II.</p><p class="bar__date">01.10</p><p class="bar__day">2027（日）</p>
+      <span class="note" style="--x:40%;--y:172px"></span>
+      <div class="bar__body"><p class="bar__city">NAGOYA</p><p class="bar__venue">RADNINE</p><p class="bar__time">時間は後日発表</p><span class="soon">COMING SOON</span></div></article>
+    <article class="bar"><p class="bar__no">III.</p><p class="bar__date">02.06</p><p class="bar__day">2027（土）</p>
+      <span class="note" style="--x:24%;--y:194px"></span>
+      <div class="bar__body"><p class="bar__city">OSAKA</p><p class="bar__venue">OsakaRUIDO</p><p class="bar__time">時間は後日発表</p><span class="soon">COMING SOON</span></div></article>
+    <article class="bar"><p class="bar__no">IV. Finale</p><p class="bar__date">03.21</p><p class="bar__day">2027（日）</p><span class="fine">Fine.</span>
+      <span class="note" style="--x:70%;--y:128px"></span>
+      <div class="bar__body"><p class="bar__city">TOKYO</p><p class="bar__venue">渋谷音楽堂</p><p class="bar__time">時間は後日発表</p><span class="soon">COMING SOON</span></div></article>
+  </div>
+</section>
+<script>
+// 5人のメンバーカラーの五線が、ゆっくり波打つ
+const svg=document.getElementById('staff'),cols=['--karen','--ao','--sena','--ruu','--kurumi'];
+const css=getComputedStyle(document.documentElement);
+const paths=cols.map((c,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('stroke',css.getPropertyValue(c));svg.appendChild(p);return p});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(t){paths.forEach((p,i)=>{let d='';for(let x=0;x<=1440;x+=24){const y=20+i*40+Math.sin(x/220+t/1400+i*.5)*10*Math.sin(x/900+.3);d+=(x?'L':'M')+x+' '+y.toFixed(1)}p.setAttribute('d',d)});if(!reduce)requestAnimationFrame(draw)}
+draw(0);
+</script>
+</body>
+</html>
