@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>恋のスロット診断｜IDOLWAVE</title>
+<meta name="description" content="5つの質問であなたの推しメンを診断。運命のスロットで確変を引いて、ライブ特典をゲットしよう。">
+<meta property="og:title" content="恋のスロット診断｜IDOLWAVE">
+<meta property="og:description" content="推しが決まったら、運命の確変へ。みんなで500枚動員チャレンジ中！">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0718; --bg2:#1d0b33; --ink:#fff; --muted:#c9b8e6;
+  --pink:#ff3d8b; --cyan:#3de0ff; --gold:#ffd23d; --line:rgba(255,255,255,.18);
+  --oshi:#ff3d8b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;font-weight:500;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.disp{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.02em}
+
+#app{position:relative;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;isolation:isolate}
+#bg{position:absolute;inset:0;z-index:-1;
+  background:
+    radial-gradient(60% 40% at 20% 0%,rgba(255,61,139,.45),transparent 70%),
+    radial-gradient(50% 40% at 90% 10%,rgba(61,224,255,.35),transparent 70%),
+    radial-gradient(80% 50% at 50% 110%,rgba(140,60,255,.5),transparent 70%),
+    linear-gradient(var(--bg2),var(--bg));}
+#bg::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.5px);
+  background-size:38px 38px;opacity:.12}
+body.kakuhen #bg{animation:rainbow 2.4s linear infinite;
+  background:linear-gradient(135deg,#ff3d8b,#ffd23d,#3dffb0,#3de0ff,#a35cff,#ff3d8b);background-size:400% 400%}
+@keyframes rainbow{0%{background-position:0 50%}100%{background-position:100% 50%}}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.screen.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.scroll{overflow-y:auto}
+
+/* ---------- shared ---------- */
+.btn{display:block;width:100%;padding:16px;border-radius:999px;text-align:center;font-weight:800;font-size:17px;
+  background:linear-gradient(90deg,var(--pink),#ff7a5c);box-shadow:0 6px 0 #a3134f,0 10px 30px rgba(255,61,139,.45);
+  transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #a3134f}
+.btn.gold{background:linear-gradient(90deg,#ffd23d,#ff9a3d);color:#3a1600;box-shadow:0 6px 0 #a35a00,0 10px 30px rgba(255,210,61,.5)}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;font-size:15px;padding:12px}
+.card{background:rgba(20,8,40,.72);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(6px)}
+.progress{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--gold));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.small{font-size:12px;color:var(--muted)}
+
+/* ---------- title ---------- */
+#title{justify-content:space-between;gap:14px}
+.logo{text-align:center;margin-top:10px}
+.logo .grp{font-size:13px;letter-spacing:.3em;color:var(--cyan)}
+.logo h1{font-size:44px;line-height:1.08;margin:8px 0;
+  background:linear-gradient(180deg,#fff,#ffc2da);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 var(--pink)) drop-shadow(0 0 18px rgba(255,61,139,.6))}
+.logo p{font-size:14px;color:var(--muted)}
+.lineup{display:flex;justify-content:center;gap:0;height:150px;margin-top:4px}
+.lineup .mini{width:25%;max-width:96px;animation:bob 2.6s ease-in-out infinite}
+.lineup .mini:nth-child(2){animation-delay:.3s}.lineup .mini:nth-child(3){animation-delay:.6s}.lineup .mini:nth-child(4){animation-delay:.9s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.live .live-name{font-size:18px;font-weight:800;margin:2px 0 6px}
+.live dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.live dt{color:var(--muted)}
+.goal{margin-top:12px}
+.goal .num{font-size:22px;white-space:nowrap}.goal .num b{color:var(--gold)}
+.tierline{font-size:12px;margin-top:6px;color:var(--gold)}
+
+/* ---------- novel ---------- */
+#novel{padding:0}
+#novel .stage{position:absolute;inset:0 0 auto 0;height:68%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#stand{width:78%;max-width:340px;transition:opacity .3s,transform .3s}
+#stand.swap{opacity:0;transform:translateY(12px)}
+#novel.choosing #stand{opacity:.18;filter:blur(2px)}
+#stand.group{display:flex;width:100%;max-width:none}
+#stand.group>*{flex:1}
+#stand img{width:100%;display:block}
+#qbadge{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:6px;z-index:2}
+#qbadge span{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.18)}
+#qbadge span.on{background:var(--oshi)}
+#choices{position:absolute;left:16px;right:16px;top:14%;display:flex;flex-direction:column;gap:10px;z-index:3}
+#choices button{padding:14px 16px;border-radius:14px;text-align:left;font-weight:700;font-size:15px;
+  background:rgba(255,255,255,.94);color:#2a1040;border-left:6px solid var(--c,var(--pink));
+  box-shadow:0 6px 20px rgba(0,0,0,.35);animation:pop .35s both}
+#choices button:nth-child(2){animation-delay:.06s}#choices button:nth-child(3){animation-delay:.12s}#choices button:nth-child(4){animation-delay:.18s}
+#choices button:active{transform:scale(.97)}
+#choices .prompt{color:#fff;font-weight:800;text-align:center;text-shadow:0 2px 8px #000;margin-bottom:2px}
+@keyframes pop{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#box{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:150px;
+  border-radius:18px;padding:22px 18px 18px;background:rgba(18,6,36,.86);border:2px solid var(--namec,var(--pink));
+  box-shadow:0 0 0 4px rgba(255,255,255,.06),0 10px 40px rgba(0,0,0,.5);cursor:pointer}
+#nameplate{position:absolute;top:-15px;left:16px;padding:4px 16px;border-radius:99px;font-weight:800;font-size:14px;
+  background:var(--namec,var(--pink));color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#nameplate:empty{display:none}
+#text{font-size:16px;line-height:1.8;min-height:3.6em;white-space:pre-wrap}
+#box .next{position:absolute;right:16px;bottom:8px;font-size:12px;color:var(--namec,var(--pink));animation:blink 1s infinite;opacity:0}
+#box.ready .next{opacity:1}
+@keyframes blink{50%{opacity:.2}}
+#skip{position:absolute;top:30px;right:14px;z-index:4;font-size:12px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.3)}
+
+/* reveal overlay */
+#reveal{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--oshi) 70%,transparent),rgba(13,7,24,.96) 70%);text-align:center;padding:24px}
+#reveal.on{display:flex;animation:fade .5s}
+#novel:has(#reveal.on) #stand{opacity:0}
+#reveal .lead{font-size:14px;letter-spacing:.2em;color:#fff}
+#reveal .who{font-size:40px;text-shadow:0 0 24px var(--oshi),0 3px 0 rgba(0,0,0,.4)}
+#reveal .type{font-weight:800;color:var(--gold)}
+#reveal .bust{width:220px;animation:zoom .7s cubic-bezier(.2,1.4,.4,1) both}
+#reveal .match{font-size:14px}
+#reveal .match b{font-size:28px;color:var(--gold)}
+@keyframes zoom{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- slot ---------- */
+#slot{gap:12px}
+.slot-head{text-align:center}
+.slot-head h2{font-size:26px;text-shadow:0 3px 0 var(--pink)}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.chip.hot{background:var(--gold);color:#3a1600}
+.machine{position:relative;border-radius:24px;padding:18px 14px;
+  background:linear-gradient(180deg,#2a1150,#160828);border:3px solid var(--oshi);
+  box-shadow:0 0 0 6px rgba(255,255,255,.05),0 0 40px color-mix(in srgb,var(--oshi) 60%,transparent)}
+body.kakuhen .machine{border-color:var(--gold);box-shadow:0 0 0 6px rgba(255,210,61,.25),0 0 60px rgba(255,210,61,.8)}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.reel{aspect-ratio:3/4;border-radius:14px;background:linear-gradient(180deg,#ddd,#fff 30%,#fff 70%,#ddd);
+  display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden;color:#2a1040;
+  box-shadow:inset 0 6px 12px rgba(0,0,0,.35)}
+.reel span{display:block;line-height:1}
+.reel.spin span{filter:blur(2px);transform:scaleY(1.25)}
+.reel.stop span{animation:land .25s ease-out}
+@keyframes land{0%{transform:translateY(-30%)}70%{transform:translateY(6%)}100%{transform:none}}
+.reel.win{animation:winflash .5s 3}
+@keyframes winflash{50%{background:var(--gold)}}
+.sym-7{font-family:"Dela Gothic One";color:#e8133f;text-shadow:2px 2px 0 #ffd23d}
+.sym-heart{color:#ff3d8b}.sym-star{color:#f0a500}
+.sym-oshi{font-family:"Dela Gothic One";font-size:40px;color:#fff;background:var(--oshi);width:62px;height:62px;border-radius:50%;display:grid!important;place-items:center}
+.reach{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;border-radius:22px}
+.reach.on{display:flex}
+.reach b{font-family:"Dela Gothic One";font-size:46px;color:#fff;-webkit-text-stroke:2px #e8133f;transform:rotate(-8deg);
+  text-shadow:0 0 20px #ff3d8b;animation:shake .12s infinite}
+@keyframes shake{50%{transform:rotate(-8deg) translate(2px,-2px)}}
+.lamp{display:flex;justify-content:space-between;margin-top:12px;font-size:13px}
+.lamp b{color:var(--gold)}
+#rankbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+#rankbar span{text-align:center;font-size:12px;font-weight:800;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.08);color:var(--muted)}
+#rankbar span.on{background:var(--oshi);color:#fff}
+#rankbar span.on:last-child{background:linear-gradient(90deg,#ffd23d,#ff3d8b);color:#fff}
+#banner{position:absolute;left:0;right:0;top:38%;text-align:center;z-index:20;pointer-events:none;display:none}
+#banner.on{display:block;animation:banner 1.6s ease both}
+#banner b{display:inline-block;font-family:"Dela Gothic One";font-size:48px;line-height:1.1;padding:10px 24px;color:#fff;
+  background:linear-gradient(90deg,#e8133f,#ff3d8b);transform:skewX(-8deg);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#banner.gold b{background:linear-gradient(90deg,#ff9a3d,#ffd23d,#ff3d8b);color:#fff;-webkit-text-stroke:1px #7a2a00}
+@keyframes banner{0%{opacity:0;transform:scale(2.4)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+#spinBtn:disabled{filter:grayscale(.8);opacity:.6}
+.slot-msg{text-align:center;font-size:14px;min-height:1.5em;color:#fff}
+
+/* ---------- result ---------- */
+#result{gap:12px}
+.res-top{display:flex;gap:12px;align-items:center}
+.res-top .bust{width:96px;flex:none}
+.res-top .r1{font-size:12px;color:var(--muted)}
+.res-top .r2{font-size:24px}
+.res-top .r3{font-size:13px;color:var(--gold);font-weight:800}
+.reward{text-align:center;border:2px solid var(--gold);background:linear-gradient(180deg,rgba(255,210,61,.18),rgba(20,8,40,.8))}
+.reward .rk{font-size:56px;line-height:1;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.reward .rn{font-weight:800;font-size:17px;margin:6px 0}
+.reward .code{display:inline-block;margin-top:8px;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:.08em;padding:6px 12px;border-radius:8px;background:#000;border:1px dashed var(--gold)}
+.ladder{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.ladder div{display:flex;justify-content:space-between;font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--muted)}
+.ladder div.done{background:rgba(255,210,61,.16);color:#fff}
+.ladder div.done span:first-child::before{content:"✔ ";color:var(--gold)}
+.ladder div.next{outline:1px solid var(--pink);color:#fff}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:11px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bg"></div>
+
+  <!-- ===== タイトル ===== -->
+  <section id="title" class="screen active scroll">
+    <div class="logo">
+      <div class="grp" data-bind="groupName"></div>
+      <h1 class="disp">恋の<br>スロット診断</h1>
+      <p>5つの質問で、あなたの“推し”がわかる。<br>推しが決まったら、運命の確変へ。</p>
+    </div>
+    <div class="lineup" id="lineup"></div>
+    <div class="card live">
+      <div class="small">NEXT LIVE</div>
+      <div class="live-name" data-bind="liveTitle"></div>
+      <dl><dt>日時</dt><dd data-bind="liveDate"></dd><dt>会場</dt><dd data-bind="venue"></dd></dl>
+      <div class="goal">
+        <div class="row"><span class="small">みんなで動員チャレンジ</span><span class="num disp"><b class="js-sold">0</b> / <span class="js-goal">500</span>枚</span></div>
+        <div class="progress"><i class="js-bar"></i></div>
+        <div class="tierline js-tierline"></div>
+      </div>
+    </div>
+    <button class="btn" id="startBtn">診断スタート ▶</button>
+    <p class="small" style="text-align:center">所要時間 約2分・スロットは1日1回</p>
+  </section>
+
+  <!-- ===== ノベル ===== -->
+  <section id="novel" class="screen">
+    <div id="qbadge"></div>
+    <button id="skip">SKIP ≫</button>
+    <div class="stage"><div id="stand"></div></div>
+    <div id="choices"></div>
+    <div id="box"><div id="nameplate"></div><p id="text"></p><span class="next">▼ TAP</span></div>
+    <div id="reveal">
+      <div class="lead">あなたの推しは…</div>
+      <div class="bust js-rbust"></div>
+      <div class="who disp js-rname"></div>
+      <div class="type js-rtype"></div>
+      <div class="match">相性 <b class="js-rmatch"></b>%</div>
+      <div class="small" style="margin-top:12px">TAP して続ける</div>
+    </div>
+  </section>
+
+  <!-- ===== スロット ===== -->
+  <section id="slot" class="screen">
+    <div class="slot-head">
+      <h2 class="disp">運命のスロット</h2>
+      <div class="chips"><span class="chip js-stage"></span><span class="chip hot js-rate"></span></div>
+    </div>
+    <div class="machine">
+      <div class="reels">
+        <div class="reel"><span></span></div><div class="reel"><span></span></div><div class="reel"><span></span></div>
+      </div>
+      <div class="reach" id="reach"><b>リーチ!!</b></div>
+      <div class="lamp"><span>残り <b class="js-left">3</b> 回</span><span class="js-mode">通常モード</span></div>
+      <div id="rankbar"></div>
+    </div>
+    <p class="slot-msg js-msg">推しを揃えて特典ランクを上げよう！</p>
+    <button class="btn gold" id="spinBtn">SPIN!</button>
+    <div class="card">
+      <div class="row"><span class="small">動員 <b class="js-sold">0</b> / <span class="js-goal">500</span>枚</span><span class="small js-nexttier"></span></div>
+      <div class="progress" style="margin-top:6px"><i class="js-bar"></i></div>
+    </div>
+    <div id="banner"><b></b></div>
+  </section>
+
+  <!-- ===== 結果 → チケット ===== -->
+  <section id="result" class="screen scroll">
+    <div class="res-top">
+      <div class="bust js-res-bust"></div>
+      <div><div class="r1">あなたの推し</div><div class="r2 disp js-res-name"></div><div class="r3 js-res-line"></div></div>
+    </div>
+    <div class="card reward">
+      <div class="small">獲得した特典ランク</div>
+      <div class="rk disp js-rank"></div>
+      <div class="rn js-rankname"></div>
+      <div class="small js-rankdesc"></div>
+      <div class="code js-code"></div>
+      <div class="small" style="margin-top:6px">※ チケット購入時の備考欄に入力、または当日受付でこの画面を提示</div>
+    </div>
+    <a class="btn" id="ticketBtn" href="#" target="_blank" rel="noopener">チケットを買って特典を受け取る</a>
+    <div class="card">
+      <div class="row"><span class="small">500枚動員チャレンジ</span><span class="disp"><b class="js-sold" style="color:var(--gold)">0</b> / <span class="js-goal">500</span>枚</span></div>
+      <div class="progress" style="margin-top:6px"><i class="js-bar"></i></div>
+      <div class="ladder js-ladder"></div>
+      <p class="note" style="margin-top:8px">動員が増えるほど、全員のスロット確変率がUP。500枚達成で<b>全員確変スタート</b>！友だちを誘ってみんなで確変を起こそう。</p>
+    </div>
+    <div class="share">
+      <a class="btn ghost" id="shareBtn" href="#" target="_blank" rel="noopener">𝕏 でシェア</a>
+      <button class="btn ghost" id="againBtn">もう一度診断</button>
+    </div>
+    <p class="note js-legal"></p>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   設定（ここを書き換えるだけで運用できるようにまとめています）
+   ===================================================================== */
+const CONFIG = {
+  groupName: "IDOLWAVE",
+  liveTitle: "IDOLWAVE 1st ONE-MAN LIVE「恋はWAVEで」",
+  liveDate: "2027.02.14 (SUN) OPEN 17:30 / START 18:00",
+  venue: "SHIBUYA ○○○ （仮）",
+  ticketUrl: "https://example.com/ticket",   // ← チケット販売ページURL
+  hashtag: "IDOLWAVE恋スロ",
+  goal: 500,
+  soldFallback: 0,                            // API が無い/失敗したときの販売枚数
+  countApi: "/api/ticket-count",              // { sold, goal } を返すAPI
+  spinsPerPlay: 3,
+  codePrefix: "IW",
+
+  // 動員（販売枚数）ステージ：売れるほど確変率・当たり率が上がる
+  tiers: [
+    { min: 0,   name: "通常ステージ",   kakuhen: 0.04, hit: 0.14 },
+    { min: 100, name: "熱ステージ",     kakuhen: 0.07, hit: 0.18 },
+    { min: 250, name: "激熱ステージ",   kakuhen: 0.11, hit: 0.22 },
+    { min: 400, name: "超激熱ステージ", kakuhen: 0.18, hit: 0.26 },
+    { min: 500, name: "全員確変",       kakuhen: 1.00, hit: 0.30 },
+  ],
+  // 確変中の確率
+  kakuhenMode: { kakuhen: 0.22, hit: 0.55, bonusSpins: 3 },
+  // 推しへの“一途ボーナス”：同じメンバーを4回以上選ぶと確変率UP
+  devotionBonus: 0.05,
+
+  // 特典ランク（運営で実施できる内容に差し替えてください）
+  rewards: [
+    { rank: "N",   name: "限定スマホ壁紙",               desc: "推しメンの限定待ち受け画像をプレゼント" },
+    { rank: "R",   name: "推しメン ボイスメッセージ",    desc: "あなたの推しからの音声メッセージ" },
+    { rank: "SR",  name: "特典チェキ +1枚",               desc: "当日の特典会でチェキを1枚追加" },
+    { rank: "SSR", name: "直筆サイン入りチェキ",         desc: "推しメンの直筆サイン入りチェキ（確変限定）" },
+  ],
+  legal: "※ 本スロットは無料のゲーム演出です。特典はチケット購入者全員が対象の購入特典で、内容・数量は予告なく変更となる場合があります。",
+
+  // メンバー（image に画像パスを入れるとイラスト差し替え）
+  members: {
+    rin:  { name: "天音 りん", initial: "り", color: "#ff3d6e", color2: "#ff9a5c", style: "twin",  type: "元気いっぱい太陽系",   image: "" },
+    mio:  { name: "白雪 みお", initial: "み", color: "#3db8ff", color2: "#8fe3ff", style: "long",  type: "クール系ツンデレ",     image: "" },
+    yuna: { name: "夜桜 ゆな", initial: "ゆ", color: "#a35cff", color2: "#ff6ad5", style: "side",  type: "小悪魔系あざとかわいい", image: "" },
+    koko: { name: "日向 ここ", initial: "こ", color: "#ffb21a", color2: "#ffe066", style: "bob",   type: "癒し系おっとり",       image: "" },
+  },
+};
+
+/* ---------- シナリオ ---------- */
+// [話者, セリフ]  話者: "narr"=地の文 / "???" / "all"=全員の立ち絵 / メンバーkey
+const PROLOGUE = [
+  ["narr", "12月、仕事帰り。\nネオンが滲むライブハウスの前で、あなたはふと足を止めた。"],
+  ["narr", "貼られたポスターには『{liveTitle}』の文字。"],
+  ["???",  "ねぇ、そこのキミ！ ちょっとだけ時間ある？"],
+  ["all",  "振り返ると、ステージ衣装のままの4人の女の子が立っていた——"],
+  ["rin",  "わたしたち、{groupName}！ 今度のワンマン、絶対キミに来てほしくて！"],
+  ["yuna", "でもその前に……キミが誰に恋するか、確かめさせてもらおっかな♡"],
+  ["mio",  "……5つ質問するから、正直に答えて。"],
+];
+
+const QUESTIONS = [
+  { asker: "rin", q: "じゃあ1問目！ デートで行くなら、どこがいい？", options: [
+    { m: "rin",  t: "遊園地で、絶叫マシン全制覇！",        r: "やったー！ ジェットコースター3回乗ろうね！" },
+    { m: "mio",  t: "静かな水族館で、クラゲを眺めたい",    r: "……クラゲ、好き。キミも好きなら、悪くない。" },
+    { m: "yuna", t: "夜景の見えるルーフトップで",          r: "ふふっ、ロマンチスト〜。そういうの嫌いじゃないよ？" },
+    { m: "koko", t: "おうちでゆっくり映画を観たい",        r: "わぁ、いいね〜。おやつ、いっぱい用意しておくね。" },
+  ]},
+  { asker: "yuna", q: "2問目♡ 言われたらグッとくるひとことは？", options: [
+    { m: "rin",  t: "「一緒にいると、元気でる！」",          r: "えへへ、それ毎日言いたいくらいだよ！" },
+    { m: "mio",  t: "「……別に、待ってたわけじゃないから」", r: "……っ、真似しないで。顔、赤くなるでしょ。" },
+    { m: "yuna", t: "「ねぇ、わたしだけ見てて？」",          r: "……今の、本気にしちゃうけど、いいの？" },
+    { m: "koko", t: "「おつかれさま、がんばったね」",         r: "うん、いつもがんばってるの、ちゃんと知ってるよ。" },
+  ]},
+  { asker: "mio", q: "3問目。ライブで一番アガる瞬間は？", options: [
+    { m: "rin",  t: "コール＆レスで全力で叫ぶとき！",        r: "キミの声、ステージまでちゃんと届いてるからね！" },
+    { m: "mio",  t: "バラードで、思わず泣いちゃうとき",      r: "……あの曲、キミのために歌ってるって言ったら？" },
+    { m: "yuna", t: "目が合って、レスをもらえたとき",        r: "じゃあ次のライブ、キミだけにレスしちゃお♡" },
+    { m: "koko", t: "終演後の特典会で、ほっこりお話するとき", r: "特典会、いっぱいお話しようね〜。待ってるよ。" },
+  ]},
+  { asker: "koko", q: "4問目〜。恋人にしてほしいことは？", options: [
+    { m: "rin",  t: "グイグイ引っ張ってほしい",              r: "まかせて！ どこまでも連れてっちゃうよ！" },
+    { m: "mio",  t: "ツンツンからの、たまのデレ",            r: "……たまに、だからね。期待しすぎないで。" },
+    { m: "yuna", t: "思いっきり振り回されたい",              r: "いいよ？ 覚悟できてるなら、ね♡" },
+    { m: "koko", t: "とことん甘やかしてほしい",              r: "よしよし〜。今日はもう、なんにもしなくていいよ。" },
+  ]},
+  { asker: "all", q: "最後の質問！ あなたが恋に落ちるのは、どんな瞬間？", options: [
+    { m: "rin",  t: "笑顔で名前を呼ばれたとき",              r: "……ねぇ。キミの名前、呼んでもいい？" },
+    { m: "mio",  t: "誰も知らない一面を見せてくれたとき",    r: "……キミにだけ、だから。誰にも言わないで。" },
+    { m: "yuna", t: "ドキッとすることを不意に言われたとき",  r: "ふふ、じゃあ今ドキッとした？ ……わたしも。" },
+    { m: "koko", t: "なにげない時間が、ずっと続いてほしいと思ったとき", r: "わたしも……この時間、ずっと続いたらいいな。" },
+  ]},
+];
+
+const AFTER = [
+  "……やっぱり、キミだと思ってた。",
+  "でもね、ほんとの気持ちは——ステージの上から伝えたいの。",
+  "だから、運命、試してみない？ 当たったら、ライブで特別なお返しするから。",
+];
+const RESULT_LINES = {
+  rin: "当日、最前で待ってるからね！", mio: "……来なかったら、怒るから。",
+  yuna: "来てくれなきゃ、拗ねちゃうよ？♡", koko: "会えるの、楽しみにしてるね。",
+};
+
+/* =====================================================================
+   ユーティリティ
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fmt = t => t.replace(/\{(\w+)\}/g, (_, k) => CONFIG[k] ?? "");
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+function track(event, params = {}) {          // GA4 / GTM を入れたら計測される
+  try { if (window.gtag) gtag("event", event, params); else if (window.dataLayer) dataLayer.push({ event, ...params }); } catch {}
+}
+function show(id) { $$(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+const today = () => new Date().toLocaleDateString("sv-SE");
+
+/* ---------- 立ち絵（画像が無いときはSVGで仮描画） ---------- */
+let bustSeq = 0;
+function bust(key) {
+  const m = CONFIG.members[key];
+  if (m.image) return `<img src="${m.image}" alt="${m.name}">`;
+  const g = `g-${key}-${++bustSeq}`;
+  const acc = {
+    twin: `<circle cx="28" cy="150" r="30" fill="url(#${g})"/><circle cx="172" cy="150" r="30" fill="url(#${g})"/>
+           <path d="M20 170 Q5 230 30 250 Q40 210 40 175Z M180 170 Q195 230 170 250 Q160 210 160 175Z" fill="url(#${g})"/>
+           <path d="M58 52 l-16 -14 l20 2 l-4 -16 l14 14Z M142 52 l16 -14 l-20 2 l4 -16 l-14 14Z" fill="#fff"/>`,
+    long: `<path d="M44 110 Q36 210 40 250 L70 250 L66 130Z M156 110 Q164 210 160 250 L130 250 L134 130Z" fill="url(#${g})"/>
+           <path d="M130 46 l10 -12 l8 14Z" fill="#fff" opacity=".9"/>`,
+    side: `<path d="M150 70 Q205 90 190 170 Q182 215 160 240 Q170 190 160 150Z" fill="url(#${g})"/>
+           <path d="M150 62 l22 -18 l2 22 l20 -6 l-14 18Z" fill="#ff3d8b"/>`,
+    bob:  `<path d="M48 100 Q46 160 64 178 L84 160Z M152 100 Q154 160 136 178 L116 160Z" fill="url(#${g})"/>
+           <circle cx="62" cy="76" r="9" fill="#fff"/><circle cx="62" cy="76" r="4" fill="#ffb21a"/>`,
+  }[m.style] || "";
+  return `<svg viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${m.name}">
+  <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.color}"/><stop offset="1" stop-color="${m.color2}"/></linearGradient></defs>
+  <path d="M46 120 Q34 38 100 32 Q166 38 154 120 L150 180 Q100 192 50 180Z" fill="url(#${g})"/>
+  ${acc}
+  <path d="M26 262 Q30 196 100 188 Q170 196 174 262Z" fill="${m.color}"/>
+  <path d="M70 196 L100 230 L130 196" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="88" y="150" width="24" height="44" rx="10" fill="#ffe1d3"/>
+  <ellipse cx="100" cy="112" rx="47" ry="52" fill="#ffeae0"/>
+  <path d="M52 104 Q54 52 100 50 Q146 52 148 104 Q132 80 114 88 Q100 70 86 88 Q68 78 52 104Z" fill="url(#${g})"/>
+  <ellipse cx="81" cy="120" rx="7.5" ry="10.5" fill="#2a1a3a"/><ellipse cx="119" cy="120" rx="7.5" ry="10.5" fill="#2a1a3a"/>
+  <circle cx="83.5" cy="116" r="3" fill="#fff"/><circle cx="121.5" cy="116" r="3" fill="#fff"/>
+  <ellipse cx="70" cy="138" rx="9" ry="4.5" fill="#ff8fab" opacity=".55"/><ellipse cx="130" cy="138" rx="9" ry="4.5" fill="#ff8fab" opacity=".55"/>
+  <path d="M92 141 Q100 149 108 141" stroke="#c84a6a" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* =====================================================================
+   動員データ
+   ===================================================================== */
+let sold = CONFIG.soldFallback, goal = CONFIG.goal;
+const tierOf = n => [...CONFIG.tiers].reverse().find(t => n >= t.min) || CONFIG.tiers[0];
+const nextTier = n => CONFIG.tiers.find(t => t.min > n);
+
+function renderCount() {
+  const t = tierOf(sold), nt = nextTier(sold);
+  $$(".js-sold").forEach(e => e.textContent = sold);
+  $$(".js-goal").forEach(e => e.textContent = goal);
+  requestAnimationFrame(() => $$(".js-bar").forEach(e => e.style.width = Math.min(100, sold / goal * 100) + "%"));
+  const msg = nt ? `あと${nt.min - sold}枚で「${nt.name}」突入！ 確変率 ${pct(nt.kakuhen)}%へ` : "🎉 500枚達成！ 全員確変スタート中";
+  $$(".js-tierline,.js-nexttier").forEach(e => e.textContent = msg);
+  $(".js-ladder").innerHTML = CONFIG.tiers.map(x =>
+    `<div class="${sold >= x.min ? "done" : x === nt ? "next" : ""}"><span>${x.min}枚〜 ${x.name}</span><span>確変率 ${pct(x.kakuhen)}%</span></div>`).join("");
+}
+const pct = p => Math.round(p * 100);
+
+async function loadCount() {
+  renderCount();
+  try {
+    const r = await fetch(CONFIG.countApi, { cache: "no-store" });
+    if (!r.ok) throw 0;
+    const j = await r.json();
+    if (Number.isFinite(j.sold)) sold = j.sold;
+    if (Number.isFinite(j.goal) && j.goal > 0) goal = j.goal;
+  } catch {}
+  const q = new URLSearchParams(location.search).get("sold");   // 動作確認用: ?sold=420
+  if (q !== null && !isNaN(+q)) sold = +q;
+  renderCount();
+}
+
+/* =====================================================================
+   ノベルエンジン
+   ===================================================================== */
+const state = { scores: {}, last: null, oshi: null, skipping: false };
+let advance = null;          // 現在の「タップで進む」処理
+
+$("#box").addEventListener("click", () => advance && advance());
+$("#reveal").addEventListener("click", () => advance && advance());
+$("#skip").addEventListener("click", e => { e.stopPropagation(); state.skipping = true; advance && advance(); });
+
+let currentStand = null;
+function setStand(who) {
+  const el = $("#stand");
+  if (who === "narr" || who === "???" || who === currentStand) return;
+  currentStand = who;
+  el.classList.add("swap");
+  setTimeout(() => {
+    el.classList.toggle("group", who === "all");
+    el.innerHTML = who === "all" ? Object.keys(CONFIG.members).map(bust).join("") : bust(who);
+    el.classList.remove("swap");
+  }, 200);
+}
+
+function say(who, text) {
+  return new Promise(resolve => {
+    const m = CONFIG.members[who];
+    $("#nameplate").textContent = m ? m.name : who === "???" ? "???" : "";
+    $("#novel").style.setProperty("--namec", m ? m.color : "var(--pink)");
+    setStand(who);
+    const box = $("#box"), out = $("#text");
+    box.classList.remove("ready");
+    let i = 0, done = false;
+    out.textContent = "";
+    const finish = () => { done = true; clearInterval(timer); out.textContent = text; box.classList.add("ready"); };
+    const timer = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) finish(); }, 32);
+    advance = () => { if (!done) return finish(); advance = null; resolve(); };
+    if (state.skipping) { finish(); advance = null; setTimeout(resolve, 0); }
+  });
+}
+
+function choose(q) {
+  return new Promise(resolve => {
+    state.skipping = false;
+    advance = null;
+    const box = $("#choices");
+    $("#novel").classList.add("choosing");
+    box.innerHTML = `<p class="prompt">${q.q}</p>` + q.options.map((o, i) =>
+      `<button data-i="${i}" style="--c:${CONFIG.members[o.m].color}">${o.t}</button>`).join("");
+    box.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      box.innerHTML = ""; box.onclick = null; $("#novel").classList.remove("choosing");
+      resolve(q.options[+b.dataset.i]);
+    };
+  });
+}
+
+function reveal(key) {
+  const m = CONFIG.members[key];
+  const match = Math.min(99, 72 + state.scores[key] * 6 + Math.floor(Math.random() * 4));
+  $("#app").style.setProperty("--oshi", m.color);
+  $(".js-rbust").innerHTML = bust(key);
+  $(".js-rname").textContent = m.name;
+  $(".js-rtype").textContent = `【${m.type}】タイプのあなた`;
+  $(".js-rmatch").textContent = match;
+  $("#reveal").classList.add("on");
+  return new Promise(res => setTimeout(() => { advance = () => { advance = null; $("#reveal").classList.remove("on"); res(); }; }, 900));
+}
+
+async function runStory() {
+  state.scores = Object.fromEntries(Object.keys(CONFIG.members).map(k => [k, 0]));
+  state.skipping = false; currentStand = null;
+  $("#qbadge").innerHTML = QUESTIONS.map(() => "<span></span>").join("");
+  show("novel"); track("lp_start");
+  $("#skip").style.display = "";
+  for (const [who, t] of PROLOGUE) await say(who, fmt(t));
+  for (const [i, q] of QUESTIONS.entries()) {
+    $("#skip").style.display = "none";
+    await say(q.asker, q.q);
+    const pick = await choose(q);
+    state.scores[pick.m]++; state.last = pick.m;
+    $$("#qbadge span")[i].classList.add("on");
+    track("lp_answer", { q: i + 1, member: pick.m });
+    await say(pick.m, pick.r);
+  }
+  const max = Math.max(...Object.values(state.scores));
+  const tops = Object.keys(state.scores).filter(k => state.scores[k] === max);
+  state.oshi = tops.includes(state.last) ? state.last : tops[0];
+  track("lp_oshi", { member: state.oshi, score: max });
+  await reveal(state.oshi);
+  for (const t of AFTER) await say(state.oshi, t);
+  startSlot();
+}
+
+/* =====================================================================
+   スロット
+   ===================================================================== */
+const SYM = { "7": `<span class="sym-7">7</span>`, heart: `<span class="sym-heart">♥</span>`, star: `<span class="sym-star">★</span>`, ticket: `<span>🎫</span>` };
+const symHtml = s => s === "oshi" ? `<span class="sym-oshi">${CONFIG.members[slot.oshi].initial}</span>` : SYM[s];
+const ALL = ["7", "heart", "star", "ticket", "oshi"];
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+const slot = { oshi: null, left: 0, rank: 0, kakuhen: false, spinning: false, forced: false, played: false };
+
+function startSlot() {
+  const key = "iw_slot_" + today();
+  const saved = store.get(key);
+  slot.oshi = state.oshi;
+  $("#app").style.setProperty("--oshi", CONFIG.members[slot.oshi].color);
+  if (saved) { slot.rank = saved.rank; return showResult(saved.code, true); }
+  Object.assign(slot, { left: CONFIG.spinsPerPlay, rank: 0, kakuhen: false, spinning: false, forced: false });
+  document.body.classList.remove("kakuhen");
+  const t = tierOf(sold);
+  $(".js-stage").textContent = `動員 ${sold}枚：${t.name}`;
+  $(".js-rate").textContent = `確変率 ${pct(rate777())}%`;
+  $("#rankbar").innerHTML = CONFIG.rewards.map(r => `<span>${r.rank}</span>`).join("");
+  $$(".reel span").forEach((s, i) => s.outerHTML = symHtml(["heart", "oshi", "star"][i]));
+  updateSlotUI();
+  $(".js-msg").textContent = state.scores[slot.oshi] >= 4 ? `一途ボーナス発動！ 確変率 +${pct(CONFIG.devotionBonus)}%` : "推しを揃えて特典ランクを上げよう！";
+  show("slot"); track("lp_slot_view", { tier: t.name });
+}
+
+function rate777() {
+  if (slot.kakuhen) return CONFIG.kakuhenMode.kakuhen;
+  const bonus = state.scores[slot.oshi] >= 4 ? CONFIG.devotionBonus : 0;
+  return Math.min(1, tierOf(sold).kakuhen + bonus);
+}
+function rateHit() { return slot.kakuhen ? CONFIG.kakuhenMode.hit : tierOf(sold).hit; }
+
+function updateSlotUI() {
+  $(".js-left").textContent = slot.left;
+  $(".js-mode").innerHTML = slot.kakuhen ? "<b>🔥 確変中 🔥</b>" : "通常モード";
+  $(".js-rate").textContent = `確変率 ${pct(rate777())}%`;
+  $$("#rankbar span").forEach((s, i) => s.classList.toggle("on", i <= slot.rank));
+  $("#spinBtn").disabled = slot.spinning || slot.left <= 0;
+  $("#spinBtn").textContent = slot.left > 0 ? `SPIN!（残り${slot.left}回）` : "結果を確認中…";
+}
+
+// 抽選してから出目を決める（実機と同じ“内部抽選→演出”方式）
+function roll() {
+  const r = Math.random();
+  if (!slot.forced && tierOf(sold).kakuhen >= 1) { slot.forced = true; return { type: "777", s: ["7", "7", "7"] }; }
+  const p7 = rate777(), ph = rateHit();
+  if (r < p7) return { type: "777", s: ["7", "7", "7"] };
+  if (r < p7 + ph) { const x = rnd(["oshi", "heart", "oshi", "star", "ticket"]); return { type: "hit", s: [x, x, x] }; }
+  // ハズレ（35%でリーチ演出のガセ）
+  if (Math.random() < 0.35) {
+    const a = rnd(ALL); let c; do { c = rnd(ALL); } while (c === a);
+    return { type: "miss", s: [a, a, c] };
+  }
+  let s; do { s = [rnd(ALL), rnd(ALL), rnd(ALL)]; } while (s[0] === s[1]);
+  return { type: "miss", s };
+}
+
+function banner(text, gold) {
+  const b = $("#banner"); b.querySelector("b").innerHTML = text;
+  b.className = gold ? "on gold" : "on";
+  setTimeout(() => b.className = "", 1700);
+}
+
+async function spin() {
+  if (slot.spinning || slot.left <= 0) return;
+  slot.spinning = true; slot.left--; updateSlotUI();
+  const out = roll();
+  const reels = $$(".reel");
+  const timers = reels.map(el => {
+    el.className = "reel spin";
+    return setInterval(() => { el.innerHTML = symHtml(rnd(ALL)); }, 60);
+  });
+  const stop = (i) => { clearInterval(timers[i]); reels[i].className = "reel stop"; reels[i].innerHTML = symHtml(out.s[i]); };
+  await wait(700); stop(0);
+  await wait(380); stop(1);
+  if (out.s[0] === out.s[1]) {
+    $("#reach").classList.add("on"); try { navigator.vibrate && navigator.vibrate(80); } catch {}
+    await wait(out.type === "miss" ? 1300 : 1800);
+    $("#reach").classList.remove("on");
+  } else await wait(380);
+  stop(2);
+  await wait(250);
+
+  if (out.type === "777") {
+    reels.forEach(r => r.classList.add("win"));
+    slot.rank = Math.min(3, slot.rank + 1);
+    if (!slot.kakuhen) {
+      slot.kakuhen = true; slot.left += CONFIG.kakuhenMode.bonusSpins;
+      document.body.classList.add("kakuhen");
+      banner("確変<br>突入!!", true);
+      $(".js-msg").textContent = `確変突入！ スピン+${CONFIG.kakuhenMode.bonusSpins}回 & 当たり率大幅UP！`;
+      try { navigator.vibrate && navigator.vibrate([100, 60, 100, 60, 300]); } catch {}
+    } else {
+      slot.left += 1; banner("確変<br>継続!!", true);
+      $(".js-msg").textContent = "確変継続！ スピン+1回！";
+    }
+  } else if (out.type === "hit") {
+    reels.forEach(r => r.classList.add("win"));
+    slot.rank = Math.min(3, slot.rank + 1);
+    banner(out.s[0] === "oshi" ? "推し揃い!!" : "HIT!!");
+    $(".js-msg").textContent = `特典ランク ${CONFIG.rewards[slot.rank].rank} にUP！`;
+  } else {
+    $(".js-msg").textContent = slot.kakuhen ? "おしい！ 確変はまだ続くよ！" : rnd(["ドキドキ…次こそ！", "推しが応援してるよ！", "動員が増えると確変率UP！"]);
+  }
+  track("lp_spin", { result: out.type, rank: CONFIG.rewards[slot.rank].rank, kakuhen: slot.kakuhen });
+  slot.spinning = false; updateSlotUI();
+  if (slot.left <= 0) { await wait(1500); finishSlot(); }
+}
+$("#spinBtn").addEventListener("click", spin);
+
+function finishSlot() {
+  const r = CONFIG.rewards[slot.rank];
+  const code = `${CONFIG.codePrefix}-${r.rank}-${slot.oshi.toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  store.set("iw_slot_" + today(), { rank: slot.rank, oshi: slot.oshi, code });
+  showResult(code, false);
+}
+
+/* =====================================================================
+   結果 → チケット導線
+   ===================================================================== */
+function showResult(code, replay) {
+  document.body.classList.remove("kakuhen");
+  const m = CONFIG.members[slot.oshi], r = CONFIG.rewards[slot.rank];
+  $(".js-res-bust").innerHTML = bust(slot.oshi);
+  $(".js-res-name").textContent = m.name;
+  $(".js-res-line").textContent = "「" + RESULT_LINES[slot.oshi] + "」";
+  $(".js-rank").textContent = r.rank;
+  $(".js-rankname").textContent = r.name;
+  $(".js-rankdesc").textContent = r.desc + (replay ? "（本日のスロットはプレイ済み）" : "");
+  $(".js-code").textContent = code;
+  $(".js-legal").textContent = CONFIG.legal;
+
+  const u = new URL(CONFIG.ticketUrl, location.href);
+  u.searchParams.set("utm_source", "lp"); u.searchParams.set("utm_medium", "slot");
+  u.searchParams.set("utm_campaign", "oshi_" + slot.oshi); u.searchParams.set("utm_content", r.rank);
+  $("#ticketBtn").href = u.toString();
+
+  const text = `私の推しは「${m.name}」！ 恋のスロットで【${r.rank}】特典ゲット🎰\n${CONFIG.liveTitle}\nいま${sold}/${goal}枚！ みんなで確変おこそ！`;
+  $("#shareBtn").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(location.origin + location.pathname)}&hashtags=${encodeURIComponent(CONFIG.hashtag)}`;
+  renderCount();
+  show("result");
+  track("lp_result", { member: slot.oshi, rank: r.rank });
+}
+$("#ticketBtn").addEventListener("click", () => track("lp_ticket_click", { member: slot.oshi, rank: CONFIG.rewards[slot.rank].rank }));
+$("#shareBtn").addEventListener("click", () => track("lp_share", { member: slot.oshi }));
+$("#againBtn").addEventListener("click", runStory);
+
+/* ---------- 初期化 ---------- */
+$$("[data-bind]").forEach(e => e.textContent = CONFIG[e.dataset.bind]);
+$("#lineup").innerHTML = Object.keys(CONFIG.members).map(k => `<div class="mini">${bust(k)}</div>`).join("");
+$("#startBtn").addEventListener("click", runStory);
+if (new URLSearchParams(location.search).has("reset")) store.del("iw_slot_" + today());   // 動作確認用: ?reset
+loadCount();
+</script>
+</body>
+</html>
