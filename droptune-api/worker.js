@@ -84,6 +84,12 @@ async function showsWithVisits(env, userId) {
   return results;
 }
 
+async function ticketTotal(env, userId) {
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM tickets WHERE user_id = ?").bind(userId).first();
+  return r.n;
+}
+const HTTPS_RE = /^https:\/\/[^\s"'<>]+$/;
+
 async function handle(req, env) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
@@ -139,6 +145,7 @@ async function handle(req, env) {
     return json({
       user: { name: user.name, email: user.email, admin: !!user.is_admin },
       shows: await showsWithVisits(env, user.id),
+      tickets: await ticketTotal(env, user.id),
     });
   }
 
@@ -162,10 +169,25 @@ async function handle(req, env) {
     });
   }
 
+  // 限定特典：購入枚数に達した段階だけ中身を返す（未達の段階は枚数とタイトルのみ）
+  if (path === "/api/perks" && method === "GET") {
+    if (!user) return fail("ログインしてください", 401);
+    const total = await ticketTotal(env, user.id);
+    const { results } = await env.DB.prepare("SELECT tier, title, body, link FROM perks ORDER BY tier").all();
+    return json({
+      name: user.name,
+      tickets: total,
+      perks: results.map((p) => total >= p.tier
+        ? { tier: p.tier, unlocked: true, title: p.title, body: p.body, link: p.link }
+        : { tier: p.tier, unlocked: false, title: p.title }),
+    });
+  }
+
   // ---- 管理（運営スタッフ用） ----
   if (path.startsWith("/api/admin/")) {
     if (!user) return fail("ログインしてください", 401);
     if (!user.is_admin) return fail("管理者のみ使えます", 403);
+    let m;
 
     if (path === "/api/admin/shows" && method === "GET") {
       const { results } = await env.DB.prepare(
@@ -177,7 +199,6 @@ async function handle(req, env) {
       return json({ shows: results, users: users.n });
     }
 
-    let m;
     if ((m = path.match(/^\/api\/admin\/shows\/([\w-]+)\/rotate$/)) && method === "POST") {
       const code = randomToken(9);
       await env.DB.prepare("UPDATE shows SET code = ? WHERE id = ?").bind(code, m[1]).run();
@@ -194,6 +215,61 @@ async function handle(req, env) {
         "SELECT u.name, v.at FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = ? ORDER BY v.at"
       ).bind(m[1]).all();
       return json({ visits: results });
+    }
+    // ファンの検索（ニックネームかメールアドレスの一部）と、公演ごとのチケット枚数
+    if (path === "/api/admin/users" && method === "GET") {
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      if (!q) return json({ users: [] });
+      const like = "%" + q.replace(/[%_\\]/g, "\\$&") + "%";
+      const { results: users } = await env.DB.prepare(
+        "SELECT id, name, email FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
+      ).bind(like).all();
+      if (!users.length) return json({ users: [] });
+      const ids = users.map((u) => u.id);
+      const { results: rows } = await env.DB.prepare(
+        `SELECT user_id, show_id, count FROM tickets WHERE user_id IN (${ids.map(() => "?").join(",")})`
+      ).bind(...ids).all();
+      for (const u of users) {
+        u.tickets = Object.fromEntries(rows.filter((r) => r.user_id === u.id).map((r) => [r.show_id, r.count]));
+      }
+      return json({ users });
+    }
+    if ((m = path.match(/^\/api\/admin\/users\/(\d+)\/tickets$/)) && method === "POST") {
+      const { counts = {} } = await readBody(req);
+      const { results: shows } = await env.DB.prepare("SELECT id FROM shows").all();
+      const stmts = [];
+      for (const { id } of shows) {
+        if (!(id in counts)) continue;
+        const n = Number(counts[id]);
+        if (!Number.isInteger(n) || n < 0 || n > 999) return fail("枚数は0〜999の整数で入力してください");
+        stmts.push(env.DB.prepare(
+          "INSERT INTO tickets (user_id, show_id, count) VALUES (?, ?, ?) ON CONFLICT(user_id, show_id) DO UPDATE SET count = excluded.count"
+        ).bind(Number(m[1]), id, n));
+      }
+      if (stmts.length) await env.DB.batch(stmts);
+      return json({ ok: true, total: await ticketTotal(env, Number(m[1])) });
+    }
+    // 限定特典の中身の編集
+    if (path === "/api/admin/perks" && method === "GET") {
+      const { results } = await env.DB.prepare("SELECT tier, title, body, link FROM perks ORDER BY tier").all();
+      const counts = {};
+      for (const p of results) {
+        const r = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM (SELECT user_id FROM tickets GROUP BY user_id HAVING SUM(count) >= ?)"
+        ).bind(p.tier).first();
+        counts[p.tier] = r.n;
+      }
+      return json({ perks: results.map((p) => ({ ...p, reached: counts[p.tier] })) });
+    }
+    if (path === "/api/admin/perks" && method === "POST") {
+      const { tier, title = "", body = "", link = "" } = await readBody(req);
+      const t = String(title).trim(), b = String(body), l = String(link).trim();
+      if (t.length > 60 || b.length > 2000) return fail("タイトルは60文字、本文は2000文字までです");
+      if (l && !HTTPS_RE.test(l)) return fail("リンクは https:// で始まるURLを入れてください");
+      const r = await env.DB.prepare("UPDATE perks SET title = ?, body = ?, link = ?, updated_at = ? WHERE tier = ?")
+        .bind(t, b, l, Date.now(), Number(tier)).run();
+      if (!r.meta.changes) return fail("その段階はありません", 404);
+      return json({ ok: true });
     }
     if (path === "/api/admin/reset-password" && method === "POST") {
       const { email = "" } = await readBody(req);

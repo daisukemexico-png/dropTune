@@ -33,6 +33,22 @@
     <div id="shows"></div>
 
     <section class="show-card">
+      <h3>チケット購入枚数</h3>
+      <p class="meta">ファンをニックネームかメールアドレスで探して、公演ごとの購入枚数を入れてください。合計の枚数で限定特典が見られるようになります。</p>
+      <form id="userSearch" class="adm-search">
+        <input name="q" placeholder="ニックネーム／メールアドレスの一部" required>
+        <button class="btn btn--sm btn--fill">検索</button>
+      </form>
+      <div id="userList"></div>
+    </section>
+
+    <section class="show-card">
+      <h3>限定特典の内容</h3>
+      <p class="meta">各段階の枚数に達したファンだけが見られます。画像や動画は、限定公開のURL（YouTube の限定公開、Google ドライブの共有リンクなど）をリンク欄に入れてください。タイトルは達していないファンにも見えます（空欄なら「シークレット特典」と表示）。</p>
+      <div id="perkList"></div>
+    </section>
+
+    <section class="show-card">
       <h3>パスワードの再発行</h3>
       <p class="meta">パスワードを忘れたファンの登録メールアドレスを入れると、仮のパスワードを発行します。本人にだけ伝えてください。</p>
       <form id="reset" class="row">
@@ -89,6 +105,7 @@ function card(s) {
 
 async function load() {
   const data = await api("/admin/shows");
+  SHOWS = data.shows;
   $("#users").textContent = data.users;
   $("#shows").innerHTML = data.shows.map(card).join("");
 }
@@ -121,6 +138,59 @@ $("#shows").addEventListener("click", async (e) => {
   }
 });
 
+// ---- チケット購入枚数 ----
+let SHOWS = [];
+function userRow(u) {
+  const total = SHOWS.reduce((n, s) => n + (u.tickets[s.id] || 0), 0);
+  return `<div class="adm-user" data-id="${u.id}">
+    <p><b>${esc(u.name)}</b>　${esc(u.email)}　合計 <b data-total>${total}</b> 枚</p>
+    <div class="tk-counts">
+      ${SHOWS.map((s) => `<label>${md(s.date)} ${esc(s.city)}<input type="number" min="0" max="999" inputmode="numeric" name="${esc(s.id)}" value="${u.tickets[s.id] || 0}"></label>`).join("")}
+      <button class="btn btn--sm btn--fill" data-act="saveTickets">保存</button>
+    </div>
+  </div>`;
+}
+$("#userSearch").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const { users } = await api("/admin/users?q=" + encodeURIComponent(e.target.q.value));
+    $("#userList").innerHTML = users.length ? users.map(userRow).join("") : `<p class="meta">見つかりませんでした</p>`;
+  } catch (err) { alert(err.message); }
+});
+$("#userList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act=saveTickets]");
+  if (!b) return;
+  const row = b.closest(".adm-user"), counts = {};
+  row.querySelectorAll("input").forEach((i) => (counts[i.name] = Number(i.value || 0)));
+  try {
+    const r = await api(`/admin/users/${row.dataset.id}/tickets`, { counts });
+    row.querySelector("[data-total]").textContent = r.total;
+    b.textContent = "保存しました";
+    setTimeout(() => (b.textContent = "保存"), 1500);
+  } catch (err) { alert(err.message); }
+});
+
+// ---- 限定特典の内容 ----
+async function loadPerks() {
+  const { perks } = await api("/admin/perks");
+  $("#perkList").innerHTML = perks.map((p) => `<form class="perk-edit" data-tier="${p.tier}">
+    <p style="font-size:14px"><b>${p.tier}枚〜</b>　<span class="meta">対象 ${p.reached} 人</span></p>
+    <input name="title" maxlength="60" placeholder="タイトル（例：メンバーからのボイスメッセージ）" value="${esc(p.title)}">
+    <textarea name="body" maxlength="2000" placeholder="本文（ファンに表示されるメッセージ）">${esc(p.body)}</textarea>
+    <input name="link" type="url" placeholder="リンク（https://〜　空欄でもOK）" value="${esc(p.link)}">
+    <div><button class="btn btn--sm btn--fill">保存</button></div>
+  </form>`).join("");
+}
+$("#perkList").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector("button");
+  try {
+    await api("/admin/perks", { tier: Number(f.dataset.tier), title: f.title.value, body: f.body.value, link: f.link.value });
+    b.textContent = "保存しました";
+    setTimeout(() => (b.textContent = "保存"), 1500);
+  } catch (err) { alert(err.message); }
+});
+
 $("#reset").addEventListener("submit", async (e) => {
   e.preventDefault();
   const m = $("#resetMsg");
@@ -145,6 +215,7 @@ $("#reset").addEventListener("submit", async (e) => {
     if (!me.user.admin) return ($("#denied").hidden = false);
     $("#panel").hidden = false;
     await load();
+    await loadPerks();
   } catch (e) {
     $("#loading").textContent = e.message;
   }

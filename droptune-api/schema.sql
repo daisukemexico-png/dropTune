@@ -35,3 +35,18 @@ CREATE TABLE IF NOT EXISTS attempts (
   count INTEGER NOT NULL,
   reset_at INTEGER NOT NULL
 );
+-- 限定特典：運営が入力するチケット購入枚数と、枚数に応じて見られる特典
+CREATE TABLE IF NOT EXISTS tickets (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  show_id TEXT NOT NULL REFERENCES shows(id),
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, show_id)
+);
+CREATE TABLE IF NOT EXISTS perks (
+  tier INTEGER PRIMARY KEY,
+  title TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  link TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO perks (tier) VALUES (1), (5), (10), (20), (30);

@@ -45,6 +45,16 @@
 
     <section class="frame">
       <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Limited<small>チケット購入枚数の限定特典</small></h2>
+      <div class="limited-cta">
+        <p>ツアーチケット購入枚数<br><b id="ticketCount">0</b> 枚</p>
+        <a class="btn btn--fill" href="/mypage/perks/">限定特典を見る</a>
+      </div>
+      <p class="fine">1枚・5枚・10枚・20枚・30枚で、見られる特典が増えていきます。</p>
+    </section>
+
+    <section class="frame">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
       <h2 class="h2">Reward<small>スタンプ特典</small></h2>
       <ul class="rewards" id="rewards"></ul>
       <p class="fine">特典の内容は後日発表します。お楽しみに！</p>
@@ -82,6 +92,7 @@ const REWARDS = [
 function render(me, newId) {
   const shows = me.shows, got = shows.filter((s) => s.visited_at).length;
   $("#name").textContent = me.user.name;
+  $("#ticketCount").textContent = me.tickets ?? 0;
   $("#got").textContent = got;
   $("#total").textContent = shows.length;
   requestAnimationFrame(() => ($("#barFill").style.width = (got / shows.length) * 100 + "%"));
