@@ -120,3 +120,42 @@ main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,64px) 18px 80px}
 .state{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 10px;color:#fff;background:var(--mute)}
 .state.is-open{background:#2E9A6B}
 .visitors{font-size:13px;margin-top:8px;max-height:220px;overflow:auto}
+
+/* ---------- 入場チケット（スタンプを押したときのポップアップ） ---------- */
+.tk-dlg{border:0;padding:0;background:none;max-width:min(92vw,380px);width:100%;overflow:visible;margin:auto}
+.tk-dlg::backdrop{background:rgba(22,40,66,.55);backdrop-filter:blur(3px)}
+.tk-dlg[open]{animation:tkIn .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes tkIn{from{transform:translateY(40px) rotate(-4deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.tk{position:relative;color:var(--deep);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(22,40,66,.35);
+  --notch:radial-gradient(circle at 0 50%,transparent 12px,#fff 12.5px)}
+.tk__art{position:relative;height:190px;overflow:hidden}
+.tk__art img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.tk__art::after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,#fff)}
+.tk__label{position:absolute;top:12px;left:12px;z-index:1;font-family:var(--serif);font-weight:600;font-size:11px;letter-spacing:.3em;color:#fff;
+  background:rgba(46,74,114,.75);padding:3px 10px;border-radius:99px}
+.tk__body{padding:0 24px 18px;text-align:center;margin-top:-22px;position:relative}
+.tk__logo{width:150px;margin:0 auto 2px}
+.tk__title{font-family:var(--script);font-weight:400;font-size:44px;line-height:1.1;color:var(--steel)}
+.tk__ribbon{display:inline-block;margin:4px 0 8px;padding:3px 26px;color:#fff;font-weight:600;font-size:13px;letter-spacing:.3em;
+  background:linear-gradient(180deg,#7E9DC6,var(--steel));clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.tk__date{font-family:var(--serif);font-weight:500;font-size:56px;line-height:1;color:var(--steel)}
+.tk__venue{font-weight:700;font-size:17px;margin-top:4px}
+.tk__perf{position:relative;height:24px;margin:0 -1px}
+.tk__perf::before{content:"";position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed var(--silver)}
+.tk__perf::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 0 50%,rgba(22,40,66,.55) 11px,transparent 11.5px),
+  radial-gradient(circle at 100% 50%,rgba(22,40,66,.55) 11px,transparent 11.5px)}
+.tk__stub{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 24px 22px;text-align:left}
+.tk__stub dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.tk__stub dt{font-family:var(--serif);font-weight:600;letter-spacing:.15em;color:var(--mute);font-size:11px;padding-top:3px}
+.tk__stub dd{font-weight:700;word-break:break-all}
+.tk__no{font-family:var(--serif);font-size:22px;color:var(--steel)}
+.tk__seal{position:relative;width:86px;aspect-ratio:1}
+.tk__seal .stamp{inset:0}
+.tk__seal .stamp b{font-size:20px}
+.tk__seal .stamp small{font-size:8px}
+.tk__seal .stamp.is-new{animation:press .7s .45s cubic-bezier(.2,1.6,.4,1) both}
+.tk-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.tk-actions .btn{background:rgba(255,255,255,.95)}
+.tk-actions .btn--fill{background:var(--steel)}
+.stop__slot.is-tap{cursor:pointer}

@@ -96,3 +96,48 @@ export function renderStops(el, shows, newId) {
     </li>`;
   }).join("");
 }
+
+// ---- 入場チケット（スタンプを押したとき／スタンプをタップしたときのポップアップ） ----
+const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg" }; // 公演ごとのフライヤーが届いたら追加
+const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+
+export function openTicket(show, name, { fresh = false, actions = true } = {}) {
+  document.querySelector(".tk-dlg")?.remove();
+  const [y, m, d] = String(show.date).split("-").map(Number);
+  const dow = DOW[new Date(y, m - 1, d).getDay()];
+  const no = show.entry_no ? String(show.entry_no).padStart(4, "0") : "----";
+  const dlg = document.createElement("dialog");
+  dlg.className = "tk-dlg";
+  dlg.setAttribute("aria-label", `${show.label} 入場チケット`);
+  dlg.innerHTML = `
+    <div class="tk">
+      <div class="tk__art"><span class="tk__label">ENTRY TICKET</span>
+        <img src="${TICKET_ART[show.id] || "/img/kv-members.jpg"}" alt=""></div>
+      <div class="tk__body">
+        <img class="tk__logo" src="/img/logo.png" alt="彗星♩dropTune°" width="1400" height="295">
+        <p class="tk__title">Caerublazia</p>
+        <p class="tk__ribbon">${esc(show.label)}</p>
+        <p class="tk__date">${md(show.date)}<small style="font-size:14px;margin-left:4px">（${dow}）</small></p>
+        <p class="tk__venue">${esc(show.venue)}</p>
+      </div>
+      <div class="tk__perf" aria-hidden="true"></div>
+      <div class="tk__stub">
+        <dl>
+          <dt>NO.</dt><dd class="tk__no">${no}</dd>
+          <dt>NAME</dt><dd>${esc(name)}</dd>
+          <dt>ENTRY</dt><dd>${show.visited_at ? fmtDateTime(show.visited_at) : ""}</dd>
+        </dl>
+        <div class="tk__seal"><span class="stamp${fresh ? " is-new" : ""}"><span><b>${md(show.date)}</b><small>${esc(show.city)}</small></span></span></div>
+      </div>
+    </div>
+    <div class="tk-actions">
+      ${actions ? `<a class="btn btn--fill" href="/mypage/">パスポートを見る</a>` : ""}
+      <button class="btn" type="button" data-close>閉じる</button>
+    </div>`;
+  document.body.append(dlg);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+  dlg.addEventListener("close", () => dlg.remove());
+  dlg.showModal();
+  if (fresh && navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  return dlg;
+}

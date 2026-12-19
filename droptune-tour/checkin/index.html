@@ -59,7 +59,7 @@
 </main>
 
 <script type="module">
-import { api, $, esc, md, mountAuth } from "/assets/member.js";
+import { api, $, esc, md, mountAuth, openTicket } from "/assets/member.js";
 
 // 入場コードは URL の ?c= に入っている（会場の NFC スタンプ／QR コード）
 const params = new URLSearchParams(location.search);
@@ -87,7 +87,8 @@ async function checkin() {
     const got = r.shows.filter((s) => s.visited_at).length;
     $("#doneSub").textContent = `${r.show.venue} ／ スタンプ ${got} / ${r.shows.length}`;
     $("#done").hidden = false;
-    if (!r.already && navigator.vibrate) navigator.vibrate(60);
+    const mine = r.shows.find((s) => s.id === r.show.id) || r.show;
+    openTicket(mine, r.name, { fresh: !r.already });
   } catch (e) {
     showError(e.message);
   }
