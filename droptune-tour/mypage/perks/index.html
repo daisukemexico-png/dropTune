@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>限定特典｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/member.css">
+</head>
+<body>
+<header class="hd">
+  <a class="hd__logo" href="/"><img src="/img/logo.png" alt="彗星♩dropTune°" width="1400" height="295"></a>
+  <nav class="hd__links"><a href="/mypage/">マイページ</a></nav>
+</header>
+
+<main>
+  <div class="ttl">
+    <small>1st TOUR -Caerublazia-</small>
+    <h1>Limited</h1>
+    <p>チケット購入枚数に応じて見られる限定特典</p>
+  </div>
+
+  <p class="fine" id="loading">読み込み中…</p>
+  <section class="frame" id="authBox" hidden>
+    <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+    <p class="how" style="margin-bottom:20px;text-align:center">限定特典を見るには、マイページへの<br>ログインが必要です。</p>
+    <div id="auth"></div>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="frame limited">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <p class="who"><b id="name"></b> さんのツアーチケット</p>
+      <p class="limited__count"><b id="tickets">0</b><span> 枚</span></p>
+      <div class="bar"><i id="barFill" style="width:0"></i></div>
+      <p class="limited__next" id="next"></p>
+      <ol class="tiers" id="tiers"></ol>
+    </section>
+
+    <section class="frame how">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">About<small>購入枚数について</small></h2>
+      <ul style="padding-left:1.2em">
+        <li>ツアー（東京・名古屋・大阪・東京ファイナル）のチケット購入枚数の合計です。</li>
+        <li>枚数は運営が確認して反映します。反映までお時間をいただく場合があります。</li>
+        <li>枚数が違うときは、マイページに登録したメールアドレスを添えて運営までお問い合わせください。</li>
+        <li>限定特典の内容を、SNSなどで公開・転載しないでください。</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, $, esc, mountAuth } from "/assets/member.js";
+
+function render(d) {
+  $("#name").textContent = d.name;
+  $("#tickets").textContent = d.tickets;
+  const tiers = d.perks.map((p) => p.tier);
+  const max = tiers[tiers.length - 1];
+  const nextTier = tiers.find((t) => d.tickets < t);
+  requestAnimationFrame(() => ($("#barFill").style.width = Math.min(100, (d.tickets / max) * 100) + "%"));
+  $("#next").textContent = nextTier
+    ? `あと ${nextTier - d.tickets} 枚で「${nextTier}枚」の特典が見られます`
+    : "すべての限定特典が見られます！";
+  $("#tiers").innerHTML = d.perks.map((p) => {
+    const head = `<span class="perk__tier"><span><b>${p.tier}</b><small>枚〜</small></span></span>`;
+    if (!p.unlocked) {
+      return `<li class="perk is-locked">${head}
+        <h3>${esc(p.title || "シークレット特典")}</h3>
+        <p class="perk__lock">あと ${p.tier - d.tickets} 枚で解放</p></li>`;
+    }
+    const empty = !p.title && !p.body && !p.link;
+    return `<li class="perk is-open">${head}
+      <h3>${esc(p.title || `${p.tier}枚特典`)}</h3>
+      <p class="perk__body">${empty ? "特典の内容は準備中です。公開までお待ちください。" : esc(p.body)}</p>
+      ${p.link ? `<a class="btn btn--fill btn--sm" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">特典を見る</a>` : ""}
+    </li>`;
+  }).join("");
+}
+
+(async () => {
+  try {
+    const me = await api("/me");
+    $("#loading").hidden = true;
+    if (!me.user) {
+      $("#authBox").hidden = false;
+      mountAuth($("#auth"), () => location.reload());
+      return;
+    }
+    $("#panel").hidden = false;
+    render(await api("/perks"));
+  } catch (e) {
+    $("#loading").hidden = false;
+    $("#loading").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>
