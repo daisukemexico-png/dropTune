@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入場記録｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/member.css">
+<style>
+.done{text-align:center}
+.done .big{position:relative;width:min(56vw,220px);aspect-ratio:1;margin:8px auto 22px}
+.done .big .stamp{inset:0}
+.done .big .stamp b{font-size:clamp(30px,10vw,44px)}
+.done .big .stamp small{font-size:12px}
+.done h2{font-size:clamp(20px,5vw,26px);margin-bottom:4px}
+.done p{font-size:14px;color:var(--mute)}
+.done .btn{margin-top:22px}
+</style>
+</head>
+<body>
+<header class="hd">
+  <a class="hd__logo" href="/"><img src="/img/logo.png" alt="彗星♩dropTune°" width="1400" height="295"></a>
+  <nav class="hd__links"><a href="/mypage/">マイページ</a></nav>
+</header>
+
+<main>
+  <div class="ttl">
+    <small>1st TOUR -Caerublazia-</small>
+    <h1>Entry</h1>
+    <p>入場記録</p>
+  </div>
+
+  <p class="fine" id="loading">入場を記録しています…</p>
+
+  <section class="frame" id="authBox" hidden>
+    <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+    <p class="how" style="margin-bottom:20px;text-align:center">入場スタンプを押すには、マイページへの<br>登録（またはログイン）が必要です。</p>
+    <div id="auth"></div>
+  </section>
+
+  <section class="frame done" id="done" hidden>
+    <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+    <div class="big" id="big"></div>
+    <h2 id="doneTitle"></h2>
+    <p id="doneSub"></p>
+    <a class="btn btn--fill" href="/mypage/">パスポートを見る</a>
+  </section>
+
+  <section class="frame" id="error" hidden>
+    <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+    <p class="msg" id="errorMsg"></p>
+    <a class="btn btn--wide" href="/mypage/">マイページへ</a>
+  </section>
+</main>
+
+<script type="module">
+import { api, $, esc, md, mountAuth } from "/assets/member.js";
+
+// 入場コードは URL の ?c= に入っている（会場の NFC スタンプ／QR コード）
+const params = new URLSearchParams(location.search);
+const code = params.get("c") || sessionStorage.getItem("checkinCode") || "";
+if (params.has("c")) {
+  sessionStorage.setItem("checkinCode", code);
+  history.replaceState(null, "", location.pathname); // コードをアドレスバーに残さない
+}
+
+function showError(text) {
+  $("#loading").hidden = true;
+  $("#errorMsg").textContent = text;
+  $("#error").hidden = false;
+}
+
+async function checkin() {
+  $("#authBox").hidden = true;
+  $("#loading").hidden = false;
+  try {
+    const r = await api("/checkin", { code });
+    sessionStorage.removeItem("checkinCode");
+    $("#loading").hidden = true;
+    $("#big").innerHTML = `<span class="stamp is-new"><span><b>${md(r.show.date)}</b><small>${esc(r.show.city)} ENTRY</small></span></span>`;
+    $("#doneTitle").textContent = r.already ? "この公演はもう記録済みです" : `${r.show.label}の入場を記録しました`;
+    const got = r.shows.filter((s) => s.visited_at).length;
+    $("#doneSub").textContent = `${r.show.venue} ／ スタンプ ${got} / ${r.shows.length}`;
+    $("#done").hidden = false;
+    if (!r.already && navigator.vibrate) navigator.vibrate(60);
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+(async () => {
+  if (!code) return showError("入場コードが見つかりません。会場の入場スタンプかQRコードをもう一度読み取ってください");
+  try {
+    const me = await api("/me");
+    if (!me.user) {
+      $("#loading").hidden = true;
+      $("#authBox").hidden = false;
+      mountAuth($("#auth"), checkin);
+      return;
+    }
+    checkin();
+  } catch (e) {
+    showError(e.message);
+  }
+})();
+</script>
+</body>
+</html>

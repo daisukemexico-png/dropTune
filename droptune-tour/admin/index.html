@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理画面｜入場記録</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/member.css">
+<script src="/assets/qrcode.js"></script>
+</head>
+<body>
+<header class="hd">
+  <a class="hd__logo" href="/"><img src="/img/logo.png" alt="彗星♩dropTune°" width="1400" height="295"></a>
+  <nav class="hd__links"><a href="/mypage/">マイページ</a></nav>
+</header>
+
+<main>
+  <h1 class="h2">Admin<small>入場記録の管理（運営スタッフ用）</small></h1>
+  <p class="fine" id="loading">読み込み中…</p>
+  <section class="frame" id="authBox" hidden>
+    <p class="how" style="margin-bottom:16px;text-align:center">管理者のアカウントでログインしてください。</p>
+    <div id="auth"></div>
+  </section>
+  <p class="msg" id="denied" hidden>このアカウントには管理者の権限がありません。</p>
+
+  <div id="panel" hidden>
+    <p class="fine" style="margin-bottom:18px">登録者数：<b id="users"></b> 人</p>
+    <div id="shows"></div>
+
+    <section class="show-card">
+      <h3>パスワードの再発行</h3>
+      <p class="meta">パスワードを忘れたファンの登録メールアドレスを入れると、仮のパスワードを発行します。本人にだけ伝えてください。</p>
+      <form id="reset" class="row">
+        <input name="email" type="email" placeholder="メールアドレス" required style="flex:1;min-width:200px;font:inherit;padding:8px 10px;border:1px solid var(--silver);border-radius:6px">
+        <button class="btn btn--sm btn--fill">再発行</button>
+      </form>
+      <p class="msg is-ok" id="resetMsg" hidden style="margin-top:10px"></p>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, $, esc, md, fmtDateTime, mountAuth } from "/assets/member.js";
+
+const SITE = location.origin;
+// datetime-local（日本時間）⇔ ミリ秒
+const toLocal = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 16);
+const fromLocal = (v) => new Date(v + ":00+09:00").getTime();
+
+function qrSvg(text) {
+  const q = qrcode(0, "M");
+  q.addData(text);
+  q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+
+function card(s) {
+  const url = `${SITE}/checkin/?c=${encodeURIComponent(s.code)}`;
+  const now = Date.now(), open = now >= s.opens_at && now <= s.closes_at;
+  return `<section class="show-card" data-id="${esc(s.id)}">
+    <h3>${md(s.date)} ${esc(s.label)} <span class="state${open ? " is-open" : ""}">${open ? "受付中" : "受付時間外"}</span></h3>
+    <p class="meta">${esc(s.venue)} ／ 入場記録 <b>${s.visits}</b> 人</p>
+    <div class="row" style="align-items:flex-start;gap:16px">
+      <div class="qr">${qrSvg(url)}</div>
+      <div style="flex:1;min-width:220px">
+        <p style="font-size:12px;font-weight:700">入場用URL（NFCシールに書き込む／QRで掲示する）</p>
+        <p class="url">${esc(url)}</p>
+        <div class="row">
+          <button class="btn btn--sm" data-act="copy" data-url="${esc(url)}">URLをコピー</button>
+          <button class="btn btn--sm" data-act="rotate">コードを作り直す</button>
+          <button class="btn btn--sm" data-act="visits">来場者を見る</button>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;font-weight:700;margin-top:12px">受付時間（日本時間）</p>
+    <div class="row">
+      <input type="datetime-local" name="opens" value="${toLocal(s.opens_at)}"> 〜
+      <input type="datetime-local" name="closes" value="${toLocal(s.closes_at)}">
+      <button class="btn btn--sm btn--fill" data-act="window">保存</button>
+    </div>
+    <div class="visitors" hidden></div>
+  </section>`;
+}
+
+async function load() {
+  const data = await api("/admin/shows");
+  $("#users").textContent = data.users;
+  $("#shows").innerHTML = data.shows.map(card).join("");
+}
+
+$("#shows").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const box = b.closest(".show-card"), id = box.dataset.id;
+  try {
+    if (b.dataset.act === "copy") {
+      await navigator.clipboard.writeText(b.dataset.url);
+      b.textContent = "コピーしました";
+    } else if (b.dataset.act === "rotate") {
+      if (!confirm("入場用のURLを作り直します。前のURL（書き込み済みのNFCシールや印刷したQR）は使えなくなります。よろしいですか？")) return;
+      await api(`/admin/shows/${id}/rotate`, {});
+      await load();
+    } else if (b.dataset.act === "window") {
+      await api(`/admin/shows/${id}/window`, { opens_at: fromLocal(box.querySelector("[name=opens]").value), closes_at: fromLocal(box.querySelector("[name=closes]").value) });
+      await load();
+    } else if (b.dataset.act === "visits") {
+      const v = box.querySelector(".visitors");
+      const { visits } = await api(`/admin/shows/${id}/visits`);
+      v.innerHTML = visits.length
+        ? `<table class="tbl"><tr><th>入場時刻</th><th>ニックネーム</th></tr>${visits.map((x) => `<tr><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}</td></tr>`).join("")}</table>`
+        : "<p>まだ入場記録はありません</p>";
+      v.hidden = false;
+    }
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+$("#reset").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = $("#resetMsg");
+  try {
+    const r = await api("/admin/reset-password", { email: e.target.email.value });
+    m.textContent = `仮パスワード：${r.temp_password}（ログイン後はこのまま使えます）`;
+  } catch (err) {
+    m.textContent = err.message;
+  }
+  m.hidden = false;
+});
+
+(async () => {
+  try {
+    const me = await api("/me");
+    $("#loading").hidden = true;
+    if (!me.user) {
+      $("#authBox").hidden = false;
+      mountAuth($("#auth"), () => location.reload());
+      return;
+    }
+    if (!me.user.admin) return ($("#denied").hidden = false);
+    $("#panel").hidden = false;
+    await load();
+  } catch (e) {
+    $("#loading").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>

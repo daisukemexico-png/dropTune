@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  pw_hash TEXT NOT NULL,
+  pw_salt TEXT NOT NULL,
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS shows (
+  id TEXT PRIMARY KEY,
+  sort INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  city TEXT NOT NULL,
+  venue TEXT NOT NULL,
+  date TEXT NOT NULL,
+  code TEXT NOT NULL UNIQUE,
+  opens_at INTEGER NOT NULL,
+  closes_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS visits (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  show_id TEXT NOT NULL REFERENCES shows(id),
+  at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, show_id)
+);
+CREATE TABLE IF NOT EXISTS attempts (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL
+);
