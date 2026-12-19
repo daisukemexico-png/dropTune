@@ -75,7 +75,9 @@ async function readBody(req) {
 
 async function showsWithVisits(env, userId) {
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.label, s.city, s.venue, s.date, v.at AS visited_at
+    `SELECT s.id, s.label, s.city, s.venue, s.date, v.at AS visited_at,
+            CASE WHEN v.at IS NULL THEN NULL
+                 ELSE (SELECT COUNT(*) FROM visits v2 WHERE v2.show_id = s.id AND v2.at <= v.at) END AS entry_no
        FROM shows s LEFT JOIN visits v ON v.show_id = s.id AND v.user_id = ?
       ORDER BY s.sort`
   ).bind(userId).all();
@@ -154,6 +156,7 @@ async function handle(req, env) {
     return json({
       ok: true,
       already: r.meta.changes === 0,
+      name: user.name,
       show: { id: show.id, label: show.label, city: show.city, venue: show.venue, date: show.date },
       shows: await showsWithVisits(env, user.id),
     });

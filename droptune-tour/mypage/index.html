@@ -64,13 +64,13 @@
         <li>会場のスタッフが持っている<strong>入場スタンプ</strong>にスマホをかざすか、会場に掲示されている<strong>QRコード</strong>を読み取ります。</li>
         <li>「入場を記録しました」と出たら完了。このページにスタンプが押されます。</li>
       </ol>
-      <p class="fine">入場スタンプは公演当日の受付時間内だけ押せます。</p>
+      <p class="fine">入場スタンプは公演当日の受付時間内だけ押せます。<br>押したスタンプをタップすると、入場チケットが見られます。</p>
     </section>
   </div>
 </main>
 
 <script type="module">
-import { api, $, esc, md, fmtDateTime, mountAuth, logout, renderStops } from "/assets/member.js";
+import { api, $, esc, md, fmtDateTime, mountAuth, logout, renderStops, openTicket } from "/assets/member.js";
 
 // スタンプ数に応じた特典（内容は後日発表）
 const REWARDS = [
@@ -86,6 +86,18 @@ function render(me, newId) {
   $("#total").textContent = shows.length;
   requestAnimationFrame(() => ($("#barFill").style.width = (got / shows.length) * 100 + "%"));
   renderStops($("#stops"), shows, newId);
+  $("#stops").querySelectorAll(".stop").forEach((li, i) => {
+    const s = shows[i];
+    if (!s.visited_at) return;
+    const slot = li.querySelector(".stop__slot");
+    slot.classList.add("is-tap");
+    slot.setAttribute("role", "button");
+    slot.setAttribute("tabindex", "0");
+    slot.setAttribute("aria-label", `${s.label}の入場チケットを見る`);
+    const open = () => openTicket(s, me.user.name, { actions: false });
+    slot.addEventListener("click", open);
+    slot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
   $("#rewards").innerHTML = REWARDS.map((r) =>
     `<li class="${got >= r.need ? "is-got" : ""}"><b>${r.need}</b><span>${esc(r.label)}</span></li>`).join("");
   const visited = shows.filter((s) => s.visited_at).sort((a, b) => a.visited_at - b.visited_at);
