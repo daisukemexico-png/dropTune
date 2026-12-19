@@ -48,6 +48,18 @@ a{color:inherit}
 .hd__nav a{font-family:var(--serif);font-size:15px;font-weight:500;text-decoration:none;color:var(--steel);letter-spacing:.08em}
 .hd__nav a:hover{color:var(--sapphire)}
 @media(max-width:680px){.hd__nav{display:none}}
+.hd__right{display:flex;align-items:center;gap:clamp(14px,2.4vw,30px)}
+.hd__my{font-family:var(--serif);font-size:14px;font-weight:600;letter-spacing:.1em;text-decoration:none;color:#fff;background:var(--steel);border-radius:99px;padding:5px 16px}
+.hd__my:hover{background:var(--deep)}
+
+/* ---------- passport（マイページ案内） ---------- */
+.pass.frame{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,44px);align-items:center;padding:clamp(24px,4vw,40px)}
+.pass__stamps{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.pass__stamps span{font-variant-numeric:lining-nums;width:64px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:var(--silver);border:2px dashed var(--silver);background:var(--ice)}
+.pass__stamps span.on{border:0;color:#fff;rotate:-12deg;background:radial-gradient(circle at 35% 30%,#7CC3F0,var(--sapphire) 55%,#1D5F94);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 3px 10px rgba(43,134,201,.3)}
+.pass h3{font-family:var(--script);font-weight:400;font-size:clamp(40px,6vw,56px);color:var(--steel);line-height:1.1}
+.pass p{font-size:14px;margin:6px 0 16px}
+@media(max-width:560px){.pass.frame{grid-template-columns:1fr;text-align:center}.pass__stamps{margin:0 auto}}
 
 /* ---------- ornate frame（ポスターの銀枠） ---------- */
 .frame{position:relative;padding:10px;border:1px solid var(--silver);background:rgba(255,255,255,.55)}
@@ -215,9 +227,12 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 
 <header class="hd" id="hd">
   <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"></a>
-  <nav class="hd__nav" aria-label="ページ内メニュー">
-    <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a>
-  </nav>
+  <div class="hd__right">
+    <nav class="hd__nav" aria-label="ページ内メニュー">
+      <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#passport">PASSPORT</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a>
+    </nav>
+    <a class="hd__my" href="mypage/">MY PAGE</a>
+  </div>
 </header>
 
 <main id="top">
@@ -277,6 +292,22 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
           <h3>チケット申込</h3>
           <ul class="tix" id="tix"></ul>
           <p class="note">※名古屋・大阪・東京ファイナル公演のチケット情報は、決まり次第このページと公式SNSでお知らせします。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PASSPORT（マイページ） ===== -->
+  <section class="sec" id="passport">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>PASSPORT</h2><p>入場スタンプ</p></div>
+      <div class="pass frame">
+        <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+        <div class="pass__stamps" aria-hidden="true"><span class="on">12.31</span><span class="on">01.10</span><span>OSAKA</span><span>TOKYO</span></div>
+        <div>
+          <h3>Tour Passport</h3>
+          <p>マイページを作って公演に来ると、会場で入場スタンプがもらえます。<br>東京・名古屋・大阪・東京ファイナルの4か所を回って、スタンプを集めよう。スタンプの数に応じた特典は後日発表！</p>
+          <a class="btn btn--fill" href="mypage/">マイページを作る・見る</a>
         </div>
       </div>
     </div>

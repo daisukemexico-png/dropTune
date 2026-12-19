@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイページ｜彗星♩dropTune° 1st TOUR -Caerublazia-</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;500;600&family=Zen+Old+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/member.css">
+</head>
+<body>
+<header class="hd">
+  <a class="hd__logo" href="/"><img src="/img/logo.png" alt="彗星♩dropTune°" width="1400" height="295"></a>
+  <nav class="hd__links"><a href="/">ツアーサイト</a><button type="button" id="logout" hidden>ログアウト</button></nav>
+</header>
+
+<main>
+  <div class="ttl">
+    <small>1st TOUR -Caerublazia-</small>
+    <h1>Tour Passport</h1>
+    <p>ツアーを回って、入場スタンプを集めよう</p>
+  </div>
+
+  <p class="fine" id="loading">読み込み中…</p>
+
+  <!-- 未ログイン -->
+  <section class="frame" id="authBox" hidden>
+    <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+    <p class="how" style="margin-bottom:20px;text-align:center">マイページを作ると、公演に来た日が<br>入場スタンプとして記録されます。</p>
+    <div id="auth"></div>
+  </section>
+
+  <!-- ログイン後 -->
+  <div id="passport" hidden>
+    <section class="frame">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <p class="who"><b id="name"></b> さんのパスポート</p>
+      <p class="count"><b id="got">0</b><span> / <span id="total">4</span> STOPS</span></p>
+      <div class="bar"><i id="barFill" style="width:0"></i></div>
+      <ol class="stops" id="stops"></ol>
+    </section>
+
+    <section class="frame">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Reward<small>スタンプ特典</small></h2>
+      <ul class="rewards" id="rewards"></ul>
+      <p class="fine">特典の内容は後日発表します。お楽しみに！</p>
+    </section>
+
+    <section class="frame">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Entry Log<small>入場記録</small></h2>
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <section class="frame how">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">How to<small>入場スタンプのもらい方</small></h2>
+      <ol>
+        <li>公演の日に、このマイページにログインした状態で会場へ。</li>
+        <li>会場のスタッフが持っている<strong>入場スタンプ</strong>にスマホをかざすか、会場に掲示されている<strong>QRコード</strong>を読み取ります。</li>
+        <li>「入場を記録しました」と出たら完了。このページにスタンプが押されます。</li>
+      </ol>
+      <p class="fine">入場スタンプは公演当日の受付時間内だけ押せます。</p>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { api, $, esc, md, fmtDateTime, mountAuth, logout, renderStops } from "/assets/member.js";
+
+// スタンプ数に応じた特典（内容は後日発表）
+const REWARDS = [
+  { need: 1, label: "はじめての入場" },
+  { need: 2, label: "2公演 入場" },
+  { need: 4, label: "ツアー完走（全4公演）" },
+];
+
+function render(me, newId) {
+  const shows = me.shows, got = shows.filter((s) => s.visited_at).length;
+  $("#name").textContent = me.user.name;
+  $("#got").textContent = got;
+  $("#total").textContent = shows.length;
+  requestAnimationFrame(() => ($("#barFill").style.width = (got / shows.length) * 100 + "%"));
+  renderStops($("#stops"), shows, newId);
+  $("#rewards").innerHTML = REWARDS.map((r) =>
+    `<li class="${got >= r.need ? "is-got" : ""}"><b>${r.need}</b><span>${esc(r.label)}</span></li>`).join("");
+  const visited = shows.filter((s) => s.visited_at).sort((a, b) => a.visited_at - b.visited_at);
+  $("#log").innerHTML = visited.length
+    ? visited.map((s) => `<li><time>${fmtDateTime(s.visited_at)}</time><span>${esc(s.label)}<br><small>${esc(s.venue)}</small></span></li>`).join("")
+    : `<li class="empty">まだ入場記録はありません</li>`;
+  if (me.user.admin) $(".hd__links").insertAdjacentHTML("afterbegin", `<a href="/admin/">管理画面</a>`);
+}
+
+async function load() {
+  $("#loading").hidden = false;
+  try {
+    const me = await api("/me");
+    $("#loading").hidden = true;
+    if (!me.user) {
+      $("#authBox").hidden = false;
+      mountAuth($("#auth"), () => location.reload());
+      return;
+    }
+    $("#passport").hidden = false;
+    $("#logout").hidden = false;
+    render(me);
+  } catch (e) {
+    $("#loading").textContent = e.message;
+  }
+}
+$("#logout").addEventListener("click", logout);
+load();
+</script>
+</body>
+</html>

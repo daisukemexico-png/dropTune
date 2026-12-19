@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://suisei-droptune-api.suisei-droptune.workers.dev/api/:path*" }
+  ],
+  "headers": [
+    { "source": "/(mypage|checkin|admin)/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}
