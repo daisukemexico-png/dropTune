@@ -237,6 +237,20 @@ async function handle(req, env) {
       ).bind(m[1]).all();
       return json({ visits: results });
     }
+    // 入場記録の書き出し（管理画面で CSV にしてダウンロードする）
+    if (path === "/api/admin/visits-export" && method === "GET") {
+      const show = url.searchParams.get("show") || "";
+      const { results } = await env.DB.prepare(
+        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, u.email, u.is_admin,
+                CASE WHEN u.is_admin = 1 THEN NULL
+                     ELSE ROW_NUMBER() OVER (PARTITION BY v.show_id, u.is_admin ORDER BY v.at) END AS entry_no,
+                (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
+           FROM visits v JOIN users u ON u.id = v.user_id JOIN shows s ON s.id = v.show_id
+          WHERE ?1 = '' OR v.show_id = ?1
+          ORDER BY s.sort, u.is_admin, v.at`
+      ).bind(show).all();
+      return json({ visits: results });
+    }
     // ファンの検索（ニックネームかメールアドレスの一部）と、公演ごとのチケット枚数
     if (path === "/api/admin/users" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();

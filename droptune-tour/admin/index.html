@@ -32,6 +32,11 @@
 
   <div id="panel" hidden>
     <p class="fine" style="margin-bottom:18px">登録者数（ファン）：<b id="users"></b> 人　<span class="meta">／ 管理者・デモ：<b id="admins"></b> 人（ファンの人数・入場番号・特典の対象人数には含めません）</span></p>
+    <section class="show-card" id="exportBox">
+      <h3>入場記録の書き出し</h3>
+      <p class="meta">入場記録を CSV ファイルでダウンロードします。Google スプレッドシートで「ファイル → インポート → アップロード」から開くか、Google ドライブにアップロードして開いてください。公演ごとの書き出しは、各公演の「CSV で書き出す」から。</p>
+      <div class="row"><button class="btn btn--sm btn--fill" data-export="">全公演をダウンロード（CSV）</button></div>
+    </section>
     <div id="shows"></div>
 
     <section class="show-card" id="contactsBox">
@@ -110,6 +115,7 @@ function card(s) {
           <button class="btn btn--sm" data-act="copy" data-url="${esc(url)}">URLをコピー</button>
           <button class="btn btn--sm" data-act="rotate">コードを作り直す</button>
           <button class="btn btn--sm" data-act="visits">来場者を見る</button>
+          <button class="btn btn--sm" data-export="${esc(s.id)}">CSV で書き出す</button>
         </div>
       </div>
     </div>
@@ -157,6 +163,36 @@ $("#shows").addEventListener("click", async (e) => {
   } catch (err) {
     alert(err.message);
   }
+});
+
+// ---- 入場記録の CSV 書き出し（Google スプレッドシート・Excel で開ける UTF-8） ----
+const csvCell = (v) => {
+  let t = v == null ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // 表計算ソフトで式として動かないようにする
+  return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
+async function exportVisits(showId, btn) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "作成中…";
+  try {
+    const { visits } = await api("/admin/visits-export" + (showId ? "?show=" + encodeURIComponent(showId) : ""));
+    if (!visits.length) { alert("まだ入場記録はありません"); return; }
+    const head = ["公演", "公演日", "会場", "No.", "入場時刻", "ニックネーム", "メールアドレス", "区分", "チケット購入枚数（合計）"];
+    const rows = visits.map((v) => [v.label, v.date, v.venue, v.is_admin ? "DEMO" : String(v.entry_no).padStart(4, "0"),
+      fmtDateTime(v.at), v.name, v.email, v.is_admin ? "管理者（デモ）" : "ファン", v.tickets]);
+    const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
+    const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `入場記録_${showId || "全公演"}_${stamp}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-export]");
+  if (b) exportVisits(b.dataset.export, b);
 });
 
 // ---- チケット購入枚数 ----
