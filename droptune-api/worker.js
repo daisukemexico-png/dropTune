@@ -251,6 +251,17 @@ async function handle(req, env) {
       ).bind(show).all();
       return json({ visits: results });
     }
+    // 登録者の一覧（ニックネーム・メールアドレス・登録日・入場数・チケット枚数）
+    if (path === "/api/admin/members" && method === "GET") {
+      const { results } = await env.DB.prepare(
+        `SELECT u.id, u.name, u.email, u.is_admin, u.created_at,
+                (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id) AS visits,
+                (SELECT group_concat(s.city, '・') FROM visits v JOIN shows s ON s.id = v.show_id WHERE v.user_id = u.id) AS visited,
+                (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
+           FROM users u ORDER BY u.id DESC LIMIT 5000`
+      ).all();
+      return json({ members: results });
+    }
     // ファンの検索（ニックネームかメールアドレスの一部）と、公演ごとのチケット枚数
     if (path === "/api/admin/users" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();
