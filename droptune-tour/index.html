@@ -182,6 +182,23 @@ a{color:inherit}
 /* ---------- teaser（動画） ---------- */
 .teaser{max-width:880px;margin:0 auto}
 .teaser video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#0b1626}
+.teaser__stage{position:relative}
+.teaser__cover{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;cursor:pointer;overflow:hidden;
+  background:#0b1626 url(img/teaser-poster.jpg) center/cover no-repeat;color:#fff;font:inherit}
+.teaser__cover::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(14,32,62,.10) 0%,rgba(14,32,62,.05) 40%,rgba(14,32,62,.72) 100%)}
+.teaser__cover::after{content:"";position:absolute;inset:clamp(8px,1.6vw,14px);border:1px solid rgba(255,255,255,.55);pointer-events:none}
+.teaser__play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(60px,9vw,92px);aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 8px rgba(255,255,255,.10),0 8px 30px rgba(8,24,52,.35);transition:transform .25s,background .25s}
+.teaser__play svg{width:34%;height:34%;margin-left:7%;fill:#fff}
+.teaser__cover:hover .teaser__play,.teaser__cover:focus-visible .teaser__play{transform:translate(-50%,-50%) scale(1.07);background:rgba(43,134,201,.55)}
+.teaser__txt{position:absolute;left:0;right:0;bottom:clamp(14px,3.2vw,34px);text-align:center;text-shadow:0 2px 12px rgba(8,24,52,.55)}
+.teaser__txt b{display:block;font-family:var(--script);font-weight:400;font-size:clamp(30px,5.4vw,58px);line-height:1}
+.teaser__txt span{display:block;margin-top:clamp(4px,.8vw,8px);font-family:var(--serif);font-size:clamp(11px,1.5vw,15px);letter-spacing:.24em}
+.teaser__time{position:absolute;right:clamp(16px,2.6vw,28px);top:clamp(14px,2.4vw,26px);font-family:var(--serif);font-size:clamp(11px,1.3vw,13px);letter-spacing:.12em;
+  padding:3px 10px;border:1px solid rgba(255,255,255,.7);background:rgba(14,32,62,.35)}
+.teaser.is-playing .teaser__cover{display:none}
 .teaser__cap{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute);letter-spacing:.06em}
 .teaser__x{display:flex;justify-content:center;margin-top:18px}
 .teaser__x .btn{gap:8px;padding:12px 26px}
@@ -349,9 +366,16 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <div class="sec__ttl"><h2>TEASER</h2><p>ティザー映像</p></div>
       <div class="teaser frame">
         <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
-        <video controls playsinline preload="none" poster="img/teaser-poster.jpg">
-          <source src="video/teaser.mp4" type="video/mp4">
-        </video>
+        <div class="teaser__stage">
+          <video id="teaserVideo" playsinline preload="none" poster="img/teaser-poster.jpg">
+            <source src="video/teaser.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="teaser__cover" id="teaserPlay" aria-label="ティザー映像を再生する">
+            <span class="teaser__time">2:52</span>
+            <span class="teaser__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+            <span class="teaser__txt"><b>Caerublazia</b><span>NEW LINEUP 1st ONEMAN LIVE</span></span>
+          </button>
+        </div>
       </div>
       <p class="teaser__cap">2026.10.24 新体制 1st ONEMAN LIVE</p>
       <div class="teaser__x">
@@ -522,6 +546,17 @@ const SNS_LABEL = { x: "X", instagram: "Instagram", tiktok: "TikTok" };
 const snsIcons = (who, sns = {}) => ["x", "instagram", "tiktok"].map((k) => sns[k]
   ? `<li><a href="${sns[k]}" target="_blank" rel="noopener" aria-label="${who}の${SNS_LABEL[k]}" title="${SNS_LABEL[k]}">${ICON[k]}</a></li>`
   : `<li><span title="${SNS_LABEL[k]}（準備中）" aria-hidden="true">${ICON[k]}</span></li>`).join("");
+
+// ティザー：サムネを押したら再生（再生中だけ標準のコントロールを出す）
+(() => {
+  const v = document.getElementById("teaserVideo"), btn = document.getElementById("teaserPlay");
+  if (!v || !btn) return;
+  btn.addEventListener("click", () => {
+    v.closest(".teaser").classList.add("is-playing");
+    v.controls = true;
+    v.play().catch(() => {});
+  });
+})();
 
 $("#members").innerHTML = TOUR.members.map(m => `<li><figure class="member frame" style="--c:${m.color}">
   <img src="${m.img}" alt="${m.name}" width="426" height="2048" loading="lazy"><figcaption>${m.name}</figcaption>
