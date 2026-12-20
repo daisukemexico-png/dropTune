@@ -74,15 +74,19 @@ async function readBody(req) {
   try { return await req.json(); } catch { return {}; }
 }
 
+// 入場番号はファン（管理者以外）の入場だけで数える。管理者の入場はデモ扱いで番号を付けない
 async function showsWithVisits(env, userId) {
+  const u = await env.DB.prepare("SELECT is_admin FROM users WHERE id = ?").bind(userId).first();
+  const demo = u && u.is_admin ? 1 : 0;
   const { results } = await env.DB.prepare(
     `SELECT s.id, s.label, s.city, s.venue, s.date, v.at AS visited_at,
-            CASE WHEN v.at IS NULL THEN NULL
-                 ELSE (SELECT COUNT(*) FROM visits v2 WHERE v2.show_id = s.id AND v2.at <= v.at) END AS entry_no
-       FROM shows s LEFT JOIN visits v ON v.show_id = s.id AND v.user_id = ?
+            CASE WHEN v.at IS NULL OR ?2 = 1 THEN NULL
+                 ELSE (SELECT COUNT(*) FROM visits v2 JOIN users u2 ON u2.id = v2.user_id
+                        WHERE v2.show_id = s.id AND v2.at <= v.at AND u2.is_admin = 0) END AS entry_no
+       FROM shows s LEFT JOIN visits v ON v.show_id = s.id AND v.user_id = ?1
       ORDER BY s.sort`
-  ).bind(userId).all();
-  return results;
+  ).bind(userId, demo).all();
+  return results.map((r) => ({ ...r, demo: !!(demo && r.visited_at) }));
 }
 
 async function ticketTotal(env, userId) {
@@ -208,11 +212,12 @@ async function handle(req, env) {
     if (path === "/api/admin/shows" && method === "GET") {
       const { results } = await env.DB.prepare(
         `SELECT s.id, s.label, s.city, s.venue, s.date, s.code, s.opens_at, s.closes_at,
-                (SELECT COUNT(*) FROM visits v WHERE v.show_id = s.id) AS visits
+                (SELECT COUNT(*) FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = s.id AND u.is_admin = 0) AS visits,
+                (SELECT COUNT(*) FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = s.id AND u.is_admin = 1) AS demo_visits
            FROM shows s ORDER BY s.sort`
       ).all();
-      const users = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
-      return json({ shows: results, users: users.n });
+      const users = await env.DB.prepare("SELECT SUM(is_admin = 0) AS fans, SUM(is_admin = 1) AS admins FROM users").first();
+      return json({ shows: results, users: users.fans || 0, admins: users.admins || 0 });
     }
 
     if ((m = path.match(/^\/api\/admin\/shows\/([\w-]+)\/rotate$/)) && method === "POST") {
@@ -228,8 +233,22 @@ async function handle(req, env) {
     }
     if ((m = path.match(/^\/api\/admin\/shows\/([\w-]+)\/visits$/)) && method === "GET") {
       const { results } = await env.DB.prepare(
-        "SELECT u.name, v.at FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = ? ORDER BY v.at"
+        "SELECT u.name, v.at, u.is_admin AS demo FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = ? ORDER BY u.is_admin, v.at"
       ).bind(m[1]).all();
+      return json({ visits: results });
+    }
+    // 入場記録の書き出し（管理画面で CSV にしてダウンロードする）
+    if (path === "/api/admin/visits-export" && method === "GET") {
+      const show = url.searchParams.get("show") || "";
+      const { results } = await env.DB.prepare(
+        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, u.email, u.is_admin,
+                CASE WHEN u.is_admin = 1 THEN NULL
+                     ELSE ROW_NUMBER() OVER (PARTITION BY v.show_id, u.is_admin ORDER BY v.at) END AS entry_no,
+                (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
+           FROM visits v JOIN users u ON u.id = v.user_id JOIN shows s ON s.id = v.show_id
+          WHERE ?1 = '' OR v.show_id = ?1
+          ORDER BY s.sort, u.is_admin, v.at`
+      ).bind(show).all();
       return json({ visits: results });
     }
     // ファンの検索（ニックネームかメールアドレスの一部）と、公演ごとのチケット枚数
@@ -238,7 +257,7 @@ async function handle(req, env) {
       if (!q) return json({ users: [] });
       const like = "%" + q.replace(/[%_\\]/g, "\\$&") + "%";
       const { results: users } = await env.DB.prepare(
-        "SELECT id, name, email FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
+        "SELECT id, name, email, is_admin FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
       ).bind(like).all();
       if (!users.length) return json({ users: [] });
       const ids = users.map((u) => u.id);
@@ -271,7 +290,7 @@ async function handle(req, env) {
       const counts = {};
       for (const p of results) {
         const r = await env.DB.prepare(
-          "SELECT COUNT(*) AS n FROM (SELECT user_id FROM tickets GROUP BY user_id HAVING SUM(count) >= ?)"
+          "SELECT COUNT(*) AS n FROM (SELECT t.user_id FROM tickets t JOIN users u ON u.id = t.user_id WHERE u.is_admin = 0 GROUP BY t.user_id HAVING SUM(t.count) >= ?)"
         ).bind(p.tier).first();
         counts[p.tier] = r.n;
       }
@@ -285,6 +304,18 @@ async function handle(req, env) {
       const r = await env.DB.prepare("UPDATE perks SET title = ?, body = ?, link = ?, updated_at = ? WHERE tier = ?")
         .bind(t, b, l, Date.now(), Number(tier)).run();
       if (!r.meta.changes) return fail("その段階はありません", 404);
+      return json({ ok: true });
+    }
+    // 管理者の一覧と、管理者にする／外す
+    if (path === "/api/admin/admins" && method === "GET") {
+      const { results } = await env.DB.prepare("SELECT id, name, email FROM users WHERE is_admin = 1 ORDER BY id").all();
+      return json({ admins: results, me: user.id });
+    }
+    if ((m = path.match(/^\/api\/admin\/users\/(\d+)\/admin$/)) && method === "POST") {
+      const id = Number(m[1]), { admin } = await readBody(req);
+      if (!admin && id === user.id) return fail("自分自身を管理者から外すことはできません。ほかの管理者に頼んでください");
+      const r = await env.DB.prepare("UPDATE users SET is_admin = ? WHERE id = ?").bind(admin ? 1 : 0, id).run();
+      if (!r.meta.changes) return fail("その登録者はいません", 404);
       return json({ ok: true });
     }
     // お問い合わせの一覧と対応済みの切り替え

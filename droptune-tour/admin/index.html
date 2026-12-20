@@ -31,7 +31,12 @@
   <p class="msg" id="denied" hidden>このアカウントには管理者の権限がありません。</p>
 
   <div id="panel" hidden>
-    <p class="fine" style="margin-bottom:18px">登録者数：<b id="users"></b> 人</p>
+    <p class="fine" style="margin-bottom:18px">登録者数（ファン）：<b id="users"></b> 人　<span class="meta">／ 管理者・デモ：<b id="admins"></b> 人（ファンの人数・入場番号・特典の対象人数には含めません）</span></p>
+    <section class="show-card" id="exportBox">
+      <h3>入場記録の書き出し</h3>
+      <p class="meta">入場記録を CSV ファイルでダウンロードします。Google スプレッドシートで「ファイル → インポート → アップロード」から開くか、Google ドライブにアップロードして開いてください。公演ごとの書き出しは、各公演の「CSV で書き出す」から。</p>
+      <div class="row"><button class="btn btn--sm btn--fill" data-export="">全公演をダウンロード（CSV）</button></div>
+    </section>
     <div id="shows"></div>
 
     <section class="show-card" id="contactsBox">
@@ -55,6 +60,17 @@
       <h3>限定特典の内容</h3>
       <p class="meta">各段階の枚数に達したファンだけが見られます。画像や動画は、限定公開のURL（YouTube の限定公開、Google ドライブの共有リンクなど）をリンク欄に入れてください。タイトルは達していないファンにも見えます（空欄なら「シークレット特典」と表示）。</p>
       <div id="perkList"></div>
+    </section>
+
+    <section class="show-card" id="adminsBox">
+      <h3>管理者</h3>
+      <p class="meta">管理画面を使える人です。追加する人には、先にマイページで新規登録してもらってください。そのあと、ニックネームかメールアドレスで探して「管理者にする」を押します。自分自身は外せません。</p>
+      <div id="adminList"></div>
+      <form id="adminSearch" class="adm-search" style="margin-top:12px">
+        <input name="q" placeholder="追加する人のニックネーム／メールアドレス" required>
+        <button class="btn btn--sm btn--fill">検索</button>
+      </form>
+      <div id="adminCandidates"></div>
     </section>
 
     <section class="show-card">
@@ -89,7 +105,7 @@ function card(s) {
   const now = Date.now(), open = now >= s.opens_at && now <= s.closes_at;
   return `<section class="show-card" data-id="${esc(s.id)}">
     <h3>${md(s.date)} ${esc(s.label)} <span class="state${open ? " is-open" : ""}">${open ? "受付中" : "受付時間外"}</span></h3>
-    <p class="meta">${esc(s.venue)} ／ 入場記録 <b>${s.visits}</b> 人</p>
+    <p class="meta">${esc(s.venue)} ／ 入場記録 <b>${s.visits}</b> 人${s.demo_visits ? `<span class="meta">（ほか管理者のデモ ${s.demo_visits} 件）</span>` : ""}</p>
     <div class="row" style="align-items:flex-start;gap:16px">
       <div class="qr">${qrSvg(url)}</div>
       <div style="flex:1;min-width:220px">
@@ -99,6 +115,7 @@ function card(s) {
           <button class="btn btn--sm" data-act="copy" data-url="${esc(url)}">URLをコピー</button>
           <button class="btn btn--sm" data-act="rotate">コードを作り直す</button>
           <button class="btn btn--sm" data-act="visits">来場者を見る</button>
+          <button class="btn btn--sm" data-export="${esc(s.id)}">CSV で書き出す</button>
         </div>
       </div>
     </div>
@@ -116,6 +133,7 @@ async function load() {
   const data = await api("/admin/shows");
   SHOWS = data.shows;
   $("#users").textContent = data.users;
+  $("#admins").textContent = data.admins;
   $("#shows").innerHTML = data.shows.map(card).join("");
 }
 
@@ -138,13 +156,43 @@ $("#shows").addEventListener("click", async (e) => {
       const v = box.querySelector(".visitors");
       const { visits } = await api(`/admin/shows/${id}/visits`);
       v.innerHTML = visits.length
-        ? `<table class="tbl"><tr><th>入場時刻</th><th>ニックネーム</th></tr>${visits.map((x) => `<tr><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}</td></tr>`).join("")}</table>`
+        ? `<table class="tbl"><tr><th>No.</th><th>入場時刻</th><th>ニックネーム</th></tr>${(() => { let n = 0; return visits.map((x) => `<tr><td>${x.demo ? "DEMO" : String(++n).padStart(4, "0")}</td><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}${x.demo ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td></tr>`).join(""); })()}</table>`
         : "<p>まだ入場記録はありません</p>";
       v.hidden = false;
     }
   } catch (err) {
     alert(err.message);
   }
+});
+
+// ---- 入場記録の CSV 書き出し（Google スプレッドシート・Excel で開ける UTF-8） ----
+const csvCell = (v) => {
+  let t = v == null ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // 表計算ソフトで式として動かないようにする
+  return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
+async function exportVisits(showId, btn) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "作成中…";
+  try {
+    const { visits } = await api("/admin/visits-export" + (showId ? "?show=" + encodeURIComponent(showId) : ""));
+    if (!visits.length) { alert("まだ入場記録はありません"); return; }
+    const head = ["公演", "公演日", "会場", "No.", "入場時刻", "ニックネーム", "メールアドレス", "区分", "チケット購入枚数（合計）"];
+    const rows = visits.map((v) => [v.label, v.date, v.venue, v.is_admin ? "DEMO" : String(v.entry_no).padStart(4, "0"),
+      fmtDateTime(v.at), v.name, v.email, v.is_admin ? "管理者（デモ）" : "ファン", v.tickets]);
+    const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
+    const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `入場記録_${showId || "全公演"}_${stamp}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (err) { alert(err.message); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-export]");
+  if (b) exportVisits(b.dataset.export, b);
 });
 
 // ---- チケット購入枚数 ----
@@ -245,6 +293,46 @@ $("#contactList").addEventListener("click", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
+// ---- 管理者 ----
+function adminRow(u, me) {
+  const self = u.id === me;
+  return `<div class="adm-admin" data-id="${u.id}">
+    <p><b>${esc(u.name)}</b>${self ? '<span class="adm-contact__tag">あなた</span>' : ""}<br><span class="meta">${esc(u.email)}</span></p>
+    ${self ? "" : `<button class="btn btn--sm" data-act="admin" data-admin="0" data-name="${esc(u.name)}">管理者から外す</button>`}
+  </div>`;
+}
+async function loadAdmins() {
+  const { admins, me } = await api("/admin/admins");
+  $("#adminList").innerHTML = admins.map((u) => adminRow(u, me)).join("");
+}
+$("#adminSearch").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const { users } = await api("/admin/users?q=" + encodeURIComponent(e.target.q.value));
+    $("#adminCandidates").innerHTML = users.length
+      ? users.map((u) => `<div class="adm-admin" data-id="${u.id}">
+          <p><b>${esc(u.name)}</b><br><span class="meta">${esc(u.email)}</span></p>
+          ${u.is_admin ? '<span class="adm-contact__tag">管理者</span>' : `<button class="btn btn--sm btn--fill" data-act="admin" data-admin="1" data-name="${esc(u.name)}">管理者にする</button>`}
+        </div>`).join("")
+      : `<p class="meta">見つかりませんでした。先にマイページで新規登録してもらってください</p>`;
+  } catch (err) { alert(err.message); }
+});
+$("#adminsBox").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act=admin]");
+  if (!b) return;
+  const on = b.dataset.admin === "1", id = b.closest(".adm-admin").dataset.id;
+  const ask = on
+    ? `「${b.dataset.name}」を管理者にします。お問い合わせや登録者のメールアドレスなど、管理画面のすべてが見られるようになります。よろしいですか？`
+    : `「${b.dataset.name}」を管理者から外します。よろしいですか？`;
+  if (!confirm(ask)) return;
+  try {
+    await api(`/admin/users/${id}/admin`, { admin: on });
+    $("#adminCandidates").innerHTML = "";
+    $("#adminSearch").reset();
+    await loadAdmins();
+  } catch (err) { alert(err.message); }
+});
+
 $("#reset").addEventListener("submit", async (e) => {
   e.preventDefault();
   const m = $("#resetMsg");
@@ -271,6 +359,7 @@ $("#reset").addEventListener("submit", async (e) => {
     await load();
     await loadPerks();
     await loadContacts();
+    await loadAdmins();
   } catch (e) {
     $("#loading").textContent = e.message;
   }
