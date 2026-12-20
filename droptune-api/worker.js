@@ -68,6 +68,7 @@ async function startSession(env, userId) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_CATEGORIES = ["公演・チケットについて", "グッズについて", "取材・お仕事のご依頼", "その他"];
 
 async function readBody(req) {
   try { return await req.json(); } catch { return {}; }
@@ -183,6 +184,21 @@ async function handle(req, env) {
     });
   }
 
+  // ---- お問い合わせ（ログイン不要。内容は管理画面で確認する） ----
+  if (path === "/api/contact" && method === "POST") {
+    const { name = "", email = "", category = "", message = "", website = "" } = await readBody(req);
+    if (String(website)) return json({ ok: true }); // 人には見えない欄。埋まっていたら機械の送信とみなして黙って捨てる
+    if (await limited(env, "contact:" + ip, 5)) return fail("送信が続いています。しばらく時間をおいてからお試しください", 429);
+    const n = String(name).trim(), e = String(email).trim(), c = String(category).trim(), msg = String(message).trim();
+    if (n.length < 1 || n.length > 50) return fail("お名前は50文字以内で入力してください");
+    if (!EMAIL_RE.test(e) || e.length > 200) return fail("メールアドレスを正しく入力してください");
+    if (!CONTACT_CATEGORIES.includes(c)) return fail("お問い合わせの種類を選んでください");
+    if (msg.length < 1 || msg.length > 2000) return fail("お問い合わせ内容は2000文字以内で入力してください");
+    await env.DB.prepare("INSERT INTO contacts (name, email, category, message, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(n, e, c, msg, Date.now()).run();
+    return json({ ok: true });
+  }
+
   // ---- 管理（運営スタッフ用） ----
   if (path.startsWith("/api/admin/")) {
     if (!user) return fail("ログインしてください", 401);
@@ -269,6 +285,23 @@ async function handle(req, env) {
       const r = await env.DB.prepare("UPDATE perks SET title = ?, body = ?, link = ?, updated_at = ? WHERE tier = ?")
         .bind(t, b, l, Date.now(), Number(tier)).run();
       if (!r.meta.changes) return fail("その段階はありません", 404);
+      return json({ ok: true });
+    }
+    // お問い合わせの一覧と対応済みの切り替え
+    if (path === "/api/admin/contacts" && method === "GET") {
+      const { results } = await env.DB.prepare(
+        "SELECT id, name, email, category, message, done, created_at FROM contacts ORDER BY created_at DESC LIMIT 200"
+      ).all();
+      return json({ contacts: results });
+    }
+    if ((m = path.match(/^\/api\/admin\/contacts\/(\d+)$/)) && method === "POST") {
+      const { done } = await readBody(req);
+      const r = await env.DB.prepare("UPDATE contacts SET done = ? WHERE id = ?").bind(done ? 1 : 0, Number(m[1])).run();
+      if (!r.meta.changes) return fail("そのお問い合わせはありません", 404);
+      return json({ ok: true });
+    }
+    if ((m = path.match(/^\/api\/admin\/contacts\/(\d+)\/delete$/)) && method === "POST") {
+      await env.DB.prepare("DELETE FROM contacts WHERE id = ?").bind(Number(m[1])).run();
       return json({ ok: true });
     }
     if (path === "/api/admin/reset-password" && method === "POST") {
