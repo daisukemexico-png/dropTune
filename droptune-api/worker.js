@@ -238,7 +238,7 @@ async function handle(req, env) {
       if (!q) return json({ users: [] });
       const like = "%" + q.replace(/[%_\\]/g, "\\$&") + "%";
       const { results: users } = await env.DB.prepare(
-        "SELECT id, name, email FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
+        "SELECT id, name, email, is_admin FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
       ).bind(like).all();
       if (!users.length) return json({ users: [] });
       const ids = users.map((u) => u.id);
@@ -285,6 +285,18 @@ async function handle(req, env) {
       const r = await env.DB.prepare("UPDATE perks SET title = ?, body = ?, link = ?, updated_at = ? WHERE tier = ?")
         .bind(t, b, l, Date.now(), Number(tier)).run();
       if (!r.meta.changes) return fail("その段階はありません", 404);
+      return json({ ok: true });
+    }
+    // 管理者の一覧と、管理者にする／外す
+    if (path === "/api/admin/admins" && method === "GET") {
+      const { results } = await env.DB.prepare("SELECT id, name, email FROM users WHERE is_admin = 1 ORDER BY id").all();
+      return json({ admins: results, me: user.id });
+    }
+    if ((m = path.match(/^\/api\/admin\/users\/(\d+)\/admin$/)) && method === "POST") {
+      const id = Number(m[1]), { admin } = await readBody(req);
+      if (!admin && id === user.id) return fail("自分自身を管理者から外すことはできません。ほかの管理者に頼んでください");
+      const r = await env.DB.prepare("UPDATE users SET is_admin = ? WHERE id = ?").bind(admin ? 1 : 0, id).run();
+      if (!r.meta.changes) return fail("その登録者はいません", 404);
       return json({ ok: true });
     }
     // お問い合わせの一覧と対応済みの切り替え

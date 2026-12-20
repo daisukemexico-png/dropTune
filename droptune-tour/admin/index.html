@@ -57,6 +57,17 @@
       <div id="perkList"></div>
     </section>
 
+    <section class="show-card" id="adminsBox">
+      <h3>管理者</h3>
+      <p class="meta">管理画面を使える人です。追加する人には、先にマイページで新規登録してもらってください。そのあと、ニックネームかメールアドレスで探して「管理者にする」を押します。自分自身は外せません。</p>
+      <div id="adminList"></div>
+      <form id="adminSearch" class="adm-search" style="margin-top:12px">
+        <input name="q" placeholder="追加する人のニックネーム／メールアドレス" required>
+        <button class="btn btn--sm btn--fill">検索</button>
+      </form>
+      <div id="adminCandidates"></div>
+    </section>
+
     <section class="show-card">
       <h3>パスワードの再発行</h3>
       <p class="meta">パスワードを忘れたファンの登録メールアドレスを入れると、仮のパスワードを発行します。本人にだけ伝えてください。</p>
@@ -245,6 +256,46 @@ $("#contactList").addEventListener("click", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
+// ---- 管理者 ----
+function adminRow(u, me) {
+  const self = u.id === me;
+  return `<div class="adm-admin" data-id="${u.id}">
+    <p><b>${esc(u.name)}</b>${self ? '<span class="adm-contact__tag">あなた</span>' : ""}<br><span class="meta">${esc(u.email)}</span></p>
+    ${self ? "" : `<button class="btn btn--sm" data-act="admin" data-admin="0" data-name="${esc(u.name)}">管理者から外す</button>`}
+  </div>`;
+}
+async function loadAdmins() {
+  const { admins, me } = await api("/admin/admins");
+  $("#adminList").innerHTML = admins.map((u) => adminRow(u, me)).join("");
+}
+$("#adminSearch").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const { users } = await api("/admin/users?q=" + encodeURIComponent(e.target.q.value));
+    $("#adminCandidates").innerHTML = users.length
+      ? users.map((u) => `<div class="adm-admin" data-id="${u.id}">
+          <p><b>${esc(u.name)}</b><br><span class="meta">${esc(u.email)}</span></p>
+          ${u.is_admin ? '<span class="adm-contact__tag">管理者</span>' : `<button class="btn btn--sm btn--fill" data-act="admin" data-admin="1" data-name="${esc(u.name)}">管理者にする</button>`}
+        </div>`).join("")
+      : `<p class="meta">見つかりませんでした。先にマイページで新規登録してもらってください</p>`;
+  } catch (err) { alert(err.message); }
+});
+$("#adminsBox").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act=admin]");
+  if (!b) return;
+  const on = b.dataset.admin === "1", id = b.closest(".adm-admin").dataset.id;
+  const ask = on
+    ? `「${b.dataset.name}」を管理者にします。お問い合わせや登録者のメールアドレスなど、管理画面のすべてが見られるようになります。よろしいですか？`
+    : `「${b.dataset.name}」を管理者から外します。よろしいですか？`;
+  if (!confirm(ask)) return;
+  try {
+    await api(`/admin/users/${id}/admin`, { admin: on });
+    $("#adminCandidates").innerHTML = "";
+    $("#adminSearch").reset();
+    await loadAdmins();
+  } catch (err) { alert(err.message); }
+});
+
 $("#reset").addEventListener("submit", async (e) => {
   e.preventDefault();
   const m = $("#resetMsg");
@@ -271,6 +322,7 @@ $("#reset").addEventListener("submit", async (e) => {
     await load();
     await loadPerks();
     await loadContacts();
+    await loadAdmins();
   } catch (e) {
     $("#loading").textContent = e.message;
   }
