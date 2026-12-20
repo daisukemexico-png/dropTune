@@ -34,6 +34,13 @@
     <p class="fine" style="margin-bottom:18px">登録者数：<b id="users"></b> 人</p>
     <div id="shows"></div>
 
+    <section class="show-card" id="contactsBox">
+      <h3>お問い合わせ <span class="meta" id="contactCount"></span></h3>
+      <p class="meta">ツアーサイトのお問い合わせフォームから届いた内容です。返信はメールアドレスをコピーして、運営のメールから送ってください。対応が終わったら「対応済みにする」を押してください。</p>
+      <label class="meta" style="display:inline-flex;gap:6px;align-items:center;margin:4px 0 10px"><input type="checkbox" id="showDone"> 対応済みも表示する</label>
+      <div id="contactList"></div>
+    </section>
+
     <section class="show-card">
       <h3>チケット購入枚数</h3>
       <p class="meta">ファンをニックネームかメールアドレスで探して、公演ごとの購入枚数を入れてください。合計の枚数で限定特典が見られるようになります。</p>
@@ -193,6 +200,51 @@ $("#perkList").addEventListener("submit", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
+// ---- お問い合わせ ----
+let CONTACTS = [];
+function contactRow(c) {
+  return `<div class="adm-contact${c.done ? " is-done" : ""}" data-id="${c.id}">
+    <p class="adm-contact__head"><b>${esc(c.category)}</b><span class="meta">${fmtDateTime(c.created_at)}</span>${c.done ? '<span class="adm-contact__tag">対応済み</span>' : ""}</p>
+    <p class="adm-contact__from">${esc(c.name)}　<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
+    <p class="adm-contact__body">${esc(c.message)}</p>
+    <div class="row">
+      <button class="btn btn--sm btn--line" data-act="copy" data-email="${esc(c.email)}">メールアドレスをコピー</button>
+      <button class="btn btn--sm ${c.done ? "btn--line" : "btn--fill"}" data-act="done">${c.done ? "未対応に戻す" : "対応済みにする"}</button>
+      <button class="btn btn--sm btn--line" data-act="delete">削除</button>
+    </div>
+  </div>`;
+}
+function renderContacts() {
+  const showDone = $("#showDone").checked;
+  const list = CONTACTS.filter((c) => showDone || !c.done);
+  const open = CONTACTS.filter((c) => !c.done).length;
+  $("#contactCount").textContent = `未対応 ${open} 件`;
+  $("#contactList").innerHTML = list.length ? list.map(contactRow).join("") : '<p class="meta">表示するお問い合わせはありません</p>';
+}
+async function loadContacts() {
+  CONTACTS = (await api("/admin/contacts")).contacts;
+  renderContacts();
+}
+$("#showDone").addEventListener("change", renderContacts);
+$("#contactList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const id = Number(b.closest(".adm-contact").dataset.id), c = CONTACTS.find((x) => x.id === id);
+  try {
+    if (b.dataset.act === "copy") {
+      await navigator.clipboard.writeText(b.dataset.email);
+      b.textContent = "コピーしました";
+      return;
+    }
+    if (b.dataset.act === "done") await api(`/admin/contacts/${id}`, { done: !c.done });
+    if (b.dataset.act === "delete") {
+      if (!confirm("このお問い合わせを削除します。元に戻せません。よろしいですか？")) return;
+      await api(`/admin/contacts/${id}/delete`, {});
+    }
+    await loadContacts();
+  } catch (err) { alert(err.message); }
+});
+
 $("#reset").addEventListener("submit", async (e) => {
   e.preventDefault();
   const m = $("#resetMsg");
@@ -218,6 +270,7 @@ $("#reset").addEventListener("submit", async (e) => {
     $("#panel").hidden = false;
     await load();
     await loadPerks();
+    await loadContacts();
   } catch (e) {
     $("#loading").textContent = e.message;
   }

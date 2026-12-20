@@ -241,6 +241,29 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
 .notes{padding:clamp(24px,4vw,40px);font-size:14px}
 .notes li{margin-left:1.2em;margin-bottom:6px}
 .share{text-align:center;margin-top:48px}
+/* ---------- お問い合わせ ---------- */
+.contact{max-width:720px;margin:0 auto;padding:clamp(22px,4vw,40px)}
+.contact__lead{font-size:14px;color:var(--mute);text-align:center;margin:0 0 22px}
+.contact form{display:grid;gap:18px}
+.contact label{display:grid;gap:7px;font-size:14px;font-weight:700;color:var(--deep)}
+.contact label small{font-weight:400;color:var(--mute);font-size:12px}
+.contact__lbl{display:block}
+.contact .req{display:inline-block;margin-left:6px;padding:0 7px;font-size:11px;font-weight:700;color:#fff;background:var(--steel);border-radius:3px;vertical-align:1px}
+.contact input,.contact select,.contact textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;font-weight:400;color:var(--deep);
+  padding:12px 14px;border:1px solid var(--silver);border-radius:4px;background:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.contact textarea{min-height:170px;resize:vertical;line-height:1.7}
+.contact input:focus,.contact select:focus,.contact textarea:focus{border-color:var(--sapphire);box-shadow:0 0 0 3px rgba(43,134,201,.15)}
+.contact__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.contact__agree{font-size:13px;color:var(--mute);text-align:center;margin:0}
+.contact__agree a{color:var(--sapphire)}
+.contact__send{display:flex;justify-content:center}
+.contact__send .btn{min-width:220px;padding:14px 30px}
+.contact__send .btn[disabled]{opacity:.6;cursor:wait}
+.contact__msg{margin:0;text-align:center;font-size:14px;min-height:1.4em}
+.contact__msg.is-err{color:#B4475E}
+.contact__done{text-align:center;padding:20px 0}
+.contact__done b{display:block;font-family:var(--script);font-weight:400;font-size:clamp(38px,6vw,54px);color:var(--steel);line-height:1.1}
+.contact__done p{margin:10px 0 0;font-size:14px;color:var(--deep);line-height:1.9}
 .ft{text-align:center;padding:56px 20px;font-size:13px;color:var(--mute);border-top:1px solid var(--silver);background:rgba(255,255,255,.6)}
 .ft__logo{margin:0 auto 22px;width:min(300px,70vw)}
 .ft__sns{display:flex;gap:20px;justify-content:center;margin-bottom:14px}
@@ -263,7 +286,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <a class="hd__logo" href="#top"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295"></a>
   <div class="hd__right">
     <nav class="hd__nav" aria-label="ページ内メニュー">
-      <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#passport">PASSPORT</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a>
+      <a href="#schedule">SCHEDULE</a><a href="#ticket">TICKET</a><a href="#passport">PASSPORT</a><a href="#goods">GOODS</a><a href="#teaser">TEASER</a><a href="#member">MEMBER</a><a href="#calendar">CALENDAR</a><a href="#contact">CONTACT</a>
     </nav>
     <a class="hd__my" href="mypage/">MY PAGE</a>
   </div>
@@ -419,13 +442,51 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       </div>
     </div>
   </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="sec" id="contact">
+    <div class="wrap">
+      <div class="sec__ttl"><h2>CONTACT</h2><p>お問い合わせ</p></div>
+      <div class="contact frame">
+        <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+        <div id="contactBody">
+          <p class="contact__lead">ツアー・公演についてのお問い合わせはこちらから。<br>内容を確認のうえ、運営（株式会社トイプラ）よりご連絡いたします。</p>
+          <form id="contactForm" novalidate>
+            <label><span class="contact__lbl">お名前<span class="req">必須</span></span>
+              <input name="name" type="text" maxlength="50" autocomplete="name" required>
+            </label>
+            <label><span class="contact__lbl">メールアドレス<span class="req">必須</span></span>
+              <input name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required>
+              <small>返信はこのアドレスにお送りします。</small>
+            </label>
+            <label><span class="contact__lbl">お問い合わせの種類<span class="req">必須</span></span>
+              <select name="category" required>
+                <option value="">選択してください</option>
+                <option>公演・チケットについて</option>
+                <option>グッズについて</option>
+                <option>取材・お仕事のご依頼</option>
+                <option>その他</option>
+              </select>
+            </label>
+            <label><span class="contact__lbl">お問い合わせ内容<span class="req">必須</span></span>
+              <textarea name="message" maxlength="2000" required></textarea>
+            </label>
+            <div class="contact__hp" aria-hidden="true"><label>website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+            <p class="contact__agree"><a href="privacy-policy/">プライバシーポリシー</a>に同意のうえ送信してください。</p>
+            <div class="contact__send"><button class="btn btn--fill" type="submit">送信する</button></div>
+            <p class="contact__msg" id="contactMsg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="ft">
   <p class="ft__logo"><img src="img/logo.png" alt="彗星♪dropTune" width="1400" height="295" loading="lazy"></p>
   <p class="ft__sns"><a href="https://timetr.ee/p/star_droptune" target="_blank" rel="noopener">TimeTree（公式カレンダー）</a></p>
   <p class="ft__sister">姉妹グループ <a href="https://kirafore.com/" target="_blank" rel="noopener">煌めき☆アンフォレント</a></p>
-  <p class="ft__links"><a href="privacy-policy/">プライバシーポリシー</a></p>
+  <p class="ft__links"><a href="#contact">お問い合わせ</a>　｜　<a href="privacy-policy/">プライバシーポリシー</a></p>
   <p class="ft__official" id="official" aria-label="公式SNS"></p>
   <p class="ft__copy">© 2019 toypla inc. All Rights Reserved.</p>
 </footer>
@@ -472,6 +533,33 @@ const TOUR = {
 /* ========================================================= */
 
 const $ = s => document.querySelector(s);
+
+// ---- お問い合わせフォーム ----
+(() => {
+  const form = document.getElementById("contactForm"), msg = document.getElementById("contactMsg");
+  if (!form) return;
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle("is-err", !!err); };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    for (const k of ["name", "email", "category", "message"]) d[k] = String(d[k] || "").trim();
+    if (!d.name || !d.email || !d.category || !d.message) return say("未入力の項目があります", true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return say("メールアドレスを正しく入力してください", true);
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "送信中…"; say("");
+    try {
+      const r = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "送信できませんでした。時間をおいてお試しください");
+      const body = document.getElementById("contactBody");
+      body.innerHTML = '<div class="contact__done"><b>Thank you</b><p>お問い合わせを受け付けました。<br>内容を確認のうえ、ご入力のメールアドレスにご連絡いたします。</p></div>';
+      body.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      say(err.message, true);
+      btn.disabled = false; btn.textContent = "送信する";
+    }
+  });
+})();
 const WD = ["日","月","火","水","木","金","土"];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pad = n => String(n).padStart(2,"0");

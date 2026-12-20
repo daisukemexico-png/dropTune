@@ -198,3 +198,11 @@ main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,64px) 18px 80px}
 .tk-counts input{width:64px;padding:5px 6px}
 .perk-edit{border-top:1px dotted var(--silver);padding:14px 0;display:grid;gap:6px}
 .perk-edit textarea{min-height:80px;resize:vertical}
+
+/* ---------- 管理画面：お問い合わせ ---------- */
+.adm-contact{border-top:1px dotted var(--silver);padding:14px 0;display:grid;gap:6px}
+.adm-contact.is-done{opacity:.6}
+.adm-contact__head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;margin:0}
+.adm-contact__tag{font-size:11px;padding:1px 8px;border:1px solid var(--silver);border-radius:99px;color:var(--mute)}
+.adm-contact__from{font-size:13px;margin:0;word-break:break-all}
+.adm-contact__body{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.8;margin:0;padding:10px 12px;background:rgba(255,255,255,.7);border:1px solid var(--mist);border-radius:6px}

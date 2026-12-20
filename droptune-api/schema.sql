@@ -50,3 +50,14 @@ CREATE TABLE IF NOT EXISTS perks (
   updated_at INTEGER NOT NULL DEFAULT 0
 );
 INSERT OR IGNORE INTO perks (tier) VALUES (1), (5), (10), (20), (30);
+-- お問い合わせフォーム（管理画面で確認する）
+CREATE TABLE IF NOT EXISTS contacts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  category TEXT NOT NULL,
+  message TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS contacts_created ON contacts(created_at);
