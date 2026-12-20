@@ -105,7 +105,7 @@ export function openTicket(show, name, { fresh = false, actions = true } = {}) {
   document.querySelector(".tk-dlg")?.remove();
   const [y, m, d] = String(show.date).split("-").map(Number);
   const dow = DOW[new Date(y, m - 1, d).getDay()];
-  const no = show.entry_no ? String(show.entry_no).padStart(4, "0") : "----";
+  const no = show.demo ? "DEMO" : show.entry_no ? String(show.entry_no).padStart(4, "0") : "----";
   const dlg = document.createElement("dialog");
   dlg.className = "tk-dlg";
   dlg.setAttribute("aria-label", `${show.label} 入場チケット`);

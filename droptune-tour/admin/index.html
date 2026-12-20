@@ -31,7 +31,7 @@
   <p class="msg" id="denied" hidden>このアカウントには管理者の権限がありません。</p>
 
   <div id="panel" hidden>
-    <p class="fine" style="margin-bottom:18px">登録者数：<b id="users"></b> 人</p>
+    <p class="fine" style="margin-bottom:18px">登録者数（ファン）：<b id="users"></b> 人　<span class="meta">／ 管理者・デモ：<b id="admins"></b> 人（ファンの人数・入場番号・特典の対象人数には含めません）</span></p>
     <div id="shows"></div>
 
     <section class="show-card" id="contactsBox">
@@ -100,7 +100,7 @@ function card(s) {
   const now = Date.now(), open = now >= s.opens_at && now <= s.closes_at;
   return `<section class="show-card" data-id="${esc(s.id)}">
     <h3>${md(s.date)} ${esc(s.label)} <span class="state${open ? " is-open" : ""}">${open ? "受付中" : "受付時間外"}</span></h3>
-    <p class="meta">${esc(s.venue)} ／ 入場記録 <b>${s.visits}</b> 人</p>
+    <p class="meta">${esc(s.venue)} ／ 入場記録 <b>${s.visits}</b> 人${s.demo_visits ? `<span class="meta">（ほか管理者のデモ ${s.demo_visits} 件）</span>` : ""}</p>
     <div class="row" style="align-items:flex-start;gap:16px">
       <div class="qr">${qrSvg(url)}</div>
       <div style="flex:1;min-width:220px">
@@ -127,6 +127,7 @@ async function load() {
   const data = await api("/admin/shows");
   SHOWS = data.shows;
   $("#users").textContent = data.users;
+  $("#admins").textContent = data.admins;
   $("#shows").innerHTML = data.shows.map(card).join("");
 }
 
@@ -149,7 +150,7 @@ $("#shows").addEventListener("click", async (e) => {
       const v = box.querySelector(".visitors");
       const { visits } = await api(`/admin/shows/${id}/visits`);
       v.innerHTML = visits.length
-        ? `<table class="tbl"><tr><th>入場時刻</th><th>ニックネーム</th></tr>${visits.map((x) => `<tr><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}</td></tr>`).join("")}</table>`
+        ? `<table class="tbl"><tr><th>No.</th><th>入場時刻</th><th>ニックネーム</th></tr>${(() => { let n = 0; return visits.map((x) => `<tr><td>${x.demo ? "DEMO" : String(++n).padStart(4, "0")}</td><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}${x.demo ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td></tr>`).join(""); })()}</table>`
         : "<p>まだ入場記録はありません</p>";
       v.hidden = false;
     }
