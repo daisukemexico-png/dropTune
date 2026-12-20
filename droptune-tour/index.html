@@ -179,11 +179,10 @@ a{color:inherit}
 .goods__jp{font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:.3em;color:var(--steel);margin-top:6px}
 .goods__note{font-size:13px;color:var(--mute);margin-top:14px}
 
-/* ---------- teaser（X 埋め込み） ---------- */
-.teaser{max-width:560px;margin:0 auto}
-.teaser .twitter-tweet{margin:0 auto!important}
-.teaser__fallback{padding:40px 20px;text-align:center;font-size:14px;color:var(--mute)}
-.teaser__fallback a{color:var(--sapphire)}
+/* ---------- teaser（動画） ---------- */
+.teaser{max-width:880px;margin:0 auto}
+.teaser video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#0b1626}
+.teaser__cap{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute);letter-spacing:.06em}
 
 /* ---------- calendar（TimeTree 埋め込み） ---------- */
 .cal{max-width:760px;margin:0 auto;padding:10px}
@@ -345,12 +344,13 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
   <section class="sec" id="teaser">
     <div class="wrap">
       <div class="sec__ttl"><h2>TEASER</h2><p>ティザー映像</p></div>
-      <div class="teaser">
-        <blockquote class="twitter-tweet" data-lang="ja" data-align="center" data-dnt="true" data-width="550">
-          <p class="teaser__fallback">ティザー映像は X（@star_droptune）で公開中です。<br>
-          <a href="https://twitter.com/star_droptune/status/2114161592506212836">X で動画を見る</a></p>
-        </blockquote>
+      <div class="teaser frame">
+        <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+        <video controls playsinline preload="none" poster="img/teaser-poster.jpg">
+          <source src="video/teaser.mp4" type="video/mp4">
+        </video>
       </div>
+      <p class="teaser__cap">2026.10.24 新体制 1st ONEMAN LIVE</p>
     </div>
   </section>
 
@@ -587,6 +587,5 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
   }, {threshold:.5}).observe($("#route"));
 })();
 </script>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
