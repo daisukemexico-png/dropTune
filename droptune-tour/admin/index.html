@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>管理画面｜入場記録</title>
+<title>彗星♩dropTune°</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -22,15 +22,11 @@
 </header>
 
 <main>
-  <h1 class="h2">Admin<small>入場記録の管理（運営スタッフ用）</small></h1>
   <p class="fine" id="loading">読み込み中…</p>
-  <section class="frame" id="authBox" hidden>
-    <p class="how" style="margin-bottom:16px;text-align:center">管理者のアカウントでログインしてください。</p>
-    <div id="auth"></div>
-  </section>
-  <p class="msg" id="denied" hidden>このアカウントには管理者の権限がありません。</p>
 
+  <!-- 管理者と確認できるまで中身は表示しない。未ログイン・管理者以外はマイページへ移動 -->
   <div id="panel" hidden>
+  <h1 class="h2">Admin<small>入場記録の管理（運営スタッフ用）</small></h1>
     <p class="fine" style="margin-bottom:18px">登録者数（ファン）：<b id="users"></b> 人　<span class="meta">／ 管理者・デモ：<b id="admins"></b> 人（ファンの人数・入場番号・特典の対象人数には含めません）</span></p>
     <section class="show-card" id="exportBox">
       <h3>入場記録の書き出し</h3>
@@ -96,7 +92,7 @@
 </main>
 
 <script type="module">
-import { api, $, esc, md, fmtDateTime, mountAuth } from "/assets/member.js";
+import { api, $, esc, md, fmtDateTime } from "/assets/member.js";
 
 const SITE = location.origin;
 // datetime-local（日本時間）⇔ ミリ秒
@@ -404,13 +400,9 @@ $("#reset").addEventListener("submit", async (e) => {
 (async () => {
   try {
     const me = await api("/me");
+    if (!me.user || !me.user.admin) return location.replace("/mypage/");
+    document.title = "管理画面｜入場記録";
     $("#loading").hidden = true;
-    if (!me.user) {
-      $("#authBox").hidden = false;
-      mountAuth($("#auth"), () => location.reload());
-      return;
-    }
-    if (!me.user.admin) return ($("#denied").hidden = false);
     $("#panel").hidden = false;
     await load();
     await loadPerks();
