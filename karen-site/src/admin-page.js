@@ -101,6 +101,19 @@ function render() {
       const r = await api("/admin/members/" + m.id + "/reset", {});
       prompt("仮パスワードです。本人に伝えてください", r.temp_password);
     }));
+    const act = (label, action, question, done) => ops.append(button(label, async () => {
+      if (!confirm(question)) return;
+      await api("/admin/members/" + m.id + "/" + action, {});
+      await load();
+      say(done);
+    }));
+    const who = m.name + "（@" + m.x + "）";
+    if (!m.admin) act("管理者にする", "promote",
+      who + "を管理者にしますか？\n団員の閲覧・削除、パスワードの作り直し、管理者の追加と解除ができるようになります。団員番号はなくなります",
+      m.name + " さんを管理者にしました");
+    else if (!m.self) act("管理者から外す", "demote",
+      who + "を管理者から外しますか？\nファンに戻り、新しい団員番号がつきます",
+      m.name + " さんを管理者から外しました");
     if (!m.admin) ops.append(button("削除", async () => {
       if (!confirm(m.name + "（@" + m.x + "）を削除しますか？元に戻せません")) return;
       await api("/admin/members/" + m.id + "/delete", {});

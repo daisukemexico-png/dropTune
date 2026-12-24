@@ -92,7 +92,7 @@ test("admin page is only served to admins", async () => {
 test("admin API is forbidden to fans", async () => {
   const env = setup();
   const user = (await join(env, "fan")).cookie;
-  for (const [path, body] of [["/api/admin/members"], ["/api/admin/members.csv"], ["/api/admin/members/1/reset", {}], ["/api/admin/members/1/delete", {}], ["/api/admin/members/1", { vip: 1, front: 0, general: 0 }]]) {
+  for (const [path, body] of [["/api/admin/members"], ["/api/admin/members.csv"], ["/api/admin/members/1/reset", {}], ["/api/admin/members/1/delete", {}], ["/api/admin/members/1/promote", {}], ["/api/admin/members/1/demote", {}], ["/api/admin/members/1", { vip: 1, front: 0, general: 0 }]]) {
     assert.equal((await call(env, path, { body })).status, 401, path);
     assert.equal((await call(env, path, { body, cookie: user })).status, 403, path);
   }
@@ -150,4 +150,44 @@ test("login and join are rate limited", async () => {
   assert.equal(last.status, 429);
   for (let i = 0; i < 31; i++) last = await join(env, "n" + i);
   assert.equal(last.status, 429);
+});
+
+const members = async (env, cookie) => (await call(env, "/api/admin/members", { cookie })).data.members;
+const act = (env, cookie, id, action) => call(env, `/api/admin/members/${id}/${action}`, { cookie, body: {} });
+
+test("an admin can promote a member, who loses the number and can manage", async () => {
+  const env = setup();
+  const admin = await makeAdmin(env);
+  const fanCookie = (await join(env, "a")).cookie;
+  const id = (await members(env, admin)).find((m) => m.x === "a").id;
+  assert.equal((await act(env, admin, id, "promote")).status, 200);
+  assert.equal((await me(env, fanCookie)).admin, true);
+  assert.equal((await me(env, fanCookie)).no, null);
+  assert.equal((await call(env, "/api/admin/members", { cookie: fanCookie })).status, 200);
+  assert.equal((await act(env, admin, id, "promote")).status, 400);
+  assert.equal((await me(env, (await join(env, "b")).cookie)).no, 2, "the old number stays vacant");
+});
+
+test("removing an admin makes a member with a new number", async () => {
+  const env = setup();
+  const admin = await makeAdmin(env);
+  const other = (await join(env, "a")).cookie;
+  await join(env, "b");
+  const id = (await members(env, admin)).find((m) => m.x === "a").id;
+  await act(env, admin, id, "promote");
+  assert.equal((await act(env, admin, id, "demote")).status, 200);
+  assert.equal((await me(env, other)).admin, false);
+  assert.equal((await me(env, other)).no, 3);
+  assert.equal((await call(env, "/api/admin/members", { cookie: other })).status, 403);
+  assert.equal((await act(env, admin, id, "demote")).status, 400, "not an admin");
+  assert.equal((await me(env, (await join(env, "c")).cookie)).no, 4);
+});
+
+test("admins cannot remove themselves", async () => {
+  const env = setup();
+  const admin = await makeAdmin(env);
+  const list = await members(env, admin);
+  assert.equal(list[0].self, true);
+  assert.equal((await act(env, admin, list[0].id, "demote")).status, 400);
+  assert.equal((await me(env, admin)).admin, true);
 });

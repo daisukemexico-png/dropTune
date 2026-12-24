@@ -190,7 +190,8 @@ async function api(req, env, path) {
   if (!path.startsWith("/api/admin/")) return fail("not found", 404);
   if (!me.is_admin) return fail("管理者のみ使えます", 403);
 
-  if (path === "/api/admin/members" && method === "GET") return json({ members: await listMembers(env) });
+  if (path === "/api/admin/members" && method === "GET")
+    return json({ members: (await listMembers(env)).map((m) => ({ ...m, self: m.id === me.id })) });
 
   if (path === "/api/admin/members.csv" && method === "GET") {
     return new Response(membersCsv(await listMembers(env)), {
@@ -202,7 +203,7 @@ async function api(req, env, path) {
     });
   }
 
-  const route = path.match(/^\/api\/admin\/members\/(\d+)(\/reset|\/delete)?$/);
+  const route = path.match(/^\/api\/admin\/members\/(\d+)(\/reset|\/delete|\/promote|\/demote)?$/);
   if (route && method === "POST") {
     const [, id, action] = route;
     const target = await env.DB.prepare("SELECT id, name, is_admin FROM members WHERE id = ?").bind(Number(id)).first();
@@ -212,6 +213,22 @@ async function api(req, env, path) {
       await env.DB.batch([
         env.DB.prepare("DELETE FROM sessions WHERE member_id = ?").bind(target.id),
         env.DB.prepare("DELETE FROM members WHERE id = ?").bind(target.id),
+      ]);
+      return json({ ok: true });
+    }
+    if (action === "/promote") {
+      if (target.is_admin) return fail("すでに管理者です");
+      // 管理者は番号なし。元の番号は欠番になる
+      await env.DB.prepare("UPDATE members SET is_admin = 1, member_no = NULL WHERE id = ?").bind(target.id).run();
+      return json({ ok: true });
+    }
+    if (action === "/demote") {
+      if (!target.is_admin) return fail("管理者ではありません");
+      if (target.id === me.id) return fail("自分は管理者から外せません");
+      // ファンに戻すときは新しい団員番号を発行する
+      await env.DB.batch([
+        env.DB.prepare("UPDATE counter SET n = n + 1 WHERE id = 1"),
+        env.DB.prepare("UPDATE members SET is_admin = 0, member_no = (SELECT n FROM counter WHERE id = 1) WHERE id = ? AND is_admin = 1").bind(target.id),
       ]);
       return json({ ok: true });
     }
