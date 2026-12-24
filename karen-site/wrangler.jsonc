@@ -2,8 +2,9 @@
   "name": "karen-gundan",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // public/ は Worker に同梱する（この環境からは静的アセットをアップロードできないため）
+  "build": { "command": "node build-static.mjs", "watch_dir": "public" },
   // database_id は D1 を作ったあとに入れる（README 参照）
-  "d1_databases": [{ "binding": "DB", "database_name": "karen-gundan", "database_id": "36c8aea5-fddd-4e83-aa4e-e333d466511b" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "karen-gundan", "database_id": "e6db4186-c533-4fd7-8708-afd1ab9aca9c" }],
   "observability": { "enabled": true }
 }

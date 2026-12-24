@@ -4,7 +4,7 @@ import worker from "../src/worker.js";
 import { makeDB } from "./d1.mjs";
 
 const O = "https://gundan.example";
-const setup = () => ({ DB: makeDB(), ASSETS: { fetch: async () => new Response("asset", { status: 404 }) } });
+const setup = () => ({ DB: makeDB() });
 
 async function call(env, path, { body, cookie, method, headers = {}, ip = "1.1.1.1" } = {}) {
   method ||= body ? "POST" : "GET";

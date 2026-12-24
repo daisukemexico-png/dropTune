@@ -1,6 +1,7 @@
 # 藤咲かれん 個人サイト／藤咲軍団
 
 - `public/`：トップとマイページ（入団・入団許可証）
+- `public/` はデプロイ時に `build-static.mjs` が Worker に同梱する（`npm test`・`npm run serve`・`wrangler deploy` で自動）
 - `src/worker.js`：API と管理画面の出し分け。`src/admin-page.js`：管理画面
 - `schema.sql`：D1 のテーブル
 

@@ -1,5 +1,6 @@
-// 藤咲かれん個人サイトの API と管理画面（Cloudflare Workers + D1）。静的ページは public/ から配る。
+// 藤咲かれん個人サイトの API と管理画面（Cloudflare Workers + D1）。静的ページ（public/）は Worker に同梱して配る。
 import { ADMIN_HTML } from "./admin-page.js";
+import { serveStatic } from "./static.js";
 
 const SESSION_DAYS = 90;
 const PBKDF2_ITER = 100000;
@@ -248,7 +249,7 @@ export default {
       try { path = decodeURIComponent(path); } catch { /* 壊れた表記はそのまま扱う */ }
       if (/^\/+admin(\/|$)/i.test(path)) return await adminPage(req, env);
       if (path.startsWith("/api/")) return await api(req, env, path.replace(/\/+$/, ""));
-      return env.ASSETS.fetch(req);
+      return serveStatic(req, path);
     } catch (e) {
       console.error(e);
       return fail("サーバーでエラーが起きました。時間をおいてお試しください", 500);

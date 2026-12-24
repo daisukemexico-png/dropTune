@@ -2,5 +2,5 @@
   "name": "karen-gundan-site",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/*.test.js", "serve": "node dev-server.mjs" }
+  "scripts": { "pretest": "node build-static.mjs", "test": "node --test test/*.test.js", "preserve": "node build-static.mjs", "serve": "node dev-server.mjs" }
 }
