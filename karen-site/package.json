@@ -1,0 +1,6 @@
+{
+  "name": "karen-gundan-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "serve": "node test/serve.mjs" }
+}

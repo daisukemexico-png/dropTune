@@ -1,0 +1,9 @@
+{
+  "name": "karen-gundan",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // database_id は D1 を作ったあとに入れる（README 参照）
+  "d1_databases": [{ "binding": "DB", "database_name": "karen-gundan", "database_id": "__D1_DATABASE_ID__" }],
+  "observability": { "enabled": true }
+}
