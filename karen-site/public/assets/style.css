@@ -67,3 +67,17 @@ td button { font:inherit; font-size:12px; margin-right:6px; padding:6px 10px; bo
   td::before { content:attr(data-label); font-size:12px; color:var(--purple); }
   td button { min-height:40px; margin:0; }
 }
+/* ライブとスタンプ */
+.live { border:2px solid var(--pale); border-radius:18px; padding:14px; margin-top:12px; }
+.live h3 { font-size:16px; }
+.live p { font-size:13px; }
+.live .ops { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.live .ops button, .copy { font:inherit; font-size:13px; min-height:40px; padding:6px 14px; border-radius:99px; border:2px solid var(--lav); background:#fff; color:var(--purple); cursor:pointer; }
+.live .more { margin-top:10px; overflow-wrap:anywhere; }
+.live .more img { width:200px; image-rendering:pixelated; margin:8px 0; }
+.stampbook { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; }
+.stamp { border:2px dashed var(--lav); border-radius:18px; padding:10px; text-align:center; font-size:12px; line-height:1.5; }
+.stamp b { display:block; font-size:30px; line-height:1.4; color:var(--lav); }
+.stamp.on { border-style:solid; background:var(--pale); }
+.stamp.on b { color:var(--pink); }
+.stampbook { margin-top:8px; }

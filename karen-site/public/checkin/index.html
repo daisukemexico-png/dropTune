@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スタンプ受付｜藤咲軍団</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="/">♡ 藤咲かれん</a>
+  <nav><a href="/mypage/">マイページ</a></nav>
+</header>
+<main>
+  <section class="card center">
+    <h2 id="title">読み込み中…<small id="tour"></small></h2>
+    <p id="where"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <a class="btn" id="join" hidden>入団・ログインしてスタンプをもらう</a>
+    <button class="btn" type="button" id="stamp" hidden>スタンプを押す</button>
+    <a class="btn btn--sub" id="book" href="/mypage/#stamps" hidden>スタンプ帳を見る</a>
+  </section>
+</main>
+<footer>© 藤咲かれん / 彗星♩dropTune°</footer>
+</div>
+<script type="module">
+import { $, api } from "/assets/app.js";
+
+const c = new URLSearchParams(location.search).get("c") || "";
+const say = (text) => { $("#msg").textContent = text; };
+const time = (s) => s.replace("T", " ").replaceAll("-", ".");
+
+async function load() {
+  const { live, state, member, stamped } = await api("/checkin?c=" + encodeURIComponent(c));
+  $("#title").firstChild.textContent = live.title;
+  $("#tour").textContent = live.tour;
+  $("#where").textContent = `${live.date.replaceAll("-", ".")}　${live.venue}`;
+  $("#join").hidden = !!member || state === "after";
+  $("#join").href = "/mypage/?c=" + encodeURIComponent(c);
+  $("#stamp").hidden = !(member && state === "open" && !stamped);
+  $("#book").hidden = !member;
+  if (stamped) say("♡ スタンプをもらいました ♡");
+  else if (state === "before") say(`受付は ${time(live.opens)} からです`);
+  else if (state === "after") say("このライブの受付は終わりました");
+}
+$("#stamp").addEventListener("click", async () => {
+  $("#stamp").disabled = true;
+  try { await api("/checkin", { c }); await load(); } catch (e) { say(e.message); }
+  $("#stamp").disabled = false;
+});
+load().catch((e) => { $("#title").firstChild.textContent = "スタンプ受付"; say(e.message); });
+</script>
+</body>
+</html>

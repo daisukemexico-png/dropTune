@@ -19,3 +19,20 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS counter (id INTEGER PRIMARY KEY CHECK (id = 1), n INTEGER NOT NULL);
 INSERT OR IGNORE INTO counter (id, n) VALUES (1, 0);
 CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL);
+-- ライブと、会場のタグで押すスタンプ
+CREATE TABLE IF NOT EXISTS lives (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tour TEXT NOT NULL,
+  title TEXT NOT NULL,
+  date TEXT NOT NULL,          -- YYYY-MM-DD
+  venue TEXT NOT NULL,
+  opens_at INTEGER NOT NULL,   -- 受付時間（ミリ秒）
+  closes_at INTEGER NOT NULL,
+  code TEXT NOT NULL UNIQUE    -- タグに書き込む URL の合言葉
+);
+CREATE TABLE IF NOT EXISTS stamps (
+  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+  live_id INTEGER NOT NULL REFERENCES lives(id) ON DELETE CASCADE,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (member_id, live_id)
+);

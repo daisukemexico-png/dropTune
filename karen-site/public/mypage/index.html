@@ -39,7 +39,7 @@
         </div>
       </fieldset>
       <label>パスワード（8文字以上）<input name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" required></label>
-      <p class="fine">登録した名前・XのID・チケット枚数は、藤咲軍団の運営が確認し、特典のご案内に使います。XのIDとチケットの種類は許可証に載りません。ほかの目的には使いません。削除したいときは運営にお知らせください。</p>
+      <p class="fine">登録した名前・XのID・チケット枚数と、ライブの来場記録は、藤咲軍団の運営が確認し、特典のご案内に使います。XのIDとチケットの種類は許可証に載りません。ほかの目的には使いません。削除したいときは運営にお知らせください。</p>
       <p class="msg" role="alert"></p>
       <button class="btn" type="submit">入団する</button>
     </form>
@@ -61,6 +61,11 @@
       <a class="btn" id="save" download="fujisaki-gundan.png">画像を保存する</a>
       <a class="btn btn--sub" id="share" target="_blank" rel="noopener">Xで入団報告する</a>
       <p class="fine">Xに画像を付けるときは、先に保存してから投稿画面で追加してください。</p>
+    </section>
+
+    <section class="card" id="stamps">
+      <h2>スタンプ帳<small>会場のタグにスマホをかざしてね</small></h2>
+      <div id="books"></div>
     </section>
 
     <section class="card">
@@ -97,6 +102,26 @@ async function showPermit(m) {
   $("#share").href = "https://x.com/intent/post?text=" + encodeURIComponent(shareText(m)) + "&url=" + encodeURIComponent(location.origin + "/");
 }
 
+async function showStamps() {
+  const { tours } = await api("/stamps");
+  const el = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text, className: className || "" });
+  $("#books").replaceChildren(...tours.map(({ tour, lives }) => {
+    const box = el("div", "");
+    const grid = el("div", "", "stampbook");
+    grid.append(...lives.map((l) => {
+      const s = el("div", "", "stamp" + (l.stamped ? " on" : ""));
+      s.append(el("b", l.stamped ? "♡" : "・"), el("div", l.title), el("div", `${l.date.replaceAll("-", ".")} ${l.venue}`));
+      return s;
+    }));
+    box.append(el("p", `${tour}（${lives.filter((l) => l.stamped).length}／${lives.length}）`, "tag"), grid);
+    return box;
+  }));
+  if (!tours.length) $("#books").append(el("p", "ライブの予定が登録されると、ここに表示されます", "fine"));
+}
+
+// タグから来た人は、入団・ログインのあと受付ページへ戻す（行き先は固定）
+const tag = new URLSearchParams(location.search).get("c") || "";
+
 async function load() {
   const { member: m } = await api("/me");
   $("#loading").hidden = true;
@@ -105,7 +130,10 @@ async function load() {
   $("#logout").hidden = !m;
   $("#adminLink").hidden = !m?.admin;
   if (!m) return;
+  if (/^[\w-]+$/.test(tag)) return location.replace("/checkin/?c=" + tag);
   for (const key of ["name", "vip", "front", "general"]) $("#edit").elements[key].value = m[key];
+  await showStamps();
+  if (location.hash === "#stamps") $("#stamps").scrollIntoView();
   await showPermit(m);
 }
 const fail = (e) => { $("#loading").hidden = false; $("#loading").textContent = e.message; };

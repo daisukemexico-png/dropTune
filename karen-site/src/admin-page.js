@@ -30,6 +30,22 @@ export const ADMIN_HTML = String.raw`<!DOCTYPE html>
     </div>
   </section>
   <section class="card">
+    <h2>ライブ<small>スタンプラリー。同じツアー名のライブが1冊のスタンプ帳になります</small></h2>
+    <form id="liveForm">
+      <label>ツアー名<input name="tour" maxlength="40" required></label>
+      <label>公演名<input name="title" maxlength="40" required></label>
+      <label>日付<input name="date" type="date" required></label>
+      <label>会場<input name="venue" maxlength="40" required></label>
+      <label>受付開始<input name="opens" type="datetime-local" required></label>
+      <label>受付終了<input name="closes" type="datetime-local" required></label>
+      <p class="msg" role="alert"></p>
+      <button class="btn" type="submit" id="liveSubmit">ライブを追加する</button>
+      <button class="btn btn--sub" type="button" id="liveCancel" hidden>編集をやめる</button>
+    </form>
+    <p class="msg" id="liveMsg" role="status"></p>
+    <div id="lives"></div>
+  </section>
+  <section class="card">
     <h2>団員一覧</h2>
     <label>名前・XのIDで検索<input id="q" type="search" autocomplete="off"></label>
     <a class="btn btn--sub" href="/api/admin/members.csv" download="karen-gundan.csv">CSVで書き出す</a>
@@ -41,6 +57,8 @@ export const ADMIN_HTML = String.raw`<!DOCTYPE html>
   </section>
 </main>
 </div>
+<script src="/assets/qrcode.js"></script>
+<script type="module" src="/assets/admin-lives.js"></script>
 <script type="module">
 import { $, api } from "/assets/app.js";
 

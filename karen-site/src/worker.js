@@ -1,20 +1,13 @@
 // 藤咲かれん個人サイトの API と管理画面（Cloudflare Workers + D1）。静的ページ（public/）は Worker に同梱して配る。
 import { ADMIN_HTML } from "./admin-page.js";
 import { serveStatic } from "./static.js";
+import { json, fail, randomToken, readBody, csvResponse } from "./util.js";
+import { adminLives, checkin, checkinInfo, stampBook } from "./lives.js";
 
 const SESSION_DAYS = 90;
 const PBKDF2_ITER = 100000;
 
-const json = (data, status = 200, headers = {}) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
-  });
-const fail = (msg, status = 400) => json({ error: msg }, status);
-
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const randomToken = (bytes = 32) =>
-  b64(crypto.getRandomValues(new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const newSalt = () => b64(crypto.getRandomValues(new Uint8Array(16)));
 
 async function hashPassword(password, saltB64) {
@@ -91,27 +84,18 @@ function profile(body) {
   return { name, counts };
 }
 
-async function readBody(req) {
-  try { return (await req.json()) || {}; } catch { return {}; }
-}
-
 async function listMembers(env) {
   const { results } = await env.DB.prepare(`SELECT ${COLS} FROM members m ORDER BY m.is_admin, m.member_no`).all();
   return results.map((r) => ({ id: r.id, ...view(r) }));
 }
 
 function membersCsv(members) {
-  // =,+,-,@ などで始まる値は表計算ソフトで数式にならないようにする
-  const cell = (v) => {
-    const s = String(v);
-    return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replaceAll('"', '""')}"`;
-  };
   const rows = members.filter((m) => !m.admin).map((m) => [
-    cell(String(m.no).padStart(4, "0")), cell(m.name),
-    cell(m.x), // @ は付けない（表計算ソフトが数式と解釈することがあるため）
-    cell(m.vip), cell(m.front), cell(m.general), cell(m.total), cell(m.joined),
-  ].join(","));
-  return "﻿" + ["団員番号,名前,XのID,VIP,前方,一般,合計,入団日", ...rows].join("\r\n") + "\r\n";
+    String(m.no).padStart(4, "0"), m.name,
+    m.x, // @ は付けない（表計算ソフトが数式と解釈することがあるため）
+    m.vip, m.front, m.general, m.total, m.joined,
+  ]);
+  return csvResponse("団員番号,名前,XのID,VIP,前方,一般,合計,入団日", rows, "karen-gundan.csv");
 }
 
 async function api(req, env, path) {
@@ -176,7 +160,12 @@ async function api(req, env, path) {
 
   if (path === "/api/me" && method === "GET") return json({ member: me ? view(me) : null });
 
+  if (path === "/api/checkin" && method === "GET") return checkinInfo(req, env, me);
+
   if (!me) return fail("ログインしてください", 401);
+
+  if (path === "/api/checkin" && method === "POST") return checkin(req, env, me);
+  if (path === "/api/stamps" && method === "GET") return stampBook(env, me);
 
   if (path === "/api/me" && method === "POST") {
     const p = profile(await readBody(req));
@@ -190,17 +179,13 @@ async function api(req, env, path) {
   if (!path.startsWith("/api/admin/")) return fail("not found", 404);
   if (!me.is_admin) return fail("管理者のみ使えます", 403);
 
+  if (path === "/api/admin/lives" || path.startsWith("/api/admin/lives/")) return adminLives(req, env, path);
+
   if (path === "/api/admin/members" && method === "GET")
     return json({ members: (await listMembers(env)).map((m) => ({ ...m, self: m.id === me.id })) });
 
   if (path === "/api/admin/members.csv" && method === "GET") {
-    return new Response(membersCsv(await listMembers(env)), {
-      headers: {
-        "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="karen-gundan.csv"',
-        "Cache-Control": "no-store",
-      },
-    });
+    return membersCsv(await listMembers(env));
   }
 
   const route = path.match(/^\/api\/admin\/members\/(\d+)(\/reset|\/delete|\/promote|\/demote)?$/);
@@ -212,6 +197,7 @@ async function api(req, env, path) {
       if (target.is_admin) return fail("管理者はここから削除できません");
       await env.DB.batch([
         env.DB.prepare("DELETE FROM sessions WHERE member_id = ?").bind(target.id),
+        env.DB.prepare("DELETE FROM stamps WHERE member_id = ?").bind(target.id),
         env.DB.prepare("DELETE FROM members WHERE id = ?").bind(target.id),
       ]);
       return json({ ok: true });
