@@ -4,6 +4,6 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
   // database_id は D1 を作ったあとに入れる（README 参照）
-  "d1_databases": [{ "binding": "DB", "database_name": "karen-gundan", "database_id": "__D1_DATABASE_ID__" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "karen-gundan", "database_id": "36c8aea5-fddd-4e83-aa4e-e333d466511b" }],
   "observability": { "enabled": true }
 }
