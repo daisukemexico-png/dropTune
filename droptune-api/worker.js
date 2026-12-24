@@ -99,7 +99,10 @@ async function handle(req, env) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
   const method = req.method;
-  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  // サイト（Vercel）経由の通信では CF-Connecting-IP や x-real-ip が Vercel のサーバーになるため、
+  // Vercel が付ける本来の接続元（x-vercel-forwarded-for / x-forwarded-for の先頭）を優先する
+  const ip = (req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+    || req.headers.get("CF-Connecting-IP") || "unknown";
 
   // 書き込み系は JSON のみ受け付け、別サイトからの送信は拒否する
   if (method !== "GET") {
