@@ -107,7 +107,7 @@ function membersCsv(members) {
   };
   const rows = members.filter((m) => !m.admin).map((m) => [
     cell(String(m.no).padStart(4, "0")), cell(m.name),
-    `"@${m.x}"`, // X の ID は英数字と _ だけなので、@ を付けてそのまま出す
+    cell(m.x), // @ は付けない（表計算ソフトが数式と解釈することがあるため）
     cell(m.vip), cell(m.front), cell(m.general), cell(m.total), cell(m.joined),
   ].join(","));
   return "﻿" + ["団員番号,名前,XのID,VIP,前方,一般,合計,入団日", ...rows].join("\r\n") + "\r\n";
@@ -126,7 +126,7 @@ async function api(req, env, path) {
 
   if (path === "/api/join" && method === "POST") {
     const body = await readBody(req);
-    if (await limited(env, "join:" + ip, 10)) return fail("しばらく時間をおいてからお試しください", 429);
+    if (await limited(env, "join:" + ip, 30)) return fail("しばらく時間をおいてからお試しください", 429);
     const x = normalizeX(body.x);
     if (!x) return fail("XのアカウントIDを正しく入力してください（半角英数字と _ で15文字まで）");
     const p = profile(body);

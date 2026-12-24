@@ -114,7 +114,7 @@ test("admin list and CSV", async () => {
   const lines = csv.text.replace(/^﻿/, "").trim().split("\r\n");
   assert.equal(lines.length, 3); // 見出し + ファン2人（管理者は入れない）
   assert.match(lines[0], /団員番号,名前,XのID,VIP,前方,一般,合計,入団日/);
-  assert.match(lines[1], /^"0001","'=1\+1","@a","5","0","0","5",/);
+  assert.match(lines[1], /^"0001","'=1\+1","a","5","0","0","5",/);
   assert.match(lines[2], /"あ,""い"""/);
 });
 
@@ -148,6 +148,6 @@ test("login and join are rate limited", async () => {
   let last;
   for (let i = 0; i < 11; i++) last = await call(env, "/api/login", { body: { x: "a", password: "wrongpass" } });
   assert.equal(last.status, 429);
-  for (let i = 0; i < 11; i++) last = await join(env, "n" + i);
+  for (let i = 0; i < 31; i++) last = await join(env, "n" + i);
   assert.equal(last.status, 429);
 });

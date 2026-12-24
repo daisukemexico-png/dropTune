@@ -1,0 +1,39 @@
+# 藤咲かれん 個人サイト／藤咲軍団
+
+- `public/`：トップとマイページ（入団・入団許可証）
+- `src/worker.js`：API と管理画面の出し分け。`src/admin-page.js`：管理画面
+- `schema.sql`：D1 のテーブル
+
+## 手元で確認
+```bash
+npm test
+```
+```bash
+ADMIN=staff npm run serve
+```
+`http://localhost:8787` を開く（データは止めると消える）。`ADMIN` に入れた X の ID で入団すると管理者になる。
+
+## 公開（Cloudflare）
+このフォルダで順に実行する。
+```bash
+npx wrangler d1 create karen-gundan
+```
+表示された `database_id` を `wrangler.jsonc` の `__D1_DATABASE_ID__` に入れる。
+```bash
+npx wrangler d1 execute karen-gundan --remote --file=schema.sql
+```
+```bash
+npx wrangler deploy
+```
+
+## 管理者の設定（ファンに URL を知らせる前に）
+公開したサイトで管理者本人が入団したあと、X の ID を入れて実行する。
+```bash
+npx wrangler d1 execute karen-gundan --remote --command "UPDATE members SET is_admin = 1, member_no = NULL WHERE x_id = 'ここにID'; UPDATE counter SET n = (SELECT COALESCE(MAX(member_no), 0) FROM members);"
+```
+管理者は番号なし・集計の対象外になり、ファンは 0001 から始まる。管理画面は `/admin/`。
+X の ID は小文字・`@` なしで入れる。
+
+## 知っておくこと
+- X の ID とチケット枚数は自己申告。他人の ID で登録されたら、管理画面で削除して本人に登録し直してもらう
+- 集める情報は名前・X の ID・チケット枚数。削除の依頼は管理画面の「削除」で対応する

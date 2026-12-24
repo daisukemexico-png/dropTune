@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マイページ｜藤咲軍団</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="/">♡ 藤咲かれん</a>
+  <nav><a href="/mypage/">マイページ</a><a href="/admin/" id="adminLink" hidden>管理画面</a><button type="button" class="linkbtn" id="logout" hidden>ログアウト</button></nav>
+</header>
+<main>
+  <p class="center" id="loading">読み込み中…</p>
+
+  <section class="card" id="guest" hidden>
+    <h2>藤咲軍団<small>オンライン入団受付</small></h2>
+    <div class="tabs">
+      <button type="button" data-tab="join" aria-pressed="true">はじめて入団</button>
+      <button type="button" data-tab="login" aria-pressed="false">ログイン</button>
+    </div>
+
+    <form id="join">
+      <label>名前（許可証に載ります・20文字まで）<input name="name" maxlength="20" autocomplete="nickname" required></label>
+      <label>XのアカウントID<input name="x" placeholder="@your_id" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" required></label>
+      <fieldset>
+        <legend>チケットの枚数（持っていない種類は0）</legend>
+        <div class="counts">
+          <label>VIP<input name="vip" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+          <label>前方<input name="front" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+          <label>一般<input name="general" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+        </div>
+      </fieldset>
+      <label>パスワード（8文字以上）<input name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" required></label>
+      <p class="fine">登録した名前・XのID・チケット枚数は、藤咲軍団の運営が確認し、特典のご案内に使います。XのIDとチケットの種類は許可証に載りません。ほかの目的には使いません。削除したいときは運営にお知らせください。</p>
+      <p class="msg" role="alert"></p>
+      <button class="btn" type="submit">入団する</button>
+    </form>
+
+    <form id="login" hidden>
+      <label>XのアカウントID<input name="x" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" required></label>
+      <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="fine">パスワードを忘れたときは運営にお声がけください。</p>
+      <p class="msg" role="alert"></p>
+      <button class="btn" type="submit">ログイン</button>
+    </form>
+  </section>
+
+  <div id="member" hidden>
+    <section class="card center">
+      <h2>入団許可証<small>画像は長押しでも保存できます</small></h2>
+      <canvas id="canvas" hidden></canvas>
+      <img class="permit" id="permit" alt="">
+      <a class="btn" id="save" download="fujisaki-gundan.png">画像を保存する</a>
+      <a class="btn btn--sub" id="share" target="_blank" rel="noopener">Xで入団報告する</a>
+      <p class="fine">Xに画像を付けるときは、先に保存してから投稿画面で追加してください。</p>
+    </section>
+
+    <section class="card">
+      <h2>登録内容<small>チケットが増えたら更新してね</small></h2>
+      <form id="edit">
+        <label>名前<input name="name" maxlength="20" required></label>
+        <fieldset>
+        <legend>チケットの枚数（持っていない種類は0）</legend>
+        <div class="counts">
+          <label>VIP<input name="vip" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+          <label>前方<input name="front" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+          <label>一般<input name="general" type="number" inputmode="numeric" min="0" max="99" value="0" required></label>
+        </div>
+      </fieldset>
+        <p class="msg" role="status"></p>
+        <button class="btn" type="submit">更新する</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer>© 藤咲かれん / 彗星♩dropTune°</footer>
+</div>
+<script type="module">
+import { $, api, onSubmit } from "/assets/app.js";
+import { drawCard, shareText } from "/assets/card.js";
+
+async function showPermit(m) {
+  const canvas = $("#canvas");
+  await drawCard(canvas, m);
+  const url = canvas.toDataURL("image/png");
+  $("#permit").src = url;
+  $("#permit").alt = `${m.name} 殿の藤咲軍団入団許可証`;
+  $("#save").href = url;
+  $("#share").href = "https://x.com/intent/post?text=" + encodeURIComponent(shareText(m)) + "&url=" + encodeURIComponent(location.origin + "/");
+}
+
+async function load() {
+  const { member: m } = await api("/me");
+  $("#loading").hidden = true;
+  $("#guest").hidden = !!m;
+  $("#member").hidden = !m;
+  $("#logout").hidden = !m;
+  $("#adminLink").hidden = !m?.admin;
+  if (!m) return;
+  for (const key of ["name", "vip", "front", "general"]) $("#edit").elements[key].value = m[key];
+  await showPermit(m);
+}
+const fail = (e) => { $("#loading").hidden = false; $("#loading").textContent = e.message; };
+
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+  $("#join").hidden = b.dataset.tab !== "join";
+  $("#login").hidden = b.dataset.tab !== "login";
+}));
+onSubmit($("#join"), async (data) => { await api("/join", data); await load(); scrollTo(0, 0); });
+onSubmit($("#login"), async (data) => { await api("/login", data); await load(); scrollTo(0, 0); });
+onSubmit($("#edit"), async (data, msg) => { await api("/me", data); await load(); msg.textContent = "更新しました♡"; });
+$("#logout").addEventListener("click", async () => { await api("/logout", {}).catch(() => {}); location.reload(); });
+load().catch(fail);
+</script>
+</body>
+</html>
