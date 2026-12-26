@@ -6,4 +6,4 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "droptune-counter"
-database_id = "00000000-0000-0000-0000-000000000000" # D1 を作ったら差し替える
+database_id = "2156bb1e-91a2-4fb0-9114-580db9f5b8c2"
