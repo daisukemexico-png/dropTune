@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>どろちゅんチケットカウンター</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a5480;--sub:#44698f;--blue:#4f86b5;--pale:#dff2fb;--line:#b9d9ea;--silver:#a9b4bd;--acc:#b8336a;--serif:"EB Garamond","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:#c4e6f5 url(/counter/img/bg.jpg) center/cover fixed;font:16px/1.6 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h2{font:700 24px/1.25 var(--serif);text-align:center;margin-bottom:14px}
+h2::after{content:"";display:block;width:120px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--silver),transparent)}
+button{font:700 16px/1.2 "Noto Sans JP","Hiragino Sans",sans-serif;cursor:pointer;border:0;border-radius:999px;min-height:46px;padding:0 22px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sheet{position:relative;max-width:760px;margin:0 auto;background:linear-gradient(#e6f6fd,#f8fdff 14%,#eef9fe 50%,#f8fdff 86%,#e3f4fc);box-shadow:0 0 50px #2a548044;isolation:isolate}
+.sheet>img{display:block;width:100%;height:auto}
+.top{-webkit-mask:linear-gradient(#000 93%,transparent);mask:linear-gradient(#000 93%,transparent)}
+.mid{position:relative;padding:0 9% 34px}
+.mid::before,.mid::after{content:"";position:absolute;z-index:-1;top:-7%;bottom:-20px;width:5.47%;background-size:100% auto;-webkit-mask:linear-gradient(transparent,#000 9%);mask:linear-gradient(transparent,#000 9%)}
+.mid::before{left:0;background-image:url(/counter/img/l.jpg)}.mid::after{right:0;background-image:url(/counter/img/r.jpg)}
+section{padding:30px 0}
+.hero{text-align:center;padding-top:4px}
+.bub{position:relative;width:min(100%,340px);margin:0 auto}
+.bub svg{display:block;width:100%}
+.num{position:absolute;inset:0;display:grid;place-content:center}
+.num b{font:500 clamp(96px,29vw,150px)/.9 var(--serif);color:#336797;font-variant-numeric:lining-nums}
+.num span{font:500 26px/1.3 var(--serif);font-variant-numeric:lining-nums}
+.big{font:700 clamp(23px,5.6vw,34px)/1.4 var(--serif);margin-top:14px}
+.big em{font-style:normal;font-size:1.6em;color:var(--acc);padding:0 .08em;font-variant-numeric:lining-nums}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px;margin:20px auto 0}.kinds div{background:#ffffffd9;border:1px solid var(--silver);border-radius:4px;padding:0 2px 6px;overflow:hidden}.kinds span{display:block;margin:0 -2px;color:#fff;font-weight:700;font-size:15px;line-height:28px}.kinds b{display:block;font:500 38px/1.15 var(--serif);color:#336797;font-variant-numeric:lining-nums;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.pill,.pri{background:linear-gradient(#5a92c0,#437aa8);color:#fff;border:2px solid #fff;box-shadow:0 2px 5px #2a548066}
+.pill{border-radius:999px;font-weight:700;font-size:18px;padding:5px 20px}
+.when{font:500 17px/1.5 var(--serif);margin-top:14px;color:var(--sub);font-variant-numeric:lining-nums}
+.card{background:#ffffffc9;border:1px solid var(--silver);outline:1px solid #ffffff;outline-offset:-5px;border-radius:4px;padding:18px clamp(12px,3.5vw,26px)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.nm{display:flex;align-items:center;gap:9px;font:700 18px/1.3 var(--serif)}
+.gem{width:15px;height:15px;flex:none;transform:rotate(45deg);border-radius:3px;border:1px solid #2a548055;box-shadow:inset 3px 3px 0 #ffffff88}
+.ctl{display:flex;align-items:center;gap:5px}
+.ctl button{width:44px;min-height:44px;padding:0;background:var(--pale);color:var(--ink);font-size:22px;border:1px solid var(--line)}
+input[type=number],input[type=date]{height:44px;border:1px solid var(--blue);border-radius:10px;background:#fff;color:var(--ink);font:500 20px var(--serif);font-variant-numeric:lining-nums;text-align:center}
+.ctl input{width:62px;appearance:textfield;-moz-appearance:textfield}.ctl input::-webkit-inner-spin-button{display:none}
+.bar{grid-column:1/-1;height:7px;background:var(--pale);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;box-shadow:inset 0 0 0 1px #2a548022}
+.goal{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:15px}.goal label{display:flex;align-items:center;gap:8px}.goal input[type=number]{width:84px}.goal input[type=date]{width:158px;font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.sec{background:#fff;color:var(--ink);border:1px solid var(--blue)}
+.msg{font-size:14px;color:var(--sub)}
+.hist{display:grid;gap:8px}
+.hr{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font:500 16px var(--serif);font-variant-numeric:lining-nums}
+.hr i{display:block;height:16px;border-radius:8px;background:linear-gradient(#a9dcf2,#5c9ac6)}
+.hr span:last-child{text-align:right;font-size:19px}.hr small{color:var(--acc);font-size:14px}
+.note{font-size:14px;color:var(--sub);margin-top:12px}
+#shot{width:100%;max-width:440px;display:block;margin:0 auto;box-shadow:0 3px 16px #2a548055}
+.tog{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px;margin:12px 0 6px}
+.tog input{width:22px;height:22px;flex:none;accent-color:#437aa8}
+textarea{display:block;width:100%;min-height:400px;font:16px/1.6 "Noto Sans JP","Hiragino Sans",sans-serif;border:1px solid var(--blue);border-radius:10px;padding:12px;background:#fff;color:var(--ink)}
+.wave{animation:w 7s ease-in-out infinite alternate}@keyframes w{from{transform:translateX(-60px)}to{transform:translateX(0)}}
+@media(max-width:480px){.pills{gap:6px}.pill{font-size:15px;padding:5px 13px}.row{gap:8px 6px}.nm{font-size:16px;gap:7px}.gem{width:12px;height:12px}.ctl{gap:3px}.ctl input{width:54px}.hr{grid-template-columns:4.9em minmax(0,1fr) 4.3em;gap:6px}}
+@media(prefers-reduced-motion:reduce){.wave{animation:none}}
+[hidden]{display:none!important}
+.gate{max-width:420px;margin:0 auto;text-align:center;padding:10px 0 40px}
+.gate form{display:grid;gap:12px;margin-top:16px;text-align:left}
+.gate label,.chg label{display:grid;gap:4px;font-size:15px}
+.gate input,.chg input{width:100%;min-height:48px;border:1px solid var(--blue);border-radius:10px;background:#fff;color:var(--ink);font:16px "Noto Sans JP","Hiragino Sans",sans-serif;padding:0 14px}
+.chg{margin-top:16px}.chg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:underline;font-size:15px}
+.chg form{display:grid;gap:12px;max-width:420px;margin:6px auto 0}
+</style>
+</head>
+<body>
+<main class="sheet">
+<img class="top" src="/counter/img/top.jpg" width="1023" height="1010" alt="彗星♩dropTune° 1st TOUR -Caerublazia- 東京公演のフライヤー。メンバー5人の写真">
+<div class="mid">
+<div class="gate" id="gate">
+<h1 style="font:700 22px/1.4 var(--serif)">どろちゅんチケットカウンター</h1>
+<p id="gateLead">読み込み中…</p>
+<form id="gateForm" hidden><label>合言葉<input id="pass" type="password" autocomplete="current-password" minlength="8" maxlength="100" required></label>
+<label id="pass2w" hidden>合言葉（もう一度）<input id="pass2" type="password" autocomplete="new-password" maxlength="100"></label>
+<button class="pri" id="gateGo">開く</button></form><p class="msg" id="gateMsg" role="alert"></p></div>
+<div id="app" hidden>
+<section class="hero">
+<h1 style="font:700 20px/1.4 var(--serif);margin-bottom:12px">どろちゅんチケットカウンター</h1>
+<div class="bub"><svg viewBox="0 0 300 300" aria-hidden="true">
+<defs><clipPath id="cp"><circle cx="150" cy="150" r="136"/></clipPath>
+<linearGradient id="wt" x2="0" y2="1"><stop stop-color="#b9e6f8"/><stop offset="1" stop-color="#74b9de"/></linearGradient>
+<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#fff" stop-opacity="0"/><stop offset=".94" stop-color="#8ccbe8" stop-opacity=".5"/><stop offset="1" stop-color="#4f86b5" stop-opacity=".75"/></radialGradient></defs>
+<circle cx="150" cy="150" r="136" fill="#ffffffb0"/>
+<g clip-path="url(#cp)"><g id="lv"><path class="wave" fill="#d5f0fb" d="M-60 0q30-13 60 0t60 0 60 0 60 0 60 0 60 0 60 0V320H-60z"/><path fill="url(#wt)" d="M-60 6q30 12 60 0t60 0 60 0 60 0 60 0 60 0 60 0V320H-60z"/></g></g>
+<circle cx="150" cy="150" r="136" fill="url(#gl)"/>
+<path d="M50 104q18-46 62-62" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="43" cy="129" r="6" fill="#fff"/>
+<g fill="#ffffff99" stroke="#6fb2d6" stroke-width="1.5"><circle cx="280" cy="60" r="12"/><circle cx="262" cy="30" r="6"/><circle cx="16" cy="246" r="10"/><circle cx="36" cy="272" r="5"/></g></svg>
+<div class="num"><b id="total">0</b><span id="ofGoal">/ 300枚</span></div></div>
+<div class="kinds" id="kinds"></div>
+<div class="big" id="headline">あと<em>300</em>枚で<br>『北海道&amp;群馬』追加公演決定</div>
+<div class="pills"><div class="pill" id="pct">達成率 0%</div><div class="pill" id="daysLeft">公演まであと–日</div></div>
+<p class="when">12.31（木祝）赤羽 ReNY alpha<br>OPEN 15:00 / START 15:30 / 特典会 16:15</p>
+<p class="msg" id="updated" style="margin-top:6px">更新 –</p>
+</section>
+
+<section><h2>券種ごとの枚数</h2>
+<div class="card"><div id="rows"></div>
+<div class="goal"><label>目標枚数<input id="goalIn" type="number" min="1" inputmode="numeric"></label><label>公演日<input id="dateIn" type="date"></label></div>
+<div class="acts"><button class="pri" id="save">この数字で更新</button><button class="sec" id="undo">元に戻す</button><span class="msg" id="msg" role="status"></span></div></div></section>
+
+<section><h2>日ごとの枚数</h2>
+<div class="card"><div class="hist" id="hist"></div>
+<p class="note">「この数字で更新」を押すと、その日の合計が記録されます。</p></div></section>
+
+<section style="padding-bottom:10px"><h2>投稿用の「本日の報告」</h2>
+<img id="shot" alt="本日の報告の画像">
+<label class="tog"><input type="checkbox" id="showKinds" checked>券種ごとの内訳も画像と投稿文に入れる</label>
+<textarea id="postText" aria-label="投稿文"></textarea>
+<div class="acts"><button class="pri" id="dl">画像を保存</button><button class="sec" id="copy">投稿文をコピー</button><span class="msg" id="msg2" role="status"></span></div>
+<p class="note">画像を保存できないときは、画像を長押し（右クリック）して保存してください。<br>保存した枚数は、このページを開いている全員の画面に反映されます。合言葉を知っている人は、枚数を見て更新できます。</p>
+<details class="chg"><summary>合言葉を変える</summary><form id="chgForm"><label>今の合言葉<input id="oldPass" type="password" autocomplete="current-password" required></label><label>新しい合言葉（8文字以上）<input id="newPass" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label><button class="sec">変える</button><p class="msg" id="chgMsg" role="status">変えると、ほかの人は新しい合言葉で入り直しになります。</p></form></details></section></div>
+</div>
+<img src="/counter/img/foot.jpg" width="1023" height="159" alt="VIP 7,000円+1D、前方 4,000円+1D、一般 2,000円+1D">
+</main>
+
+<script id="st" type="application/json">{"goal":300,"event":"2026-12-31","at":"","log":[],"ch":[{"id":"vip","n":"VIP","c":"#7a63b8","v":0},{"id":"front","n":"前方","c":"#2f6db0","v":0},{"id":"gen","n":"一般","c":"#2f86a3","v":0},{"id":"hand","n":"手売り","c":"#b34f80","v":0}]}</script>
+<script id="pic" type="application/json">{"bg":"/counter/img/bg.jpg","mem":"/counter/img/mem.jpg","lock":"/counter/img/lock.png"}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let S=JSON.parse($('st').textContent),B=JSON.parse($('st').textContent),busy=false,seq=0,D={},token=null;
+const PIC={};for(const [k,v] of Object.entries(JSON.parse($('pic').textContent))){PIC[k]=new Image();PIC[k].src=v;}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const now=()=>{const d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const total=()=>S.ch.reduce((a,c)=>a+(+c.v||0),0);
+const days=()=>{const [y,m,d]=S.event.split('-').map(Number);const t=new Date();const a=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((new Date(y,m-1,d)-a)/864e5)};
+const md=s=>{const [y,m,d]=s.split('-').map(Number);return m+'/'+d+'（'+'日月火水木金土'[new Date(y,m-1,d).getDay()]+'）'};
+function rows(){
+ $('rows').innerHTML=S.ch.map((c,i)=>`<div class="row"><div class="nm"><span class="gem" style="background:${esc(c.c)}"></span><span>${esc(c.n)}</span></div>
+ <div class="ctl"><button data-i="${i}" data-d="-1" aria-label="${esc(c.n)}を1減らす">−</button><input data-i="${i}" id="ch${i}" type="number" min="0" inputmode="numeric" value="${+c.v||0}" aria-label="${esc(c.n)}の枚数"><button data-i="${i}" data-d="1" aria-label="${esc(c.n)}を1増やす">＋</button></div>
+ <div class="bar"><i data-b="${i}" style="background:${esc(c.c)}"></i></div></div>`).join('');
+}
+function draw(){
+ const t=total(),g=+S.goal||300,left=Math.max(0,g-t),p=Math.min(1,t/g),dl=days();
+ $('total').textContent=t;$('ofGoal').textContent='/ '+g+'枚';
+ $('kinds').innerHTML=S.ch.map(c=>`<div><span style="background:${esc(c.c)}">${esc(c.n)}</span><b>${+c.v||0}</b></div>`).join('');
+ $('lv').setAttribute('transform','translate(0 '+(286-272*p-(p>=1?14:0))+')');
+ $('headline').innerHTML=t>=g?'目標<em>'+g+'</em>枚を達成！<br>『北海道&amp;群馬』追加公演決定':'あと<em>'+left+'</em>枚で<br>『北海道&amp;群馬』追加公演決定';
+ $('pct').textContent='達成率 '+Math.floor(p*100)+'%';
+ $('daysLeft').textContent=dl>0?'公演まであと'+dl+'日':dl===0?'本日公演':'公演終了';
+ $('updated').textContent=S.at?'更新 '+S.at:'まだ保存されていません';
+ const mx=Math.max(1,...S.ch.map(c=>+c.v||0));
+ document.querySelectorAll('[data-b]').forEach(b=>b.style.width=((+S.ch[b.dataset.b].v||0)/mx*100)+'%');
+ const L=S.log.slice(-14),lm=Math.max(g,...L.map(x=>x.t));
+ $('hist').innerHTML=L.length?L.map((x,i)=>{const prev=i?L[i-1].t:null;return `<div class="hr"><span>${esc(md(x.d))}</span><i style="width:${x.t/lm*100}%"></i><span>${prev!==null&&x.t>prev?'<small>+'+(x.t-prev)+'</small> ':''}${+x.t}</span></div>`}).join(''):'<p class="msg">まだ記録がありません。</p>';
+ text();img();
+}
+function text(){
+ const t=total(),g=+S.goal||300,left=Math.max(0,g-t),dl=days();
+ $('postText').value=`＼本日の報告／\n彗星♩dropTune° 1st TOUR\n-Caerublazia- 東京公演\n\n🎫チケット合計 ${t}枚 / 目標${g}枚\n`+($('showKinds').checked?S.ch.map(c=>`${c.n} ${+c.v||0}枚`).join('\n')+'\n\n':'')+(t>=g?`🎉目標達成！『北海道&群馬』追加公演決定‼️`:`あと${left}枚で『北海道&群馬』追加公演決定‼️`)+`\n`+(dl>0?`公演まであと${dl}日`:'')+`\n\n12.31（木祝）赤羽 ReNY alpha\nOPEN 15:00 / START 15:30 / 特典会 16:15\n📸全曲撮影可能\n#どろちゅん`;
+}
+function img(){
+ if(!S.at)return;
+ if(!Object.values(PIC).every(i=>i.complete&&i.naturalWidth))return;
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const t=total(),g=+S.goal||300,left=Math.max(0,g-t),p=Math.min(1,t/g),dl=days(),mem=$('showKinds').checked;
+ const SE='"EB Garamond","Shippori Mincho","Hiragino Mincho ProN",serif',GO='"Noto Sans JP","Hiragino Sans",sans-serif',C=W/2;
+ const T=(s,a,b,f,c)=>{x.font=f;x.fillStyle=c;x.fillText(s,a,b);};
+ const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r);};
+ x.imageSmoothingQuality='high';x.drawImage(PIC.bg,0,0,W,H);
+ let q=x.createLinearGradient(0,0,0,H);q.addColorStop(0,'#ffffff66');q.addColorStop(.45,'#ffffffd9');q.addColorStop(1,'#ffffffb0');x.fillStyle=q;x.fillRect(44,44,W-88,H-88);
+ const mh=mem?330:398;x.drawImage(PIC.mem,0,0,PIC.mem.naturalWidth,PIC.mem.naturalWidth*mh/(W-104),52,52,W-104,mh);
+ x.strokeStyle='#a4afb8';x.lineWidth=4;x.strokeRect(48,48,W-96,H-96);x.lineWidth=1.5;x.strokeRect(36,36,W-72,H-72);
+ for(const [a,b] of [[42,42],[W-42,42],[42,H-42],[W-42,H-42]]){x.save();x.translate(a,b);x.rotate(Math.PI/4);x.fillStyle='#2f9cc9';x.fillRect(-19,-19,38,38);x.fillStyle='#8fdcf2';x.fillRect(-19,-19,19,19);x.fillStyle='#1c6f9c';x.fillRect(0,0,19,19);x.strokeStyle='#eef6fa';x.lineWidth=3;x.strokeRect(-19,-19,38,38);x.restore();}
+ x.textAlign='center';let y=52+mh+16;const lw=mem?470:560,lh=lw*316/808;x.drawImage(PIC.lock,C-lw/2,y,lw,lh);y+=lh+(mem?50:54);
+ T('＼ 本日の報告 ／　'+md(S.at.slice(0,10))+' '+S.at.slice(11)+' 時点',C,y,'700 31px '+GO,'#2a5480');
+ const ns=mem?200:240;y+=ns*(mem?.84:.88);x.font='500 '+ns+'px '+SE;const nw=x.measureText(t).width;x.font='500 62px '+SE;const s2='枚 / '+g+'枚',sw=x.measureText(s2).width,x0=C-(nw+18+sw)/2;
+ x.textAlign='left';q=x.createLinearGradient(0,y-ns*.65,0,y);q.addColorStop(0,'#6ba3cc');q.addColorStop(1,'#336797');T(t,x0,y,'500 '+ns+'px '+SE,q);T(s2,x0+nw+18,y,'500 62px '+SE,'#336797');x.textAlign='center';
+ y+=32;const bw=800,bx=C-bw/2;x.fillStyle='#d6edf8';rr(bx,y,bw,30,15);x.fill();x.save();x.clip();q=x.createLinearGradient(0,y,0,y+30);q.addColorStop(0,'#9bd6f0');q.addColorStop(1,'#437aa8');x.fillStyle=q;rr(bx,y,Math.max(30,bw*p),30,15);x.fill();x.restore();x.strokeStyle='#fff';x.lineWidth=3;rr(bx,y,bw,30,15);x.stroke();
+ y+=mem?112:122;x.font='700 46px '+SE;
+ if(t>=g)T('目標達成！『北海道&群馬』追加公演決定!!',C,y,'700 43px '+SE,'#b8336a');
+ else{const a='あと',b=String(left),c='枚で『北海道&群馬』追加公演決定!!',f1='700 38px '+SE,f2='500 80px '+SE;x.font=f1;const wa=x.measureText(a).width,wc=x.measureText(c).width;x.font=f2;const wb=x.measureText(b).width;let u=C-(wa+wb+wc+16)/2;x.textAlign='left';T(a,u,y,f1,'#2a5480');T(b,u+wa+8,y,f2,'#b8336a');T(c,u+wa+wb+16,y,f1,'#2a5480');x.textAlign='center';}
+ if(mem){y+=30;const m=S.ch,cw=(W-160)/m.length;m.forEach((c,i)=>{const a=80+cw*i+8,w=cw-16;x.save();rr(a,y,w,120,10);x.clip();x.fillStyle='#ffffffe6';x.fillRect(a,y,w,120);x.fillStyle=c.c;x.fillRect(a,y,w,44);x.restore();x.strokeStyle='#a4afb8';x.lineWidth=2;rr(a,y,w,120,10);x.stroke();T(c.n,a+w/2,y+33,'700 29px '+GO,'#fff');T(+c.v||0,a+w/2,y+102,'500 64px '+SE,'#336797');});}
+ y=H-196;const pl=(s,a,w)=>{x.fillStyle='#fff';rr(a-3,y-3,w+6,70,35);x.fill();x.fillStyle='#4a80ae';rr(a,y,w,64,32);x.fill();T(s,a+w/2,y+44,'700 33px '+GO,'#fff');};
+ pl(dl>0?'公演まであと'+dl+'日':dl===0?'本日公演！':'ありがとうございました',C-400,440);pl('全曲撮影可能',C+70,330);
+ T('12.31（木祝）赤羽 ReNY alpha　OPEN 15:00 / START 15:30',C,H-84,'500 35px '+SE,'#2a5480');
+ $('shot').src=cv.toDataURL('image/png');
+}
+const say=t=>{$('msg').textContent=t;delete $('msg').dataset.net;};
+function setv(i,v){S.ch[i].v=Math.max(0,Math.round(+v||0));D[S.ch[i].id]=1;S.at=now();draw();say('未保存の変更があります');}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=+b.dataset.i;setv(i,(+S.ch[i].v||0)+(+b.dataset.d));b.parentNode.querySelector('input').value=S.ch[i].v;});
+$('rows').addEventListener('input',e=>{if(e.target.dataset.i!==undefined)setv(+e.target.dataset.i,e.target.value);});
+$('goalIn').addEventListener('input',e=>{S.goal=Math.max(1,+e.target.value||300);D.goal=1;draw();say('未保存の変更があります');});
+$('dateIn').addEventListener('input',e=>{if(e.target.value){S.event=e.target.value;D.event=1;draw();say('未保存の変更があります');}});
+$('showKinds').addEventListener('change',()=>{text();img();});
+$('undo').addEventListener('click',()=>{D={};S=JSON.parse(JSON.stringify(B));init();say('保存済みの数字に戻しました');});
+// 保存済みの内容(B)を画面(S)に反映。自分が直している途中の欄(D)は残す
+function merge(){
+ S.ch.forEach((c,i)=>{if(D[c.id])return;c.v=B.ch[i].v;const el=$('ch'+i);if(el&&+el.value!==c.v)el.value=c.v;});
+ if(!D.goal){S.goal=B.goal;if(document.activeElement!==$('goalIn'))$('goalIn').value=S.goal;}
+ if(!D.event){S.event=B.event;if(document.activeElement!==$('dateIn'))$('dateIn').value=S.event;}
+ if(!Object.keys(D).length)S.at=B.at;
+ S.log=JSON.parse(JSON.stringify(B.log));draw();
+}
+const num=v=>Math.max(0,Math.round(+v||0));
+// ---- サーバーとのやりとり ----
+const API=location.hostname==='localhost'?'http://localhost:8787':'https://droptune-counter.suisei-droptune.workers.dev';
+const TK='dropTuneCounterToken';
+try{token=localStorage.getItem(TK);}catch(e){}
+function keep(t){token=t;try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK);}catch(e){}}
+async function call(path,body){
+ let r;
+ try{r=await fetch(API+path,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});}
+ catch(e){throw{status:0,message:'通信できませんでした。電波を確認してください'};}
+ const o=await r.json().catch(()=>({}));
+ if(!r.ok)throw{status:r.status,message:o.error||'うまくいきませんでした'};
+ return o;
+}
+function take(o){B.ch.forEach(c=>{c.v=num(o.counts[c.id]);});B.goal=o.goal;B.event=o.event;B.at=o.at||'';B.log=o.days;merge();}
+function gate(msg){$('app').hidden=true;$('gate').hidden=false;$('gateMsg').textContent=msg||'';openGate();}
+let setup=false;
+async function openGate(){
+ try{setup=!(await call('/status')).ready;}catch(e){$('gateLead').textContent=e.message;setTimeout(()=>{if(!$('gate').hidden)openGate();},5000);return;}
+ $('gateLead').textContent=setup?'最初に、みんなで使う合言葉を決めてください（8文字以上）。':'合言葉を入れてください。';
+ $('pass2w').hidden=!setup;$('pass2').required=setup;$('pass').autocomplete=setup?'new-password':'current-password';$('gateGo').textContent=setup?'この合言葉に決める':'開く';$('gateForm').hidden=false;
+}
+$('gateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const p=$('pass').value;
+ if(setup&&p!==$('pass2').value){$('gateMsg').textContent='2つの合言葉が違います';return;}
+ $('gateGo').disabled=true;$('gateMsg').textContent='確認中…';
+ try{keep((await call(setup?'/setup':'/login',{pass:p})).token);$('pass').value=$('pass2').value='';await enter();}
+ catch(x){$('gateMsg').textContent=x.message;if(x.status===409)openGate();}
+ $('gateGo').disabled=false;
+});
+async function enter(){const o=await call('/state');D={};B.at='';$('gate').hidden=true;$('gateMsg').textContent='';$('app').hidden=false;S=JSON.parse(JSON.stringify(B));init();take(o);say('');}
+async function refresh(){
+ if(!token||busy||$('app').hidden||document.hidden)return;
+ const n=seq;
+ try{const o=await call('/state');if(n===seq&&!busy){take(o);if($('msg').dataset.net){say('');}}}
+ catch(e){if(e.status===401){keep(null);gate(e.message);}else{say('最新の枚数を読み込めていません。表示が古いことがあります');$('msg').dataset.net='1';}}
+}
+setInterval(refresh,15000);document.addEventListener('visibilitychange',refresh);
+$('save').addEventListener('click',async()=>{
+ if(busy)return;
+ busy=true;seq++;$('save').disabled=true;say('保存中…');
+ const V={},b={counts:V},sent={};
+ S.ch.forEach(c=>{if(D[c.id])sent[c.id]=V[c.id]=num(c.v);});
+ if(D.goal)sent.goal=b.goal=S.goal;if(D.event)sent.event=b.event=S.event;
+ try{
+  const o=await call('/save',b);
+  for(const k in sent){const c=S.ch.find(c=>c.id===k);if((c?num(c.v):S[k])===sent[k])delete D[k];}
+  take(o);say(Object.keys(D).length?'保存しました。続けて直した分は未保存です':'保存しました（全員に反映）');
+ }catch(e){if(e.status===401){keep(null);gate(e.message);}else say('保存できませんでした。'+e.message);}
+ busy=false;$('save').disabled=false;
+});
+$('chgForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('chgMsg').textContent='変更中…';
+ try{keep((await call('/pass',{pass:$('oldPass').value,next:$('newPass').value})).token);$('oldPass').value=$('newPass').value='';$('chgMsg').textContent='合言葉を変えました。新しい合言葉をみんなに伝えてください';}
+ catch(x){$('chgMsg').textContent=x.message;}
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('postText').value);$('msg2').textContent='コピーしました';}catch(e){$('postText').select();$('msg2').textContent='選択したので、コピーしてください';}});
+$('dl').addEventListener('click',async()=>{
+ try{const f=new File([await (await fetch($('shot').src)).blob()],'dropTune_report_'+today()+'.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('msg2').textContent='保存しました';
+ }catch(e){if(e&&e.name==='AbortError')return;$('msg2').textContent='保存できませんでした。画像を長押しして保存してください';}
+});
+function init(){rows();$('goalIn').value=S.goal;$('dateIn').value=S.event;draw();}
+init();
+Promise.all(Object.values(PIC).map(i=>i.decode())).then(img).catch(()=>{});
+if(document.fonts){const s='あと枚で北海道群馬追加公演決定目標達成本日の報告時点0123';Promise.all(['500 60px "EB Garamond"','700 40px "Shippori Mincho"','500 40px "Shippori Mincho"','700 30px "Noto Sans JP"'].map(f=>document.fonts.load(f,s))).then(()=>document.fonts.ready).then(img).catch(()=>{});}
+if(token)enter().catch(e=>{if(e.status===401)keep(null);gate(e.status===401?'':e.message);});else gate();
+}
+</script>
+</body>
+</html>
