@@ -56,7 +56,7 @@ async function currentUser(req, env) {
   const token = cookieOf(req, "sid");
   if (!token) return null;
   return env.DB.prepare(
-    "SELECT u.id, u.email, u.name, u.is_admin FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.name, u.is_admin, u.oshi FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?"
   ).bind(token, Date.now()).first();
 }
 
@@ -66,6 +66,9 @@ async function startSession(env, userId) {
     .bind(token, userId, Date.now() + SESSION_DAYS * 864e5).run();
   return sessionCookie(token, SESSION_DAYS * 86400);
 }
+
+// 推しメンとして選べる値（サイトの member.js の OSHI と合わせる）。all は箱推し
+const OSHI_IDS = ["karen", "ao", "sena", "ruu", "kurumi", "all"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTACT_CATEGORIES = ["公演・チケットについて", "グッズについて", "取材・お仕事のご依頼", "その他"];
@@ -151,10 +154,18 @@ async function handle(req, env) {
   if (path === "/api/me" && method === "GET") {
     if (!user) return json({ user: null });
     return json({
-      user: { name: user.name, email: user.email, admin: !!user.is_admin },
+      user: { name: user.name, email: user.email, admin: !!user.is_admin, oshi: user.oshi || null },
       shows: await showsWithVisits(env, user.id),
       tickets: await ticketTotal(env, user.id),
     });
+  }
+
+  if (path === "/api/oshi" && method === "POST") {
+    if (!user) return fail("ログインしてください", 401);
+    const { oshi = null } = await readBody(req);
+    if (oshi !== null && !OSHI_IDS.includes(oshi)) return fail("推しメンを選び直してください");
+    await env.DB.prepare("UPDATE users SET oshi = ? WHERE id = ?").bind(oshi, user.id).run();
+    return json({ ok: true, oshi });
   }
 
   if (path === "/api/checkin" && method === "POST") {
@@ -172,6 +183,7 @@ async function handle(req, env) {
       ok: true,
       already: r.meta.changes === 0,
       name: user.name,
+      oshi: user.oshi || null,
       show: { id: show.id, label: show.label, city: show.city, venue: show.venue, date: show.date },
       shows: await showsWithVisits(env, user.id),
     });
