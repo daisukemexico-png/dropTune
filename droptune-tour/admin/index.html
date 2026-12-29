@@ -70,6 +70,18 @@
       <div id="perkList"></div>
     </section>
 
+    <section class="show-card" id="oshiPerkAdmin">
+      <h3>推しメン限定特典（個人特典）</h3>
+      <p class="meta">推しメンを設定したファンのマイページに、推しの特典一覧が出ます（箱推しは5人全員分）。下の公演のチケット購入枚数が各段階に届くと「達成」と表示されます。</p>
+      <form class="perk-edit" id="opkSettings">
+        <input name="title" maxlength="60" placeholder="タイトル（例：1stTOUR初日 12/31 個人特典）">
+        <label class="meta">枚数を数える公演
+          <select name="show" id="opkShow" style="margin-left:6px;padding:6px 8px;border:1px solid var(--silver);border-radius:8px;font:inherit"><option value="">全公演の合計</option></select></label>
+        <div><button class="btn btn--sm btn--fill">保存</button></div>
+      </form>
+      <div id="opkList"></div>
+    </section>
+
     <section class="show-card" id="adminsBox">
       <h3>管理者</h3>
       <p class="meta">管理画面を使える人です。追加する人には、先にマイページで新規登録してもらってください。そのあと、ニックネームかメールアドレスで探して「管理者にする」を押します。自分自身は外せません。</p>
@@ -317,6 +329,42 @@ $("#perkList").addEventListener("submit", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
+// ---- 推しメン限定特典 ----
+// 1行に1段階。「1：内容」「1枚：内容」「【1枚】内容」のどれでも読める
+const parseOpk = (text) => text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+  const m = l.match(/^[【\[]?\s*(\d+)\s*枚?\s*(?:購入で)?\s*[】\]]?\s*[：:、,]?\s*(.+)$/);
+  if (!m) throw new Error(`「${l}」の行は、先頭に枚数を入れてください（例：1：内容）`);
+  return { tier: Number(m[1]), text: m[2].trim() };
+});
+async function loadOshiPerksAdmin() {
+  const [{ title, show, perks }, { shows }] = await Promise.all([api("/admin/oshi-perks"), api("/admin/shows")]);
+  const f = $("#opkSettings");
+  f.title.value = title;
+  $("#opkShow").innerHTML = '<option value="">全公演の合計</option>' + shows.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}（${md(s.date)}）</option>`).join("");
+  $("#opkShow").value = show;
+  $("#opkList").innerHTML = OSHI.filter((o) => o.id !== "all").map((o) => `<form class="perk-edit" data-oshi="${o.id}">
+    <p style="font-size:14px">${oshiCell(o.id)}</p>
+    <textarea name="lines" rows="5" placeholder="1：特典の内容&#10;3：特典の内容&#10;10：特典の内容">${esc(perks.filter((p) => p.oshi === o.id).map((p) => `${p.tier}：${p.text}`).join("\n"))}</textarea>
+    <div><button class="btn btn--sm btn--fill">保存</button></div>
+  </form>`).join("");
+}
+$("#opkSettings").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector("button");
+  try {
+    await api("/admin/oshi-perks/settings", { title: f.title.value, show: f.show.value });
+    b.textContent = "保存しました"; setTimeout(() => (b.textContent = "保存"), 1500);
+  } catch (err) { alert(err.message); }
+});
+$("#opkList").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, b = f.querySelector("button");
+  try {
+    await api("/admin/oshi-perks", { oshi: f.dataset.oshi, perks: parseOpk(f.lines.value) });
+    b.textContent = "保存しました"; setTimeout(() => (b.textContent = "保存"), 1500);
+  } catch (err) { alert(err.message); }
+});
+
 // ---- お問い合わせ ----
 let CONTACTS = [];
 function contactRow(c) {
@@ -423,6 +471,7 @@ $("#reset").addEventListener("submit", async (e) => {
     $("#panel").hidden = false;
     await load();
     await loadPerks();
+    await loadOshiPerksAdmin();
     await loadContacts();
     await loadAdmins();
     await loadMembers();

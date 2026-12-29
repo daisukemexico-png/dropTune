@@ -63,3 +63,16 @@ CREATE TABLE IF NOT EXISTS contacts (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS contacts_created ON contacts(created_at);
+-- 推しメン限定特典（メンバーごとの個人特典。tier 枚以上で達成）
+CREATE TABLE IF NOT EXISTS oshi_perks (
+  oshi TEXT NOT NULL,
+  sort INTEGER NOT NULL,
+  tier INTEGER NOT NULL,
+  text TEXT NOT NULL,
+  PRIMARY KEY (oshi, sort)
+);
+-- サイト全体の設定（推しメン限定特典のタイトルと、枚数を数える公演など）
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

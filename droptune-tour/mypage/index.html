@@ -65,6 +65,12 @@
       <p class="msg" id="oshiMsg" hidden></p>
     </section>
 
+    <section class="frame" id="oshiPerkBox">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Oshi Perks<small id="oshiPerkTitle">推しメン限定特典</small></h2>
+      <div id="oshiPerks"><p class="fine" style="text-align:center">読み込み中…</p></div>
+    </section>
+
     <section class="frame">
       <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
       <h2 class="h2">Reward<small>スタンプ特典</small></h2>
@@ -142,6 +148,36 @@ function renderOshi(me) {
       <img src="${m.img}" alt="" loading="lazy"><span>${esc(m.name)}</span>
     </button>`).join("");
   $("#oshiClear").hidden = !o;
+  loadOshiPerks();
+}
+
+// 推しメン限定特典（推しの個人特典の一覧。チケット枚数が届いた段階に「達成」を付ける）
+let opkSeq = 0;
+async function loadOshiPerks() {
+  const box = $("#oshiPerks"), seq = ++opkSeq;
+  try {
+    const r = await api("/oshi-perks");
+    if (seq !== opkSeq) return; // 推しメンを続けて変えたときは、最後の結果だけ表示する
+    $("#oshiPerkTitle").textContent = r.title;
+    if (!r.oshi) {
+      box.innerHTML = `<p class="fine" style="text-align:center">上で推しメンを選ぶと、推しの個人特典が見られます。</p>`;
+      return;
+    }
+    const n = r.tickets || 0;
+    box.innerHTML = `<p class="opk-count">${r.showLabel ? esc(r.showLabel) + "の" : ""}チケット購入枚数 <b>${n}</b> 枚</p>
+      <p class="fine" style="text-align:center;margin-bottom:14px">購入枚数は運営が確認して登録します。反映まで時間がかかることがあります。</p>` +
+      r.groups.map((g) => {
+        const m = oshiOf(g.oshi);
+        return `<div class="opk" style="--c:${m.ink};--g:${m.grad}">
+          <p class="opk__name"><img src="${m.img}" alt="">${esc(m.name)}</p>
+          ${g.perks.length ? `<ul>${g.perks.map((p) => `<li class="${n >= p.tier ? "is-got" : ""}">
+            <b>${p.tier}枚</b><span>${esc(p.text)}</span>${n >= p.tier ? '<em>達成</em>' : ""}</li>`).join("")}</ul>`
+            : '<p class="fine">特典は準備中です</p>'}
+        </div>`;
+      }).join("");
+  } catch (e) {
+    box.innerHTML = `<p class="msg">${esc(e.message)}</p>`;
+  }
 }
 
 async function saveOshi(me, oshi) {
