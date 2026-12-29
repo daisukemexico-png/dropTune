@@ -70,13 +70,30 @@
       <div id="perkList"></div>
     </section>
 
+    <section class="show-card" id="voucherAdmin">
+      <h3>特典の引換状況</h3>
+      <p class="meta">誰がどの特典を受け取ったか、会場で使ったか、郵送の送り先を確認できます。郵送の特典は、送ったら「発送済みにする」を押してください。</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin:8px 0">
+        <select id="vcFilter" style="padding:6px 8px;border:1px solid var(--silver);border-radius:8px;font:inherit">
+          <option value="">すべて</option><option value="unused">会場：未使用</option><option value="used">会場：使用済</option>
+          <option value="mail">郵送：未発送</option><option value="noaddr">郵送：お届け先未登録</option><option value="shipped">郵送：発送済み</option>
+        </select>
+        <select id="vcOshi" style="padding:6px 8px;border:1px solid var(--silver);border-radius:8px;font:inherit"><option value="">全メンバー</option></select>
+        <span class="meta" id="vcCount"></span>
+        <button type="button" class="btn btn--sm btn--line" id="vcCsv">CSV でダウンロード</button>
+      </div>
+      <div class="adm-members"><table class="tbl" id="vcTable"></table></div>
+    </section>
+
     <section class="show-card" id="oshiPerkAdmin">
       <h3>推しメン限定特典（個人特典）</h3>
-      <p class="meta">推しメンを設定したファンのマイページに、推しの特典一覧が出ます（箱推しは5人全員分）。下の公演のチケット購入枚数が各段階に届くと「達成」と表示されます。</p>
+      <p class="meta">推しメンを設定したファンのマイページに、推しの特典一覧が出ます（箱推しは5人全員分）。下の公演のチケット購入枚数が各段階に届くと「達成」になり、1人推しのファンには電子引換券が自動で付きます（箱推しには付きません）。引換券が付いたファンは、推しメンを変更できなくなります。</p>
       <form class="perk-edit" id="opkSettings">
         <input name="title" maxlength="60" placeholder="タイトル（例：1stTOUR初日 12/31 個人特典）">
         <label class="meta">枚数を数える公演
           <select name="show" id="opkShow" style="margin-left:6px;padding:6px 8px;border:1px solid var(--silver);border-radius:8px;font:inherit"><option value="">全公演の合計</option></select></label>
+        <label class="meta">スタッフ用の暗証番号（引換券を使用済みにするときに入力。4〜8桁の数字）
+          <input name="pin" inputmode="numeric" maxlength="8" placeholder="例：1231" style="margin-top:4px"></label>
         <div><button class="btn btn--sm btn--fill">保存</button></div>
       </form>
       <div id="opkList"></div>
@@ -330,39 +347,113 @@ $("#perkList").addEventListener("submit", async (e) => {
 });
 
 // ---- 推しメン限定特典 ----
-// 1行に1段階。「1：内容」「1枚：内容」「【1枚】内容」のどれでも読める
-const parseOpk = (text) => text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
-  const m = l.match(/^[【\[]?\s*(\d+)\s*枚?\s*(?:購入で)?\s*[】\]]?\s*[：:、,]?\s*(.+)$/);
-  if (!m) throw new Error(`「${l}」の行は、先頭に枚数を入れてください（例：1：内容）`);
-  return { tier: Number(m[1]), text: m[2].trim() };
-});
+// 1段階 = 枚数・内容・受け取り方（会場で引換／後日郵送）・利用期限
+const ymd = (ms) => { if (!ms) return ""; const d = new Date(ms + 9 * 3600e3); return d.toISOString().slice(0, 10); };
+const opkRow = (p = {}) => `<div class="opk-row">
+  <label><input name="tier" type="number" min="1" max="999" value="${p.tier || ""}" placeholder="枚数">枚</label>
+  <input name="text" maxlength="200" value="${esc(p.text || "")}" placeholder="特典の内容">
+  <select name="kind"><option value="venue"${p.kind === "mail" ? "" : " selected"}>会場で引換</option><option value="mail"${p.kind === "mail" ? " selected" : ""}>後日郵送</option></select>
+  <label class="meta">期限 <input name="expires" type="date" value="${ymd(p.expires_at)}"></label>
+  <button type="button" class="btn btn--sm btn--line" data-act="del" aria-label="この段階を消す">×</button>
+</div>`;
+const readOpk = (f) => [...f.querySelectorAll(".opk-row")].map((r) => ({
+  tier: Number(r.querySelector("[name=tier]").value), text: r.querySelector("[name=text]").value,
+  kind: r.querySelector("[name=kind]").value, expires: r.querySelector("[name=expires]").value,
+})).filter((p) => p.tier || p.text.trim());
 async function loadOshiPerksAdmin() {
-  const [{ title, show, perks }, { shows }] = await Promise.all([api("/admin/oshi-perks"), api("/admin/shows")]);
+  const [{ title, show, pin, perks }, { shows }] = await Promise.all([api("/admin/oshi-perks"), api("/admin/shows")]);
   const f = $("#opkSettings");
   f.title.value = title;
+  f.pin.value = pin;
   $("#opkShow").innerHTML = '<option value="">全公演の合計</option>' + shows.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}（${md(s.date)}）</option>`).join("");
   $("#opkShow").value = show;
   $("#opkList").innerHTML = OSHI.filter((o) => o.id !== "all").map((o) => `<form class="perk-edit" data-oshi="${o.id}">
     <p style="font-size:14px">${oshiCell(o.id)}</p>
-    <textarea name="lines" rows="5" placeholder="1：特典の内容&#10;3：特典の内容&#10;10：特典の内容">${esc(perks.filter((p) => p.oshi === o.id).map((p) => `${p.tier}：${p.text}`).join("\n"))}</textarea>
-    <div><button class="btn btn--sm btn--fill">保存</button></div>
+    <div class="opk-rows">${perks.filter((p) => p.oshi === o.id).map(opkRow).join("")}</div>
+    <div class="row"><button type="button" class="btn btn--sm btn--line" data-act="add">＋ 段階を追加</button><button class="btn btn--sm btn--fill">保存</button></div>
   </form>`).join("");
 }
 $("#opkSettings").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, b = f.querySelector("button");
   try {
-    await api("/admin/oshi-perks/settings", { title: f.title.value, show: f.show.value });
+    await api("/admin/oshi-perks/settings", { title: f.title.value, show: f.show.value, pin: f.pin.value });
     b.textContent = "保存しました"; setTimeout(() => (b.textContent = "保存"), 1500);
   } catch (err) { alert(err.message); }
+});
+$("#opkList").addEventListener("click", (e) => {
+  const act = e.target.dataset.act;
+  if (act === "add") e.target.closest("form").querySelector(".opk-rows").insertAdjacentHTML("beforeend", opkRow());
+  if (act === "del") e.target.closest(".opk-row").remove();
 });
 $("#opkList").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, b = f.querySelector("button");
   try {
-    await api("/admin/oshi-perks", { oshi: f.dataset.oshi, perks: parseOpk(f.lines.value) });
+    await api("/admin/oshi-perks", { oshi: f.dataset.oshi, perks: readOpk(f) });
+    loadVouchersAdmin();
     b.textContent = "保存しました"; setTimeout(() => (b.textContent = "保存"), 1500);
   } catch (err) { alert(err.message); }
+});
+
+// ---- 特典の引換状況 ----
+let VCS = [];
+const vcStatus = (v) => v.kind === "mail"
+  ? (v.shipped_at ? "発送済み" : v.zip ? "未発送" : "お届け先未登録")
+  : (v.used_at ? "使用済" : v.expires_at && Date.now() > v.expires_at ? "期限切れ" : "未使用");
+function vcList() {
+  const f = $("#vcFilter").value, o = $("#vcOshi").value;
+  return VCS.filter((v) => (!o || v.oshi === o) && ({
+    "": true, unused: v.kind === "venue" && !v.used_at, used: v.kind === "venue" && v.used_at,
+    mail: v.kind === "mail" && !v.shipped_at, noaddr: v.kind === "mail" && !v.zip, shipped: v.kind === "mail" && v.shipped_at,
+  })[f]);
+}
+function renderVouchersAdmin() {
+  const list = vcList();
+  $("#vcCount").textContent = `${list.length} 件`;
+  $("#vcTable").innerHTML = `<thead><tr><th>ファン</th><th>推しメン</th><th>特典</th><th>受け取り</th><th>状態</th><th>日時</th><th>お届け先</th><th></th></tr></thead><tbody>` +
+    (list.length ? list.map((v) => `<tr data-id="${v.id}">
+      <td>${esc(v.nickname)}<br><span class="meta">${esc(v.email)}</span></td>
+      <td>${oshiCell(v.oshi)}</td>
+      <td><b>${v.tier}枚</b> ${esc(v.text)}${v.expires_at ? `<br><span class="meta">期限 ${fmtDateTime(v.expires_at)}</span>` : ""}</td>
+      <td>${v.kind === "mail" ? "後日郵送" : "会場で引換"}</td>
+      <td><b>${vcStatus(v)}</b></td>
+      <td class="meta">${v.used_at ? "使用 " + fmtDateTime(v.used_at) : v.shipped_at ? "発送 " + fmtDateTime(v.shipped_at) : "付与 " + fmtDateTime(v.granted_at)}</td>
+      <td>${v.kind === "mail" ? (v.zip ? `〒${esc(v.zip)}<br>${esc(v.address)}<br>${esc(v.ship_name)} 様` : '<span class="meta">未登録</span>') : ""}</td>
+      <td>${v.kind === "mail"
+        ? `<button class="btn btn--sm ${v.shipped_at ? "btn--line" : "btn--fill"}" data-act="${v.shipped_at ? "unship" : "ship"}">${v.shipped_at ? "未発送に戻す" : "発送済みにする"}</button>`
+        : v.used_at ? `<button class="btn btn--sm btn--line" data-act="unuse">使用を取り消す</button>` : ""}</td>
+    </tr>`).join("") : `<tr><td colspan="8" class="meta">表示する引換券はありません</td></tr>`) + "</tbody>";
+}
+async function loadVouchersAdmin() {
+  const { vouchers } = await api("/admin/vouchers");
+  VCS = vouchers;
+  if ($("#vcOshi").options.length === 1)
+    $("#vcOshi").insertAdjacentHTML("beforeend", OSHI.filter((o) => o.id !== "all").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join(""));
+  renderVouchersAdmin();
+}
+$("#vcFilter").addEventListener("change", renderVouchersAdmin);
+$("#vcOshi").addEventListener("change", renderVouchersAdmin);
+$("#vcTable").addEventListener("click", async (e) => {
+  const act = e.target.dataset.act; if (!act) return;
+  if (act === "unuse" && !confirm("この引換券を「未使用」に戻しますか？")) return;
+  try {
+    await api(`/admin/vouchers/${e.target.closest("tr").dataset.id}`, { action: act });
+    await loadVouchersAdmin();
+  } catch (err) { alert(err.message); }
+});
+$("#vcCsv").addEventListener("click", () => {
+  const head = ["ニックネーム", "メールアドレス", "推しメン", "枚数", "特典", "受け取り", "状態", "利用期限", "付与日時", "使用日時", "発送日時", "郵便番号", "住所", "お名前"];
+  const t = (ms) => (ms ? fmtDateTime(ms) : "");
+  const rows = vcList().map((v) => [v.nickname, v.email, oshiName(v.oshi), v.tier, v.text, v.kind === "mail" ? "後日郵送" : "会場で引換", vcStatus(v),
+    t(v.expires_at), t(v.granted_at), t(v.used_at), t(v.shipped_at), v.zip || "", v.address || "", v.ship_name || ""]);
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `droptune-vouchers_${stamp}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
 // ---- お問い合わせ ----
@@ -472,6 +563,7 @@ $("#reset").addEventListener("submit", async (e) => {
     await load();
     await loadPerks();
     await loadOshiPerksAdmin();
+    await loadVouchersAdmin();
     await loadContacts();
     await loadAdmins();
     await loadMembers();

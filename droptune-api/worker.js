@@ -75,6 +75,27 @@ async function oshiPerkSettings(env) {
   return { title: kv.oshi_perk_title || "推しメン限定特典", show: row ? show : "", showLabel: row ? row.label : "" };
 }
 
+// 電子引換券：推しメン（箱推しは除く）とチケット枚数から、達成した段階の引換券を付ける。
+// 枚数が減った・推しメンが変わったときは、まだ使っていない引換券だけ外す。userId=0 で全員分。
+const TICKETS_SQL = "(SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id AND (?3 = '' OR t.show_id = ?3))";
+async function syncVouchers(env, userId = 0) {
+  const st = await oshiPerkSettings(env);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO vouchers (user_id, oshi, tier, text, kind, expires_at, granted_at)
+       SELECT u.id, p.oshi, p.tier, p.text, p.kind, p.expires_at, ?1 FROM users u JOIN oshi_perks p ON p.oshi = u.oshi
+        WHERE (?2 = 0 OR u.id = ?2) AND p.tier <= ${TICKETS_SQL}`
+    ).bind(Date.now(), userId, st.show),
+    env.DB.prepare(
+      `DELETE FROM vouchers WHERE used_at IS NULL AND shipped_at IS NULL AND (?2 = 0 OR user_id = ?2) AND ?1 = ?1
+         AND NOT EXISTS (SELECT 1 FROM users u JOIN oshi_perks p ON p.oshi = u.oshi
+                          WHERE u.id = vouchers.user_id AND p.oshi = vouchers.oshi AND p.tier = vouchers.tier AND p.tier <= ${TICKETS_SQL})`
+    ).bind(0, userId, st.show),
+  ]);
+}
+// 日付（YYYY-MM-DD）→ その日の 23:59:59（日本時間）のミリ秒
+const endOfDayJst = (d) => Date.parse(`${d}T23:59:59+09:00`);
+
 // 推しメンとして選べる値（サイトの member.js の OSHI と合わせる）。all は箱推し
 const OSHI_IDS = ["karen", "ao", "sena", "ruu", "kurumi", "all"];
 
@@ -172,6 +193,8 @@ async function handle(req, env) {
     if (!user) return fail("ログインしてください", 401);
     const { oshi = null } = await readBody(req);
     if (oshi !== null && !OSHI_IDS.includes(oshi)) return fail("推しメンを選び直してください");
+    if (oshi !== (user.oshi || null) && await env.DB.prepare("SELECT 1 FROM vouchers WHERE user_id = ?").bind(user.id).first())
+      return fail("特典の引換券が出ているため、推しメンは変更できません。変更したいときはお問い合わせからご連絡ください", 409);
     await env.DB.prepare("UPDATE users SET oshi = ? WHERE id = ?").bind(oshi, user.id).run();
     return json({ ok: true, oshi });
   }
@@ -218,15 +241,55 @@ async function handle(req, env) {
     if (!user.oshi) return json({ oshi: null, title: st.title });
     const ids = user.oshi === "all" ? OSHI_IDS.filter((x) => x !== "all") : [user.oshi];
     const { results } = await env.DB.prepare(
-      `SELECT oshi, tier, text FROM oshi_perks WHERE oshi IN (${ids.map(() => "?").join(",")}) ORDER BY tier, sort`
+      `SELECT oshi, tier, text, kind, expires_at FROM oshi_perks WHERE oshi IN (${ids.map(() => "?").join(",")}) ORDER BY tier, sort`
     ).bind(...ids).all();
     const t = st.show
       ? await env.DB.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM tickets WHERE user_id = ? AND show_id = ?").bind(user.id, st.show).first()
       : { n: await ticketTotal(env, user.id) };
     return json({
       oshi: user.oshi, title: st.title, show: st.show, showLabel: st.showLabel, tickets: t.n,
-      groups: ids.map((id) => ({ oshi: id, perks: results.filter((p) => p.oshi === id).map(({ tier, text }) => ({ tier, text })) })),
+      groups: ids.map((id) => ({ oshi: id, perks: results.filter((p) => p.oshi === id).map(({ tier, text, kind, expires_at }) => ({ tier, text, kind, expires_at })) })),
     });
+  }
+
+  // ---- 電子引換券とお届け先 ----
+  if (path === "/api/vouchers" && method === "GET") {
+    if (!user) return fail("ログインしてください", 401);
+    await syncVouchers(env, user.id);
+    const { results } = await env.DB.prepare(
+      "SELECT id, oshi, tier, text, kind, expires_at, granted_at, used_at, shipped_at FROM vouchers WHERE user_id = ? ORDER BY oshi, tier"
+    ).bind(user.id).all();
+    const address = await env.DB.prepare("SELECT name, zip, address FROM addresses WHERE user_id = ?").bind(user.id).first();
+    return json({ vouchers: results, address: address || null, locked: results.length > 0 });
+  }
+  const vm = path.match(/^\/api\/vouchers\/(\d+)\/use$/);
+  if (vm && method === "POST") {
+    if (!user) return fail("ログインしてください", 401);
+    if (await limited(env, "pin:" + user.id, 10)) return fail("暗証番号の入力が続いています。しばらく時間をおいてからお試しください", 429);
+    const { pin = "" } = await readBody(req);
+    const v = await env.DB.prepare("SELECT id, kind, expires_at, used_at FROM vouchers WHERE id = ? AND user_id = ?").bind(Number(vm[1]), user.id).first();
+    if (!v) return fail("引換券が見つかりません", 404);
+    if (v.kind !== "venue") return fail("この特典は後日郵送でお届けします");
+    if (v.used_at) return fail("この引換券は使用済みです");
+    if (v.expires_at && Date.now() > v.expires_at) return fail("この引換券は有効期限が切れています");
+    const st = await env.DB.prepare("SELECT value FROM settings WHERE key = 'staff_pin'").first();
+    if (!st || !st.value) return fail("スタッフ用の暗証番号がまだ設定されていません");
+    if (String(pin).trim() !== st.value) return fail("暗証番号が違います");
+    const now = Date.now();
+    await env.DB.prepare("UPDATE vouchers SET used_at = ? WHERE id = ? AND used_at IS NULL").bind(now, v.id).run();
+    return json({ ok: true, used_at: now });
+  }
+  if (path === "/api/address" && method === "POST") {
+    if (!user) return fail("ログインしてください", 401);
+    const { name = "", zip = "", address = "" } = await readBody(req);
+    const n = String(name).trim(), z = String(zip).trim().replace(/[－ー−]/g, "-"), a = String(address).trim();
+    if (!n || n.length > 40) return fail("お名前は1〜40文字で入れてください");
+    if (!/^\d{3}-?\d{4}$/.test(z)) return fail("郵便番号は7桁の数字で入れてください（例：123-4567）");
+    if (!a || a.length > 200) return fail("住所は1〜200文字で入れてください");
+    const zz = z.replace("-", "").replace(/^(\d{3})(\d{4})$/, "$1-$2");
+    await env.DB.prepare("INSERT OR REPLACE INTO addresses (user_id, name, zip, address, updated_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(user.id, n, zz, a, Date.now()).run();
+    return json({ ok: true, address: { name: n, zip: zz, address: a } });
   }
 
   // ---- お問い合わせ（ログイン不要。内容は管理画面で確認する） ----
@@ -334,6 +397,7 @@ async function handle(req, env) {
         ).bind(Number(m[1]), id, n));
       }
       if (stmts.length) await env.DB.batch(stmts);
+      await syncVouchers(env, Number(m[1]));
       return json({ ok: true, total: await ticketTotal(env, Number(m[1])) });
     }
     // 限定特典の中身の編集
@@ -361,18 +425,22 @@ async function handle(req, env) {
     // 推しメン限定特典の内容（メンバーごとの段階と内容、タイトル、枚数を数える公演）
     if (path === "/api/admin/oshi-perks" && method === "GET") {
       const st = await oshiPerkSettings(env);
-      const { results } = await env.DB.prepare("SELECT oshi, tier, text FROM oshi_perks ORDER BY oshi, tier, sort").all();
-      return json({ title: st.title, show: st.show, perks: results });
+      const { results } = await env.DB.prepare("SELECT oshi, tier, text, kind, expires_at FROM oshi_perks ORDER BY oshi, tier, sort").all();
+      const pin = await env.DB.prepare("SELECT value FROM settings WHERE key = 'staff_pin'").first();
+      return json({ title: st.title, show: st.show, pin: pin ? pin.value : "", perks: results });
     }
     if (path === "/api/admin/oshi-perks/settings" && method === "POST") {
-      const { title = "", show = "" } = await readBody(req);
-      const t = String(title).trim(), sh = String(show);
+      const { title = "", show = "", pin = "" } = await readBody(req);
+      const t = String(title).trim(), sh = String(show), pn = String(pin).trim();
       if (t.length > 60) return fail("タイトルは60文字までです");
+      if (pn && !/^\d{4,8}$/.test(pn)) return fail("暗証番号は4〜8桁の数字にしてください");
       if (sh && !(await env.DB.prepare("SELECT 1 FROM shows WHERE id = ?").bind(sh).first())) return fail("その公演はありません");
       await env.DB.batch([
         env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('oshi_perk_title', ?)").bind(t),
         env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('oshi_perk_show', ?)").bind(sh),
+        env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('staff_pin', ?)").bind(pn),
       ]);
+      await syncVouchers(env);
       return json({ ok: true });
     }
     if (path === "/api/admin/oshi-perks" && method === "POST") {
@@ -381,15 +449,50 @@ async function handle(req, env) {
       if (!Array.isArray(perks) || perks.length > 20) return fail("特典は20段階までです");
       const rows = [];
       for (const p of perks) {
-        const tier = Number(p?.tier), text = String(p?.text ?? "").trim();
+        const tier = Number(p?.tier), text = String(p?.text ?? "").trim(), kind = p?.kind === "mail" ? "mail" : "venue";
+        const exp = String(p?.expires ?? "").trim();
         if (!Number.isInteger(tier) || tier < 1 || tier > 999) return fail("枚数は1〜999の数字で入れてください");
         if (!text || text.length > 200) return fail("各段階の内容は1〜200文字で入れてください");
-        rows.push([tier, text]);
+        if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) return fail("利用期限は日付で入れてください");
+        if (rows.some((r) => r[0] === tier)) return fail(`${tier}枚の段階が2つあります。1つにまとめてください`);
+        rows.push([tier, text, kind, exp ? endOfDayJst(exp) : null]);
       }
       await env.DB.batch([
         env.DB.prepare("DELETE FROM oshi_perks WHERE oshi = ?").bind(oshi),
-        ...rows.map(([tier, text], i) => env.DB.prepare("INSERT INTO oshi_perks (oshi, sort, tier, text) VALUES (?, ?, ?, ?)").bind(oshi, i + 1, tier, text)),
+        ...rows.map(([tier, text, kind, exp], i) => env.DB.prepare("INSERT INTO oshi_perks (oshi, sort, tier, text, kind, expires_at) VALUES (?, ?, ?, ?, ?, ?)").bind(oshi, i + 1, tier, text, kind, exp)),
+        // まだ使っていない引換券にも、新しい内容・受け取り方・期限を反映する
+        env.DB.prepare(`UPDATE vouchers SET text = p.text, kind = p.kind, expires_at = p.expires_at
+                          FROM oshi_perks p WHERE p.oshi = vouchers.oshi AND p.tier = vouchers.tier
+                           AND vouchers.oshi = ? AND vouchers.used_at IS NULL AND vouchers.shipped_at IS NULL`).bind(oshi),
       ]);
+      await syncVouchers(env);
+      return json({ ok: true });
+    }
+    // 電子引換券の一覧（誰がどの特典を使ったか／郵送の送り先）
+    if (path === "/api/admin/vouchers" && method === "GET") {
+      await syncVouchers(env);
+      const { results } = await env.DB.prepare(
+        `SELECT v.id, v.oshi, v.tier, v.text, v.kind, v.expires_at, v.granted_at, v.used_at, v.shipped_at,
+                u.id AS user_id, u.name AS nickname, u.email, a.name AS ship_name, a.zip, a.address
+           FROM vouchers v JOIN users u ON u.id = v.user_id LEFT JOIN addresses a ON a.user_id = v.user_id
+          WHERE u.is_admin = 0 OR ?1 = 1
+          ORDER BY v.granted_at DESC, v.oshi, v.tier LIMIT 5000`
+      ).bind(url.searchParams.get("demo") === "1" ? 1 : 0).all();
+      return json({ vouchers: results });
+    }
+    if ((m = path.match(/^\/api\/admin\/vouchers\/(\d+)$/)) && method === "POST") {
+      const { action = "" } = await readBody(req);
+      const id = Number(m[1]), now = Date.now();
+      const sql = {
+        ship: "UPDATE vouchers SET shipped_at = ? WHERE id = ? AND kind = 'mail'",
+        unship: "UPDATE vouchers SET shipped_at = NULL WHERE id = ?",
+        use: "UPDATE vouchers SET used_at = ? WHERE id = ? AND used_at IS NULL",
+        unuse: "UPDATE vouchers SET used_at = NULL WHERE id = ?",
+      }[action];
+      if (!sql) return fail("操作を選び直してください");
+      const stmt = env.DB.prepare(sql);
+      const r = await (action.startsWith("un") ? stmt.bind(id) : stmt.bind(now, id)).run();
+      if (!r.meta.changes) return fail("引換券が見つからないか、すでにその状態です", 404);
       return json({ ok: true });
     }
     // 管理者の一覧と、管理者にする／外す
