@@ -6,9 +6,13 @@ CREATE TABLE IF NOT EXISTS users (
   pw_salt TEXT NOT NULL,
   is_admin INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  oshi TEXT -- 推しメン（メンバーID か all＝箱推し。未設定は NULL）
+  oshi TEXT, -- 推しメン（メンバーID か all＝箱推し。未設定は NULL）
+  login TEXT  -- ログイン名（下のインデックスで重複不可）
 );
 -- 既存のデータベースに足すとき：ALTER TABLE users ADD COLUMN oshi TEXT;
+-- ログイン名（ニックネームを NFKC・小文字・空白なしにそろえたもの）。メールなしの登録者の email は「nomail:…」の仮の値
+-- 既存のデータベースに足すとき：ALTER TABLE users ADD COLUMN login TEXT; （既存行を埋めてから）CREATE UNIQUE INDEX users_login ON users(login);
+CREATE UNIQUE INDEX IF NOT EXISTS users_login ON users(login);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
