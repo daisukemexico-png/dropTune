@@ -94,14 +94,13 @@ textarea{display:block;width:100%;min-height:400px;font:16px/1.6 "Noto Sans JP",
 <path d="M50 104q18-46 62-62" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="43" cy="129" r="6" fill="#fff"/>
 <g fill="#ffffff99" stroke="#6fb2d6" stroke-width="1.5"><circle cx="280" cy="60" r="12"/><circle cx="262" cy="30" r="6"/><circle cx="16" cy="246" r="10"/><circle cx="36" cy="272" r="5"/></g></svg>
 <div class="num"><b id="total">0</b><span id="ofGoal">/ 300枚</span></div></div>
-<div class="kinds" id="kinds"></div>
 <div class="big" id="headline">あと<em>300</em>枚で<br>『北海道&amp;群馬』追加公演決定</div>
 <div class="pills"><div class="pill" id="pct">達成率 0%</div><div class="pill" id="daysLeft">公演まであと–日</div></div>
 <p class="when">12.31（木祝）赤羽 ReNY alpha<br>OPEN 15:00 / START 15:30 / 特典会 16:15</p>
 <p class="msg" id="updated" style="margin-top:6px">更新 –</p>
 </section>
 
-<section><h2>券種ごとの枚数</h2>
+<section><h2>チケット枚数</h2>
 <div class="card"><div id="rows"></div>
 <div class="goal"><label>目標枚数<input id="goalIn" type="number" min="1" inputmode="numeric"></label><label>公演日<input id="dateIn" type="date"></label></div>
 <div class="acts"><button class="pri" id="save">この数字で更新</button><button class="sec" id="undo">元に戻す</button><span class="msg" id="msg" role="status"></span></div></div></section>
@@ -112,7 +111,6 @@ textarea{display:block;width:100%;min-height:400px;font:16px/1.6 "Noto Sans JP",
 
 <section style="padding-bottom:10px"><h2>投稿用の「本日の報告」</h2>
 <img id="shot" alt="本日の報告の画像">
-<label class="tog"><input type="checkbox" id="showKinds" checked>券種ごとの内訳も画像と投稿文に入れる</label>
 <textarea id="postText" aria-label="投稿文"></textarea>
 <div class="acts"><button class="pri" id="dl">画像を保存</button><button class="sec" id="copy">投稿文をコピー</button><span class="msg" id="msg2" role="status"></span></div>
 <p class="note">画像を保存できないときは、画像を長押し（右クリック）して保存してください。<br>保存した枚数は、このページを開いている全員の画面に反映されます。合言葉を知っている人は、枚数を見て更新できます。</p>
@@ -121,7 +119,7 @@ textarea{display:block;width:100%;min-height:400px;font:16px/1.6 "Noto Sans JP",
 <img src="/counter/img/foot.jpg" width="1023" height="159" alt="VIP 7,000円+1D、前方 4,000円+1D、一般 2,000円+1D">
 </main>
 
-<script id="st" type="application/json">{"goal":300,"event":"2026-12-31","at":"","log":[],"ch":[{"id":"vip","n":"VIP","c":"#7a63b8","v":0},{"id":"front","n":"前方","c":"#2f6db0","v":0},{"id":"gen","n":"一般","c":"#2f86a3","v":0},{"id":"hand","n":"手売り","c":"#b34f80","v":0}]}</script>
+<script id="st" type="application/json">{"goal":300,"event":"2026-12-31","at":"","log":[],"ch":[{"id":"total","n":"合計","c":"#2f6db0","v":0}]}</script>
 <script id="pic" type="application/json">{"bg":"/counter/img/bg.jpg","mem":"/counter/img/mem.jpg","lock":"/counter/img/lock.png"}</script>
 <script>
 {
@@ -136,33 +134,29 @@ const days=()=>{const [y,m,d]=S.event.split('-').map(Number);const t=new Date();
 const md=s=>{const [y,m,d]=s.split('-').map(Number);return m+'/'+d+'（'+'日月火水木金土'[new Date(y,m-1,d).getDay()]+'）'};
 function rows(){
  $('rows').innerHTML=S.ch.map((c,i)=>`<div class="row"><div class="nm"><span class="gem" style="background:${esc(c.c)}"></span><span>${esc(c.n)}</span></div>
- <div class="ctl"><button data-i="${i}" data-d="-1" aria-label="${esc(c.n)}を1減らす">−</button><input data-i="${i}" id="ch${i}" type="number" min="0" inputmode="numeric" value="${+c.v||0}" aria-label="${esc(c.n)}の枚数"><button data-i="${i}" data-d="1" aria-label="${esc(c.n)}を1増やす">＋</button></div>
- <div class="bar"><i data-b="${i}" style="background:${esc(c.c)}"></i></div></div>`).join('');
+ <div class="ctl"><button data-i="${i}" data-d="-1" aria-label="${esc(c.n)}を1減らす">−</button><input data-i="${i}" id="ch${i}" type="number" min="0" inputmode="numeric" value="${+c.v||0}" aria-label="${esc(c.n)}の枚数"><button data-i="${i}" data-d="1" aria-label="${esc(c.n)}を1増やす">＋</button></div></div>`).join('');
 }
 function draw(){
  const t=total(),g=+S.goal||300,left=Math.max(0,g-t),p=Math.min(1,t/g),dl=days();
  $('total').textContent=t;$('ofGoal').textContent='/ '+g+'枚';
- $('kinds').innerHTML=S.ch.map(c=>`<div><span style="background:${esc(c.c)}">${esc(c.n)}</span><b>${+c.v||0}</b></div>`).join('');
  $('lv').setAttribute('transform','translate(0 '+(286-272*p-(p>=1?14:0))+')');
  $('headline').innerHTML=t>=g?'目標<em>'+g+'</em>枚を達成！<br>『北海道&amp;群馬』追加公演決定':'あと<em>'+left+'</em>枚で<br>『北海道&amp;群馬』追加公演決定';
  $('pct').textContent='達成率 '+Math.floor(p*100)+'%';
  $('daysLeft').textContent=dl>0?'公演まであと'+dl+'日':dl===0?'本日公演':'公演終了';
  $('updated').textContent=S.at?'更新 '+S.at:'まだ保存されていません';
- const mx=Math.max(1,...S.ch.map(c=>+c.v||0));
- document.querySelectorAll('[data-b]').forEach(b=>b.style.width=((+S.ch[b.dataset.b].v||0)/mx*100)+'%');
  const L=S.log.slice(-14),lm=Math.max(g,...L.map(x=>x.t));
  $('hist').innerHTML=L.length?L.map((x,i)=>{const prev=i?L[i-1].t:null;return `<div class="hr"><span>${esc(md(x.d))}</span><i style="width:${x.t/lm*100}%"></i><span>${prev!==null&&x.t>prev?'<small>+'+(x.t-prev)+'</small> ':''}${+x.t}</span></div>`}).join(''):'<p class="msg">まだ記録がありません。</p>';
  text();img();
 }
 function text(){
  const t=total(),g=+S.goal||300,left=Math.max(0,g-t),dl=days();
- $('postText').value=`＼本日の報告／\n彗星♩dropTune° 1st TOUR\n-Caerublazia- 東京公演\n\n🎫チケット合計 ${t}枚 / 目標${g}枚\n`+($('showKinds').checked?S.ch.map(c=>`${c.n} ${+c.v||0}枚`).join('\n')+'\n\n':'')+(t>=g?`🎉目標達成！『北海道&群馬』追加公演決定‼️`:`あと${left}枚で『北海道&群馬』追加公演決定‼️`)+`\n`+(dl>0?`公演まであと${dl}日`:'')+`\n\n12.31（木祝）赤羽 ReNY alpha\nOPEN 15:00 / START 15:30 / 特典会 16:15\n📸全曲撮影可能\n#どろちゅん`;
+ $('postText').value=`＼本日の報告／\n彗星♩dropTune° 1st TOUR\n-Caerublazia- 東京公演\n\n🎫チケット合計 ${t}枚 / 目標${g}枚\n`+'\n'+(t>=g?`🎉目標達成！『北海道&群馬』追加公演決定‼️`:`あと${left}枚で『北海道&群馬』追加公演決定‼️`)+`\n`+(dl>0?`公演まであと${dl}日`:'')+`\n\n12.31（木祝）赤羽 ReNY alpha\nOPEN 15:00 / START 15:30 / 特典会 16:15\n📸全曲撮影可能\n#どろちゅん`;
 }
 function img(){
  if(!S.at)return;
  if(!Object.values(PIC).every(i=>i.complete&&i.naturalWidth))return;
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
- const t=total(),g=+S.goal||300,left=Math.max(0,g-t),p=Math.min(1,t/g),dl=days(),mem=$('showKinds').checked;
+ const t=total(),g=+S.goal||300,left=Math.max(0,g-t),p=Math.min(1,t/g),dl=days(),mem=false;
  const SE='"EB Garamond","Shippori Mincho","Hiragino Mincho ProN",serif',GO='"Noto Sans JP","Hiragino Sans",sans-serif',C=W/2;
  const T=(s,a,b,f,c)=>{x.font=f;x.fillStyle=c;x.fillText(s,a,b);};
  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r);};
@@ -191,7 +185,6 @@ $('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-d]'
 $('rows').addEventListener('input',e=>{if(e.target.dataset.i!==undefined)setv(+e.target.dataset.i,e.target.value);});
 $('goalIn').addEventListener('input',e=>{S.goal=Math.max(1,+e.target.value||300);D.goal=1;draw();say('未保存の変更があります');});
 $('dateIn').addEventListener('input',e=>{if(e.target.value){S.event=e.target.value;D.event=1;draw();say('未保存の変更があります');}});
-$('showKinds').addEventListener('change',()=>{text();img();});
 $('undo').addEventListener('click',()=>{D={};S=JSON.parse(JSON.stringify(B));init();say('保存済みの数字に戻しました');});
 // 保存済みの内容(B)を画面(S)に反映。自分が直している途中の欄(D)は残す
 function merge(){
@@ -215,7 +208,7 @@ async function call(path,body){
  if(!r.ok)throw{status:r.status,message:o.error||'うまくいきませんでした'};
  return o;
 }
-function take(o){B.ch.forEach(c=>{c.v=num(o.counts[c.id]);});B.goal=o.goal;B.event=o.event;B.at=o.at||'';B.log=o.days;merge();}
+function take(o){B.ch[0].v=Object.values(o.counts).reduce((a,v)=>a+num(v),0);B.goal=o.goal;B.event=o.event;B.at=o.at||'';B.log=o.days;merge();}
 function gate(msg){$('app').hidden=true;$('gate').hidden=false;$('gateMsg').textContent=msg||'';openGate();}
 let setup=false;
 async function openGate(){
@@ -243,7 +236,7 @@ $('save').addEventListener('click',async()=>{
  if(busy)return;
  busy=true;seq++;$('save').disabled=true;say('保存中…');
  const V={},b={counts:V},sent={};
- S.ch.forEach(c=>{if(D[c.id])sent[c.id]=V[c.id]=num(c.v);});
+ if(D.total){sent.total=num(S.ch[0].v);Object.assign(V,{vip:0,front:0,gen:0,hand:sent.total});} // 合計だけを記録する。APIの券種のうち hand に入れ、残りは0
  if(D.goal)sent.goal=b.goal=S.goal;if(D.event)sent.event=b.event=S.event;
  try{
   const o=await call('/save',b);
