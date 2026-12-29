@@ -62,6 +62,7 @@
       <p class="fine" style="text-align:center;margin-bottom:16px">推しメンを選ぶと、マイページと入場チケットが推しのメンバーカラーになります。いつでも変えられます。</p>
       <div class="oshi-pick" id="oshiPick"></div>
       <button type="button" class="oshi-clear" id="oshiClear" hidden>推しメンの設定を外す</button>
+      <p class="fine" id="oshiLock" hidden style="text-align:center">特典の引換券が出ているため、推しメンは変更できません。<br>変更したいときはツアーサイトのお問い合わせからご連絡ください。</p>
       <p class="msg" id="oshiMsg" hidden></p>
     </section>
 
@@ -69,6 +70,26 @@
       <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
       <h2 class="h2">Oshi Perks<small id="oshiPerkTitle">推しメン限定特典</small></h2>
       <div id="oshiPerks"><p class="fine" style="text-align:center">読み込み中…</p></div>
+    </section>
+
+    <section class="frame" id="voucherBox" hidden>
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Vouchers<small>電子引換券</small></h2>
+      <p class="fine" style="text-align:center;margin-bottom:14px">会場で受け取る特典は、特典会でスタッフにこの画面を見せてください。<br>後日郵送の特典は、下の「お届け先」を登録してください。</p>
+      <div id="voucherList"></div>
+    </section>
+
+    <section class="frame" id="addressBox" hidden>
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Address<small>郵送特典のお届け先</small></h2>
+      <form id="addressForm">
+        <label class="field"><span>お名前（本名）</span><input name="name" maxlength="40" autocomplete="name" required></label>
+        <label class="field"><span>郵便番号</span><input name="zip" inputmode="numeric" maxlength="8" placeholder="123-4567" autocomplete="postal-code" required></label>
+        <label class="field"><span>住所（建物名・部屋番号まで）</span><textarea name="address" maxlength="200" rows="3" autocomplete="street-address" required></textarea></label>
+        <p class="fine" style="margin-bottom:14px">郵送特典の発送だけに使います。運営（管理者）だけが確認できます。</p>
+        <button class="btn btn--fill btn--wide">お届け先を保存</button>
+        <p class="msg" id="addressMsg" hidden></p>
+      </form>
     </section>
 
     <section class="frame">
@@ -134,6 +155,18 @@ function render(me, newId) {
     ? visited.map((s) => `<li><time>${fmtDateTime(s.visited_at)}</time><span>${esc(s.label)}<br><small>${esc(s.venue)}</small></span></li>`).join("")
     : `<li class="empty">まだ入場記録はありません</li>`;
   renderOshi(me);
+  $("#voucherList").addEventListener("click", (e) => { const b = e.target.closest(".vc"); if (b) openVoucher(Number(b.dataset.id)); });
+  $("#addressForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, msg = $("#addressMsg");
+    msg.hidden = true;
+    try {
+      const r = await api("/address", { name: f.name.value, zip: f.zip.value, address: f.address.value });
+      f.zip.value = r.address.zip;
+      msg.textContent = "お届け先を保存しました"; msg.hidden = false;
+      await loadVouchers();
+    } catch (err) { msg.textContent = err.message; msg.hidden = false; }
+  });
   if (me.user.admin) $(".hd__links").insertAdjacentHTML("afterbegin", `<a href="/admin/">管理画面</a>`);
 }
 
@@ -149,6 +182,7 @@ function renderOshi(me) {
     </button>`).join("");
   $("#oshiClear").hidden = !o;
   loadOshiPerks();
+  loadVouchers();
 }
 
 // 推しメン限定特典（推しの個人特典の一覧。チケット枚数が届いた段階に「達成」を付ける）
@@ -171,13 +205,104 @@ async function loadOshiPerks() {
         return `<div class="opk" style="--c:${m.ink};--g:${m.grad}">
           <p class="opk__name"><img src="${m.img}" alt="">${esc(m.name)}</p>
           ${g.perks.length ? `<ul>${g.perks.map((p) => `<li class="${n >= p.tier ? "is-got" : ""}">
-            <b>${p.tier}枚</b><span>${esc(p.text)}</span>${n >= p.tier ? '<em>達成</em>' : ""}</li>`).join("")}</ul>`
+            <b>${p.tier}枚</b><span>${esc(p.text)}<small class="opk__meta">${p.kind === "mail" ? "後日郵送" : "会場で引換"}${p.expires_at ? `・期限 ${fmtDate(p.expires_at)}` : ""}</small></span>${n >= p.tier ? '<em>達成</em>' : ""}</li>`).join("")}</ul>`
             : '<p class="fine">特典は準備中です</p>'}
         </div>`;
       }).join("");
   } catch (e) {
     box.innerHTML = `<p class="msg">${esc(e.message)}</p>`;
   }
+}
+
+// ---- 電子引換券 ----
+const fmtDate = (ms) => { const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+let VOUCHERS = { vouchers: [], address: null, locked: false };
+function voucherState(v) {
+  if (v.kind === "mail") return v.shipped_at ? ["発送済み", "is-done"] : VOUCHERS.address ? ["発送準備中", ""] : ["お届け先を登録してください", "is-warn"];
+  if (v.used_at) return ["使用済", "is-done"];
+  if (v.expires_at && Date.now() > v.expires_at) return ["期限切れ", "is-done"];
+  return ["未使用", "is-ready"];
+}
+async function loadVouchers() {
+  try {
+    VOUCHERS = await api("/vouchers");
+  } catch { return; }
+  const list = VOUCHERS.vouchers;
+  $("#voucherBox").hidden = !list.length;
+  $("#addressBox").hidden = !list.some((v) => v.kind === "mail") && !VOUCHERS.address;
+  const f = $("#addressForm");
+  if (VOUCHERS.address && !f.dataset.filled) {
+    f.name.value = VOUCHERS.address.name; f.zip.value = VOUCHERS.address.zip; f.address.value = VOUCHERS.address.address; f.dataset.filled = "1";
+  }
+  $("#oshiPick").classList.toggle("is-locked", VOUCHERS.locked);
+  $("#oshiLock").hidden = !VOUCHERS.locked;
+  $("#voucherList").innerHTML = list.map((v) => {
+    const m = oshiOf(v.oshi), [label, cls] = voucherState(v);
+    return `<button type="button" class="vc ${cls}" data-id="${v.id}" style="--c:${m.ink};--g:${m.grad}">
+      <img src="${m.img}" alt="">
+      <span class="vc__body"><small>${esc(m.name)}・${v.tier}枚特典</small><b>${esc(v.text)}</b>
+        <small>${v.kind === "mail" ? "後日郵送" : "会場で引換"}${v.expires_at ? `・有効期限 ${fmtDate(v.expires_at)}` : ""}</small>
+        <em>${label}</em></span>
+    </button>`;
+  }).join("");
+}
+function openVoucher(id) {
+  const v = VOUCHERS.vouchers.find((x) => x.id === id); if (!v) return;
+  const m = oshiOf(v.oshi), [label] = voucherState(v);
+  const usable = v.kind === "venue" && label === "未使用";
+  document.querySelector(".vc-dlg")?.remove();
+  const dlg = document.createElement("dialog");
+  dlg.className = "tk-dlg vc-dlg";
+  dlg.style.cssText = `--c:${m.ink};--g:${m.grad}`;
+  dlg.innerHTML = `<div class="vcd">
+      <div class="vcd__ticket${usable ? "" : " is-void"}">
+        <img class="vcd__logo" src="/img/logo.png" alt="彗星♩dropTune°">
+        <p class="vcd__kind">推しメン特典引換券</p>
+        <p class="vcd__name">${esc(m.name)}</p>
+        <p class="vcd__text">${esc(v.text)}</p>
+        <p class="vcd__tier">${v.tier}枚特典</p>
+        ${usable ? "" : `<span class="vcd__void">${esc(label)}</span>`}
+      </div>
+      <dl class="vcd__meta">
+        <dt>受取日</dt><dd>${fmtDate(v.granted_at)}</dd>
+        ${v.used_at ? `<dt>使用日</dt><dd>${fmtDateTime(v.used_at)}</dd>` : ""}
+        ${v.shipped_at ? `<dt>発送日</dt><dd>${fmtDate(v.shipped_at)}</dd>` : ""}
+        <dt>有効期限</dt><dd>${v.expires_at ? fmtDateTime(v.expires_at) : "なし"}</dd>
+        <dt>受け取り</dt><dd>${v.kind === "mail" ? "後日郵送" : "会場で引換"}</dd>
+      </dl>
+      ${v.kind === "mail"
+        ? `<p class="fine">この特典は後日郵送でお届けします。マイページの「お届け先」に郵便番号・住所・お名前を登録してください。</p>`
+        : `<p class="fine">【ご利用方法】特典会でスタッフにこの画面を見せてください。スタッフが確認して「チケットを使用する」を押します。<br>※ご自身で押さないでください。使用済みになった引換券は元に戻せません。<br>※譲渡・スクリーンショットでの使用など、不正な使用は禁止です。</p>`}
+      <div class="vcd__pin" hidden>
+        <p><b>スタッフが確認して押してください</b><br>この引換券を使用しますか？</p>
+        <input type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="スタッフ用の暗証番号">
+        <p class="msg" hidden></p>
+        <div class="row"><button type="button" class="btn btn--line" data-act="cancel">キャンセル</button><button type="button" class="btn btn--fill" data-act="confirm">使用する</button></div>
+      </div>
+      <div class="vcd__btns">
+        ${usable ? `<button type="button" class="btn btn--fill" data-act="use">チケットを使用する</button>` : ""}
+        <button type="button" class="btn btn--line" data-act="close">一覧に戻る</button>
+      </div>
+    </div>`;
+  document.body.append(dlg);
+  dlg.showModal();
+  const pin = dlg.querySelector(".vcd__pin"), msg = pin.querySelector(".msg"), btns = dlg.querySelector(".vcd__btns");
+  dlg.addEventListener("click", async (e) => {
+    if (e.target === dlg) return dlg.close();
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "close") dlg.close();
+    if (act === "use") { pin.hidden = false; btns.hidden = true; pin.querySelector("input").focus(); }
+    if (act === "cancel") { pin.hidden = true; btns.hidden = false; msg.hidden = true; }
+    if (act === "confirm") {
+      const b = e.target; b.disabled = true; msg.hidden = true;
+      try {
+        await api(`/vouchers/${v.id}/use`, { pin: pin.querySelector("input").value });
+        await loadVouchers();
+        openVoucher(v.id);
+      } catch (err) { msg.textContent = err.message; msg.hidden = false; b.disabled = false; }
+    }
+  });
+  dlg.addEventListener("close", () => dlg.remove());
 }
 
 async function saveOshi(me, oshi) {
