@@ -248,7 +248,7 @@ async function handle(req, env) {
     }
     if ((m = path.match(/^\/api\/admin\/shows\/([\w-]+)\/visits$/)) && method === "GET") {
       const { results } = await env.DB.prepare(
-        "SELECT u.name, v.at, u.is_admin AS demo FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = ? ORDER BY u.is_admin, v.at"
+        "SELECT u.name, u.oshi, v.at, u.is_admin AS demo FROM visits v JOIN users u ON u.id = v.user_id WHERE v.show_id = ? ORDER BY u.is_admin, v.at"
       ).bind(m[1]).all();
       return json({ visits: results });
     }
@@ -256,7 +256,7 @@ async function handle(req, env) {
     if (path === "/api/admin/visits-export" && method === "GET") {
       const show = url.searchParams.get("show") || "";
       const { results } = await env.DB.prepare(
-        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, u.email, u.is_admin,
+        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, u.email, u.is_admin, u.oshi,
                 CASE WHEN u.is_admin = 1 THEN NULL
                      ELSE ROW_NUMBER() OVER (PARTITION BY v.show_id, u.is_admin ORDER BY v.at) END AS entry_no,
                 (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
@@ -269,7 +269,7 @@ async function handle(req, env) {
     // 登録者の一覧（ニックネーム・メールアドレス・登録日・入場数・チケット枚数）
     if (path === "/api/admin/members" && method === "GET") {
       const { results } = await env.DB.prepare(
-        `SELECT u.id, u.name, u.email, u.is_admin, u.created_at,
+        `SELECT u.id, u.name, u.email, u.is_admin, u.created_at, u.oshi,
                 (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id) AS visits,
                 (SELECT group_concat(s.city, '・') FROM visits v JOIN shows s ON s.id = v.show_id WHERE v.user_id = u.id) AS visited,
                 (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
