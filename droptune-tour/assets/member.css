@@ -214,3 +214,23 @@ main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,64px) 18px 80px}
 .adm-members .tbl th{position:sticky;top:0;background:#f6f9fc;z-index:1}
 .adm-members .tbl td{word-break:break-all}
 .adm-copy{margin-left:4px;font:inherit;font-size:11px;padding:1px 8px;border:1px solid var(--silver);border-radius:99px;background:#fff;color:var(--steel);cursor:pointer}
+
+/* ---------- 推しメン（マイページと入場チケットの色） ---------- */
+.has-oshi .stamp{background:var(--oshi-grad);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85), inset 0 0 0 5px var(--oshi), 0 4px 12px rgba(46,74,114,.25);
+  text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.oshi-white .stamp{color:#4E6079;text-shadow:none}
+.has-oshi .count,.has-oshi .who b,.has-oshi .tk__title,.has-oshi .tk__date,.has-oshi .tk__no,.has-oshi .tk__oshi{color:var(--oshi)}
+.has-oshi .bar i{background:var(--oshi-grad)}
+.has-oshi .tk__ribbon{background:var(--oshi-grad)}
+.oshi-white .tk__ribbon{color:#4E6079}
+.has-oshi .tk{box-shadow:0 0 0 3px var(--oshi), 0 20px 50px rgba(22,40,66,.35)}
+.who .oshi-tag{display:inline-block;margin-left:6px;padding:0 10px;border-radius:99px;font-size:12px;color:#fff;background:var(--oshi-grad,var(--steel));vertical-align:2px}
+.oshi-white .who .oshi-tag{color:#4E6079;box-shadow:inset 0 0 0 1px var(--silver)}
+.oshi-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:0 auto}
+.oshi-pick button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border:1px solid var(--silver);border-radius:14px;background:#fff;
+  font:inherit;font-size:13px;font-weight:700;color:var(--deep);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.oshi-pick button:hover{transform:translateY(-2px)}
+.oshi-pick img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 15%;box-shadow:0 0 0 3px var(--c)}
+.oshi-pick button[aria-pressed="true"]{border-color:transparent;box-shadow:0 0 0 3px var(--c-ink), 0 6px 16px rgba(46,74,114,.18)}
+.oshi-pick button[data-oshi="all"] img{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--steel)}
+.oshi-clear{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}

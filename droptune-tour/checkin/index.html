@@ -61,7 +61,7 @@
 </main>
 
 <script type="module">
-import { api, $, esc, md, mountAuth, openTicket } from "/assets/member.js";
+import { api, $, esc, md, mountAuth, openTicket, applyOshi } from "/assets/member.js";
 
 // 入場コードは URL の ?c= に入っている（会場の NFC スタンプ／QR コード）
 const params = new URLSearchParams(location.search);
@@ -84,13 +84,14 @@ async function checkin() {
     const r = await api("/checkin", { code });
     sessionStorage.removeItem("checkinCode");
     $("#loading").hidden = true;
+    applyOshi(r.oshi);
     $("#big").innerHTML = `<span class="stamp is-new"><span><b>${md(r.show.date)}</b><small>${esc(r.show.city)} ENTRY</small></span></span>`;
     $("#doneTitle").textContent = r.already ? "この公演はもう記録済みです" : `${r.show.label}の入場を記録しました`;
     const got = r.shows.filter((s) => s.visited_at).length;
     $("#doneSub").textContent = `${r.show.venue} ／ スタンプ ${got} / ${r.shows.length}`;
     $("#done").hidden = false;
     const mine = r.shows.find((s) => s.id === r.show.id) || r.show;
-    openTicket(mine, r.name, { fresh: !r.already });
+    openTicket(mine, r.name, { fresh: !r.already, oshi: r.oshi });
   } catch (e) {
     showError(e.message);
   }

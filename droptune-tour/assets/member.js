@@ -97,16 +97,44 @@ export function renderStops(el, shows, newId) {
   }).join("");
 }
 
+// ---- 推しメン（色はメンバーカラー。ink は白い背景でも読める濃さにした色） ----
+export const OSHI = [
+  { id: "karen",  name: "藤咲かれん", color: "#B9A6E8", ink: "#7B63C4", img: "/img/member-karen.jpg",
+    grad: "radial-gradient(circle at 35% 30%,#E6DDFA,#A58FE0 55%,#6F57BA)" },
+  { id: "ao",     name: "霜凪あお",   color: "#FFFFFF", ink: "#7D8FA6", img: "/img/member-ao.jpg",
+    grad: "radial-gradient(circle at 35% 30%,#FFFFFF,#D5DEE8 55%,#8E9FB4)" },
+  { id: "sena",   name: "星山せな",   color: "#5B86E0", ink: "#3F6BC8", img: "/img/member-sena.jpg",
+    grad: "radial-gradient(circle at 35% 30%,#B4CBF5,#5B86E0 55%,#2F55A8)" },
+  { id: "ruu",    name: "丸知るう",   color: "#F3CF7A", ink: "#B88A22", img: "/img/member-ruu.jpg",
+    grad: "radial-gradient(circle at 35% 30%,#FFF1C8,#F0C35C 55%,#B88A22)" },
+  { id: "kurumi", name: "空音くるみ", color: "#F6AFC8", ink: "#D0668F", img: "/img/member-kurumi.jpg",
+    grad: "radial-gradient(circle at 35% 30%,#FFE1EC,#F29BBB 55%,#C9577F)" },
+  { id: "all",    name: "箱推し", color: "", ink: "#5C80AE", img: "/img/kv-members.jpg",
+    grad: "conic-gradient(from 200deg,#B9A6E8,#D5DEE8,#5B86E0,#F3CF7A,#F6AFC8,#B9A6E8)" },
+];
+export const oshiOf = (id) => OSHI.find((o) => o.id === id) || null;
+
+// 推しメンの色をページ全体に反映する（未設定なら元のサファイア色のまま）
+export function applyOshi(id) {
+  const o = oshiOf(id), r = document.documentElement;
+  r.classList.toggle("has-oshi", !!o);
+  r.classList.toggle("oshi-white", id === "ao");
+  if (!o) { ["--oshi", "--oshi-grad"].forEach((k) => r.style.removeProperty(k)); return; }
+  r.style.setProperty("--oshi", o.ink);
+  r.style.setProperty("--oshi-grad", o.grad);
+}
+
 // ---- 入場チケット（スタンプを押したとき／スタンプをタップしたときのポップアップ） ----
 const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg" }; // 公演ごとのフライヤーが届いたら追加
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 
-export function openTicket(show, name, { fresh = false, actions = true } = {}) {
+export function openTicket(show, name, { fresh = false, actions = true, oshi = null } = {}) {
   document.querySelector(".tk-dlg")?.remove();
   const [y, m, d] = String(show.date).split("-").map(Number);
   const dow = DOW[new Date(y, m - 1, d).getDay()];
   const no = show.demo ? "DEMO" : show.entry_no ? String(show.entry_no).padStart(4, "0") : "----";
   const dlg = document.createElement("dialog");
+  const o = oshiOf(oshi);
   dlg.className = "tk-dlg";
   dlg.setAttribute("aria-label", `${show.label} 入場チケット`);
   dlg.innerHTML = `
@@ -125,6 +153,7 @@ export function openTicket(show, name, { fresh = false, actions = true } = {}) {
         <dl>
           <dt>NO.</dt><dd class="tk__no">${no}</dd>
           <dt>NAME</dt><dd>${esc(name)}</dd>
+          ${o ? `<dt>OSHI</dt><dd class="tk__oshi">${esc(o.name)}</dd>` : ""}
           <dt>ENTRY</dt><dd>${show.visited_at ? fmtDateTime(show.visited_at) : ""}</dd>
         </dl>
         <div class="tk__seal"><span class="stamp${fresh ? " is-new" : ""}"><span><b>${md(show.date)}</b><small>${esc(show.city)}</small></span></span></div>

@@ -5,8 +5,10 @@ CREATE TABLE IF NOT EXISTS users (
   pw_hash TEXT NOT NULL,
   pw_salt TEXT NOT NULL,
   is_admin INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  oshi TEXT -- 推しメン（メンバーID か all＝箱推し。未設定は NULL）
 );
+-- 既存のデータベースに足すとき：ALTER TABLE users ADD COLUMN oshi TEXT;
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

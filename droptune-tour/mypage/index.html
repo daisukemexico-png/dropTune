@@ -39,7 +39,7 @@
   <div id="passport" hidden>
     <section class="frame">
       <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
-      <p class="who"><b id="name"></b> さんのパスポート</p>
+      <p class="who"><b id="name"></b> さんのパスポート<span class="oshi-tag" id="oshiTag" hidden></span></p>
       <p class="count"><b id="got">0</b><span> / <span id="total">4</span> STOPS</span></p>
       <div class="bar"><i id="barFill" style="width:0"></i></div>
       <ol class="stops" id="stops"></ol>
@@ -54,6 +54,15 @@
         <a class="btn btn--fill" href="/mypage/perks/">限定特典を見る</a>
       </div>
       <p class="fine">1枚・5枚・10枚・20枚・30枚で、見られる特典が増えていきます。</p>
+    </section>
+
+    <section class="frame" id="oshiBox">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Oshi<small>推しメン設定</small></h2>
+      <p class="fine" style="text-align:center;margin-bottom:16px">推しメンを選ぶと、マイページと入場チケットが推しのメンバーカラーになります。いつでも変えられます。</p>
+      <div class="oshi-pick" id="oshiPick"></div>
+      <button type="button" class="oshi-clear" id="oshiClear" hidden>推しメンの設定を外す</button>
+      <p class="msg" id="oshiMsg" hidden></p>
     </section>
 
     <section class="frame">
@@ -83,7 +92,7 @@
 </main>
 
 <script type="module">
-import { api, $, esc, md, fmtDateTime, mountAuth, logout, renderStops, openTicket } from "/assets/member.js";
+import { api, $, esc, md, fmtDateTime, mountAuth, logout, renderStops, openTicket, OSHI, oshiOf, applyOshi } from "/assets/member.js";
 
 // スタンプ数に応じた特典（内容は後日発表）
 const REWARDS = [
@@ -108,7 +117,7 @@ function render(me, newId) {
     slot.setAttribute("role", "button");
     slot.setAttribute("tabindex", "0");
     slot.setAttribute("aria-label", `${s.label}の入場チケットを見る`);
-    const open = () => openTicket(s, me.user.name, { actions: false });
+    const open = () => openTicket(s, me.user.name, { actions: false, oshi: me.user.oshi });
     slot.addEventListener("click", open);
     slot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
@@ -118,7 +127,33 @@ function render(me, newId) {
   $("#log").innerHTML = visited.length
     ? visited.map((s) => `<li><time>${fmtDateTime(s.visited_at)}</time><span>${esc(s.label)}<br><small>${esc(s.venue)}</small></span></li>`).join("")
     : `<li class="empty">まだ入場記録はありません</li>`;
+  renderOshi(me);
   if (me.user.admin) $(".hd__links").insertAdjacentHTML("afterbegin", `<a href="/admin/">管理画面</a>`);
+}
+
+function renderOshi(me) {
+  const cur = me.user.oshi;
+  applyOshi(cur);
+  const o = oshiOf(cur), tag = $("#oshiTag");
+  tag.hidden = !o;
+  tag.textContent = o ? (o.id === "all" ? "♡ 箱推し" : `♡ ${o.name}推し`) : "";
+  $("#oshiPick").innerHTML = OSHI.map((m) => `
+    <button type="button" data-oshi="${m.id}" aria-pressed="${m.id === cur}" style="--c:${m.color || "#fff"};--c-ink:${m.ink}">
+      <img src="${m.img}" alt="" loading="lazy"><span>${esc(m.name)}</span>
+    </button>`).join("");
+  $("#oshiClear").hidden = !o;
+}
+
+async function saveOshi(me, oshi) {
+  const msg = $("#oshiMsg");
+  msg.hidden = true;
+  try {
+    const r = await api("/oshi", { oshi });
+    me.user.oshi = r.oshi;
+    renderOshi(me);
+  } catch (e) {
+    msg.textContent = e.message; msg.hidden = false;
+  }
 }
 
 async function load() {
@@ -134,6 +169,11 @@ async function load() {
     $("#passport").hidden = false;
     $("#logout").hidden = false;
     render(me);
+    $("#oshiPick").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-oshi]");
+      if (b && b.dataset.oshi !== me.user.oshi) saveOshi(me, b.dataset.oshi);
+    });
+    $("#oshiClear").addEventListener("click", () => saveOshi(me, null));
   } catch (e) {
     $("#loading").textContent = e.message;
   }
