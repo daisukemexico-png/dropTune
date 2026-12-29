@@ -241,3 +241,20 @@ main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,64px) 18px 80px}
 .adm-oshi-sum li{display:flex;align-items:center;gap:6px}
 .adm-oshi-sum b{font-family:var(--serif);font-size:18px;color:var(--steel)}
 #oshiFilter{padding:8px 10px;border:1px solid var(--silver);border-radius:8px;background:#fff;font:inherit;font-size:13px;color:var(--deep)}
+
+/* 推しメンのメンバーカラーでページ全体を塗り替える（色の値は member.js の OSHI[].theme） */
+.has-oshi body{background-image:
+    radial-gradient(60% 40% at 0% 15%, var(--glow1), transparent 70%),
+    radial-gradient(50% 35% at 100% 65%, var(--glow2), transparent 70%)}
+.oshi-all body{background-image:
+    radial-gradient(55% 38% at 0% 12%, var(--glow1), transparent 70%),
+    radial-gradient(50% 35% at 100% 40%, var(--glow2), transparent 70%),
+    radial-gradient(50% 35% at 0% 75%, var(--glow3), transparent 70%),
+    radial-gradient(50% 35% at 100% 95%, var(--glow4), transparent 70%)}
+.has-oshi .hd{background:color-mix(in srgb, var(--ice) 88%, transparent)}
+.has-oshi .frame{border-color:var(--aqua)}
+.has-oshi .frame::before{border-color:color-mix(in srgb, var(--aqua) 70%, transparent)}
+.has-oshi .gem{background:linear-gradient(135deg,#fff 0%,var(--aqua) 35%,var(--sapphire) 60%,var(--steel) 100%);
+  box-shadow:0 0 0 1px #fff, 0 0 0 2px var(--aqua), 0 2px 6px color-mix(in srgb, var(--steel) 35%, transparent)}
+.oshi-all .gem{background:var(--oshi-grad)}
+.has-oshi .stop__slot{border-color:var(--aqua);background:var(--ice)}

@@ -100,17 +100,28 @@ export function renderStops(el, shows, newId) {
 // ---- 推しメン（色はメンバーカラー。ink は白い背景でも読める濃さにした色） ----
 export const OSHI = [
   { id: "karen",  name: "藤咲かれん", color: "#B9A6E8", ink: "#7B63C4", img: "/img/member-karen.jpg",
-    grad: "radial-gradient(circle at 35% 30%,#E6DDFA,#A58FE0 55%,#6F57BA)" },
+    grad: "radial-gradient(circle at 35% 30%,#E6DDFA,#A58FE0 55%,#6F57BA)",
+    theme: { steel: "#7B63C4", sapphire: "#9B7FE0", deep: "#3F3170", mute: "#7F72A6", ice: "#F7F4FD", mist: "#ECE6FA", aqua: "#D3C7F2",
+             glow1: "rgba(185,166,232,.5)", glow2: "rgba(211,199,242,.45)" } },
   { id: "ao",     name: "霜凪あお",   color: "#FFFFFF", ink: "#7D8FA6", img: "/img/member-ao.jpg",
-    grad: "radial-gradient(circle at 35% 30%,#FFFFFF,#D5DEE8 55%,#8E9FB4)" },
+    grad: "radial-gradient(circle at 35% 30%,#FFFFFF,#D5DEE8 55%,#8E9FB4)",
+    theme: { steel: "#6F8299", sapphire: "#8EA1B8", deep: "#34455C", mute: "#7A889A", ice: "#FAFBFD", mist: "#EEF2F6", aqua: "#D9E1EA",
+             glow1: "rgba(255,255,255,.9)", glow2: "rgba(213,222,232,.55)" } },
   { id: "sena",   name: "星山せな",   color: "#5B86E0", ink: "#3F6BC8", img: "/img/member-sena.jpg",
-    grad: "radial-gradient(circle at 35% 30%,#B4CBF5,#5B86E0 55%,#2F55A8)" },
+    grad: "radial-gradient(circle at 35% 30%,#B4CBF5,#5B86E0 55%,#2F55A8)",
+    theme: { steel: "#3F6BC8", sapphire: "#5B86E0", deep: "#22386B", mute: "#6479A6", ice: "#F2F6FD", mist: "#E2EBFA", aqua: "#BFD0F3",
+             glow1: "rgba(91,134,224,.32)", glow2: "rgba(191,208,243,.5)" } },
   { id: "ruu",    name: "丸知るう",   color: "#F3CF7A", ink: "#B88A22", img: "/img/member-ruu.jpg",
-    grad: "radial-gradient(circle at 35% 30%,#FFF1C8,#F0C35C 55%,#B88A22)" },
+    grad: "radial-gradient(circle at 35% 30%,#FFF1C8,#F0C35C 55%,#B88A22)",
+    theme: { steel: "#B88A22", sapphire: "#E0AE3C", deep: "#5E4510", mute: "#937B48", ice: "#FDF9EE", mist: "#FAF0D6", aqua: "#F3DDA3",
+             glow1: "rgba(243,207,122,.5)", glow2: "rgba(250,232,180,.55)" } },
   { id: "kurumi", name: "空音くるみ", color: "#F6AFC8", ink: "#D0668F", img: "/img/member-kurumi.jpg",
-    grad: "radial-gradient(circle at 35% 30%,#FFE1EC,#F29BBB 55%,#C9577F)" },
+    grad: "radial-gradient(circle at 35% 30%,#FFE1EC,#F29BBB 55%,#C9577F)",
+    theme: { steel: "#D0668F", sapphire: "#EA8AAE", deep: "#6E2943", mute: "#A06F82", ice: "#FEF5F8", mist: "#FCE6EE", aqua: "#F6C3D6",
+             glow1: "rgba(246,175,200,.5)", glow2: "rgba(252,214,228,.55)" } },
   { id: "all",    name: "箱推し", color: "", ink: "#5C80AE", img: "/img/kv-members.jpg",
-    grad: "conic-gradient(from 200deg,#B9A6E8,#D5DEE8,#5B86E0,#F3CF7A,#F6AFC8,#B9A6E8)" },
+    grad: "conic-gradient(from 200deg,#B9A6E8,#D5DEE8,#5B86E0,#F3CF7A,#F6AFC8,#B9A6E8)",
+    theme: { glow1: "rgba(185,166,232,.4)", glow2: "rgba(246,175,200,.4)", glow3: "rgba(243,207,122,.35)", glow4: "rgba(91,134,224,.28)" } },
 ];
 export const oshiOf = (id) => OSHI.find((o) => o.id === id) || null;
 
@@ -119,9 +130,14 @@ export function applyOshi(id) {
   const o = oshiOf(id), r = document.documentElement;
   r.classList.toggle("has-oshi", !!o);
   r.classList.toggle("oshi-white", id === "ao");
+  r.classList.toggle("oshi-all", id === "all");
+  // 推しのメンバーカラーでページ全体（背景・枠・飾り・ボタン・見出し・文字）を塗り替える
+  const keys = ["steel", "sapphire", "deep", "mute", "ice", "mist", "aqua", "glow1", "glow2", "glow3", "glow4"];
+  keys.forEach((k) => r.style.removeProperty("--" + k));
   if (!o) { ["--oshi", "--oshi-grad"].forEach((k) => r.style.removeProperty(k)); return; }
   r.style.setProperty("--oshi", o.ink);
   r.style.setProperty("--oshi-grad", o.grad);
+  Object.entries(o.theme || {}).forEach(([k, v]) => r.style.setProperty("--" + k, v));
 }
 
 // ---- 入場チケット（スタンプを押したとき／スタンプをタップしたときのポップアップ） ----
