@@ -67,6 +67,14 @@ async function startSession(env, userId) {
   return sessionCookie(token, SESSION_DAYS * 86400);
 }
 
+async function oshiPerkSettings(env) {
+  const { results } = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('oshi_perk_title', 'oshi_perk_show')").all();
+  const kv = Object.fromEntries(results.map((r) => [r.key, r.value]));
+  const show = kv.oshi_perk_show || "";
+  const row = show ? await env.DB.prepare("SELECT label, date FROM shows WHERE id = ?").bind(show).first() : null;
+  return { title: kv.oshi_perk_title || "推しメン限定特典", show: row ? show : "", showLabel: row ? row.label : "" };
+}
+
 // 推しメンとして選べる値（サイトの member.js の OSHI と合わせる）。all は箱推し
 const OSHI_IDS = ["karen", "ao", "sena", "ruu", "kurumi", "all"];
 
@@ -203,6 +211,24 @@ async function handle(req, env) {
     });
   }
 
+  // ---- 推しメン限定特典（推しメンを設定した人なら誰でも見られる。箱推しは全員分） ----
+  if (path === "/api/oshi-perks" && method === "GET") {
+    if (!user) return fail("ログインしてください", 401);
+    const st = await oshiPerkSettings(env);
+    if (!user.oshi) return json({ oshi: null, title: st.title });
+    const ids = user.oshi === "all" ? OSHI_IDS.filter((x) => x !== "all") : [user.oshi];
+    const { results } = await env.DB.prepare(
+      `SELECT oshi, tier, text FROM oshi_perks WHERE oshi IN (${ids.map(() => "?").join(",")}) ORDER BY tier, sort`
+    ).bind(...ids).all();
+    const t = st.show
+      ? await env.DB.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM tickets WHERE user_id = ? AND show_id = ?").bind(user.id, st.show).first()
+      : { n: await ticketTotal(env, user.id) };
+    return json({
+      oshi: user.oshi, title: st.title, show: st.show, showLabel: st.showLabel, tickets: t.n,
+      groups: ids.map((id) => ({ oshi: id, perks: results.filter((p) => p.oshi === id).map(({ tier, text }) => ({ tier, text })) })),
+    });
+  }
+
   // ---- お問い合わせ（ログイン不要。内容は管理画面で確認する） ----
   if (path === "/api/contact" && method === "POST") {
     const { name = "", email = "", category = "", message = "", website = "" } = await readBody(req);
@@ -330,6 +356,40 @@ async function handle(req, env) {
       const r = await env.DB.prepare("UPDATE perks SET title = ?, body = ?, link = ?, updated_at = ? WHERE tier = ?")
         .bind(t, b, l, Date.now(), Number(tier)).run();
       if (!r.meta.changes) return fail("その段階はありません", 404);
+      return json({ ok: true });
+    }
+    // 推しメン限定特典の内容（メンバーごとの段階と内容、タイトル、枚数を数える公演）
+    if (path === "/api/admin/oshi-perks" && method === "GET") {
+      const st = await oshiPerkSettings(env);
+      const { results } = await env.DB.prepare("SELECT oshi, tier, text FROM oshi_perks ORDER BY oshi, tier, sort").all();
+      return json({ title: st.title, show: st.show, perks: results });
+    }
+    if (path === "/api/admin/oshi-perks/settings" && method === "POST") {
+      const { title = "", show = "" } = await readBody(req);
+      const t = String(title).trim(), sh = String(show);
+      if (t.length > 60) return fail("タイトルは60文字までです");
+      if (sh && !(await env.DB.prepare("SELECT 1 FROM shows WHERE id = ?").bind(sh).first())) return fail("その公演はありません");
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('oshi_perk_title', ?)").bind(t),
+        env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('oshi_perk_show', ?)").bind(sh),
+      ]);
+      return json({ ok: true });
+    }
+    if (path === "/api/admin/oshi-perks" && method === "POST") {
+      const { oshi = "", perks = [] } = await readBody(req);
+      if (!OSHI_IDS.includes(oshi) || oshi === "all") return fail("メンバーを選び直してください");
+      if (!Array.isArray(perks) || perks.length > 20) return fail("特典は20段階までです");
+      const rows = [];
+      for (const p of perks) {
+        const tier = Number(p?.tier), text = String(p?.text ?? "").trim();
+        if (!Number.isInteger(tier) || tier < 1 || tier > 999) return fail("枚数は1〜999の数字で入れてください");
+        if (!text || text.length > 200) return fail("各段階の内容は1〜200文字で入れてください");
+        rows.push([tier, text]);
+      }
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM oshi_perks WHERE oshi = ?").bind(oshi),
+        ...rows.map(([tier, text], i) => env.DB.prepare("INSERT INTO oshi_perks (oshi, sort, tier, text) VALUES (?, ?, ?, ?)").bind(oshi, i + 1, tier, text)),
+      ]);
       return json({ ok: true });
     }
     // 管理者の一覧と、管理者にする／外す
