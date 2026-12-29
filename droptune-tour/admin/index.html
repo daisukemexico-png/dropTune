@@ -40,8 +40,10 @@
       <p class="meta">マイページに登録した人の一覧です。メールアドレスなどの個人情報は、運営の連絡・本人確認の目的にだけ使い、外に出さないでください。</p>
       <div class="adm-search" style="margin:10px 0">
         <input id="memberFilter" placeholder="ニックネーム／メールアドレスで絞り込み">
+        <select id="oshiFilter" aria-label="推しメンで絞り込み"><option value="">推しメン：すべて</option></select>
         <button class="btn btn--sm btn--fill" type="button" id="memberCsv">CSV でダウンロード</button>
       </div>
+      <div class="adm-oshi-sum" id="oshiSum"></div>
       <div class="adm-members" id="memberList"><p class="meta">読み込み中…</p></div>
     </section>
 
@@ -92,7 +94,9 @@
 </main>
 
 <script type="module">
-import { api, $, esc, md, fmtDateTime } from "/assets/member.js";
+import { api, $, esc, md, fmtDateTime, OSHI, oshiOf } from "/assets/member.js";
+const oshiName = (id) => oshiOf(id)?.name || "";
+const oshiCell = (id) => { const o = oshiOf(id); return o ? `<span class="adm-oshi" style="--c:${o.ink}"><i style="background:${o.id === "all" ? o.grad : o.color}"></i>${esc(o.name)}</span>` : '<span class="meta">未設定</span>'; };
 
 const SITE = location.origin;
 // datetime-local（日本時間）⇔ ミリ秒
@@ -162,7 +166,7 @@ $("#shows").addEventListener("click", async (e) => {
       const v = box.querySelector(".visitors");
       const { visits } = await api(`/admin/shows/${id}/visits`);
       v.innerHTML = visits.length
-        ? `<table class="tbl"><tr><th>No.</th><th>入場時刻</th><th>ニックネーム</th></tr>${(() => { let n = 0; return visits.map((x) => `<tr><td>${x.demo ? "DEMO" : String(++n).padStart(4, "0")}</td><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}${x.demo ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td></tr>`).join(""); })()}</table>`
+        ? `<table class="tbl"><tr><th>No.</th><th>入場時刻</th><th>ニックネーム</th><th>推しメン</th></tr>${(() => { let n = 0; return visits.map((x) => `<tr><td>${x.demo ? "DEMO" : String(++n).padStart(4, "0")}</td><td>${fmtDateTime(x.at)}</td><td>${esc(x.name)}${x.demo ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td><td>${oshiCell(x.oshi)}</td></tr>`).join(""); })()}</table>`
         : "<p>まだ入場記録はありません</p>";
       v.hidden = false;
     }
@@ -183,9 +187,9 @@ async function exportVisits(showId, btn) {
   try {
     const { visits } = await api("/admin/visits-export" + (showId ? "?show=" + encodeURIComponent(showId) : ""));
     if (!visits.length) { alert("まだ入場記録はありません"); return; }
-    const head = ["公演", "公演日", "会場", "No.", "入場時刻", "ニックネーム", "メールアドレス", "区分", "チケット購入枚数（合計）"];
+    const head = ["公演", "公演日", "会場", "No.", "入場時刻", "ニックネーム", "メールアドレス", "区分", "推しメン", "チケット購入枚数（合計）"];
     const rows = visits.map((v) => [v.label, v.date, v.venue, v.is_admin ? "DEMO" : String(v.entry_no).padStart(4, "0"),
-      fmtDateTime(v.at), v.name, v.email, v.is_admin ? "管理者（デモ）" : "ファン", v.tickets]);
+      fmtDateTime(v.at), v.name, v.email, v.is_admin ? "管理者（デモ）" : "ファン", oshiName(v.oshi), v.tickets]);
     const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
     const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
     const a = document.createElement("a");
@@ -206,27 +210,40 @@ let MEMBERS = [];
 // users.created_at は UTC の "YYYY-MM-DD HH:MM:SS"
 const joinedAt = (t) => fmtDateTime(Date.parse(String(t).replace(" ", "T") + "Z"));
 function filteredMembers() {
-  const q = $("#memberFilter").value.trim().toLowerCase();
-  return q ? MEMBERS.filter((m) => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q)) : MEMBERS;
+  const q = $("#memberFilter").value.trim().toLowerCase(), o = $("#oshiFilter").value;
+  return MEMBERS.filter((m) => (!q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q))
+    && (!o || (o === "none" ? !m.oshi : m.oshi === o)));
 }
 function renderMembers() {
   const list = filteredMembers();
   const fans = MEMBERS.filter((m) => !m.is_admin).length;
   $("#memberCount").textContent = `ファン ${fans} 人 ／ 管理者 ${MEMBERS.length - fans} 人` + (list.length !== MEMBERS.length ? `（表示 ${list.length} 人）` : "");
   $("#memberList").innerHTML = list.length
-    ? `<table class="tbl"><tr><th>登録日</th><th>ニックネーム</th><th>メールアドレス</th><th>入場</th><th>チケット</th></tr>${list.map((m) => `<tr>
+    ? `<table class="tbl"><tr><th>登録日</th><th>ニックネーム</th><th>メールアドレス</th><th>推しメン</th><th>入場</th><th>チケット</th></tr>${list.map((m) => `<tr>
         <td>${joinedAt(m.created_at)}</td>
         <td>${esc(m.name)}${m.is_admin ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td>
         <td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a> <button class="adm-copy" type="button" data-email="${esc(m.email)}" title="コピー">コピー</button></td>
+        <td>${oshiCell(m.oshi)}</td>
         <td title="${esc(m.visited || "")}">${m.visits}</td>
         <td>${m.tickets}</td></tr>`).join("")}</table>`
     : '<p class="meta">該当する登録者はいません</p>';
 }
+// 推しメン別の人数（ファンだけ。管理者は数えない）
+function renderOshiSum() {
+  const fans = MEMBERS.filter((m) => !m.is_admin);
+  const n = (id) => fans.filter((m) => (id ? m.oshi === id : !m.oshi)).length;
+  $("#oshiSum").innerHTML = `<p class="meta" style="margin-bottom:6px">推しメン別の人数（ファンのみ）</p><ul>` +
+    OSHI.map((o) => `<li>${oshiCell(o.id)}<b>${n(o.id)}</b></li>`).join("") +
+    `<li><span class="meta">未設定</span><b>${n(null)}</b></li></ul>`;
+}
 async function loadMembers() {
   MEMBERS = (await api("/admin/members")).members;
+  renderOshiSum();
   renderMembers();
 }
+$("#oshiFilter").insertAdjacentHTML("beforeend", OSHI.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("") + '<option value="none">未設定</option>');
 $("#memberFilter").addEventListener("input", renderMembers);
+$("#oshiFilter").addEventListener("change", renderMembers);
 $("#memberList").addEventListener("click", async (e) => {
   const b = e.target.closest(".adm-copy");
   if (!b) return;
@@ -236,8 +253,8 @@ $("#memberList").addEventListener("click", async (e) => {
 $("#memberCsv").addEventListener("click", () => {
   const list = filteredMembers();
   if (!list.length) return alert("書き出す登録者がいません");
-  const head = ["登録日", "ニックネーム", "メールアドレス", "区分", "入場した公演数", "入場した公演", "チケット購入枚数（合計）"];
-  const rows = list.map((m) => [joinedAt(m.created_at), m.name, m.email, m.is_admin ? "管理者" : "ファン", m.visits, m.visited || "", m.tickets]);
+  const head = ["登録日", "ニックネーム", "メールアドレス", "区分", "推しメン", "入場した公演数", "入場した公演", "チケット購入枚数（合計）"];
+  const rows = list.map((m) => [joinedAt(m.created_at), m.name, m.email, m.is_admin ? "管理者" : "ファン", oshiName(m.oshi), m.visits, m.visited || "", m.tickets]);
   const csv = "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
   const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   const a = document.createElement("a");

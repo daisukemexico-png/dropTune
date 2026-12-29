@@ -234,3 +234,10 @@ main{max-width:760px;margin:0 auto;padding:clamp(36px,6vw,64px) 18px 80px}
 .oshi-pick button[aria-pressed="true"]{border-color:transparent;box-shadow:0 0 0 3px var(--c-ink), 0 6px 16px rgba(46,74,114,.18)}
 .oshi-pick button[data-oshi="all"] img{box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--steel)}
 .oshi-clear{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.adm-oshi{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--c);font-weight:700}
+.adm-oshi i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(46,74,114,.25)}
+.adm-oshi-sum{margin:0 0 12px}
+.adm-oshi-sum ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.adm-oshi-sum li{display:flex;align-items:center;gap:6px}
+.adm-oshi-sum b{font-family:var(--serif);font-size:18px;color:var(--steel)}
+#oshiFilter{padding:8px 10px;border:1px solid var(--silver);border-radius:8px;background:#fff;font:inherit;font-size:13px;color:var(--deep)}
