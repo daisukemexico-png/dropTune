@@ -96,6 +96,10 @@ async function syncVouchers(env, userId = 0) {
 // 日付（YYYY-MM-DD）→ その日の 23:59:59（日本時間）のミリ秒
 const endOfDayJst = (d) => Date.parse(`${d}T23:59:59+09:00`);
 
+// ログイン名：ニックネームを全角半角・大文字小文字・空白の違いを無視した形にそろえる
+const loginKey = (n) => String(n).normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const realEmail = (e) => (String(e || "").includes("@") ? e : "");
+
 // 推しメンとして選べる値（サイトの member.js の OSHI と合わせる）。all は箱推し
 const OSHI_IDS = ["karen", "ao", "sena", "ruu", "kurumi", "all"];
 
@@ -143,30 +147,36 @@ async function handle(req, env) {
     if (!(req.headers.get("Content-Type") || "").includes("application/json")) return fail("bad request", 400);
   }
 
+  // 新規登録はニックネーム＋パスワード（メールアドレスは聞かない）。ニックネームがログイン名になる
   if (path === "/api/signup" && method === "POST") {
-    const { email = "", name = "", password = "" } = await readBody(req);
-    const e = String(email).trim().toLowerCase(), n = String(name).trim(), p = String(password);
+    const { name = "", password = "" } = await readBody(req);
+    const n = String(name).trim(), p = String(password), key = loginKey(n);
     if (await limited(env, "signup:" + ip, 10)) return fail("しばらく時間をおいてからお試しください", 429);
-    if (!EMAIL_RE.test(e) || e.length > 200) return fail("メールアドレスを正しく入力してください");
-    if (n.length < 1 || n.length > 20) return fail("ニックネームは1〜20文字で入力してください");
+    if (n.length < 1 || n.length > 20 || !key) return fail("ニックネームは1〜20文字で入力してください");
+    if (n.includes("@")) return fail("ニックネームに「@」は使えません");
     if (p.length < 8 || p.length > 100) return fail("パスワードは8文字以上で入力してください");
-    const exists = await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(e).first();
-    if (exists) return fail("このメールアドレスはすでに登録されています。ログインしてください");
+    if (await env.DB.prepare("SELECT 1 FROM users WHERE login = ?").bind(key).first())
+      return fail("このニックネームはすでに使われています。別のニックネームにしてください");
     const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
     const hash = await hashPassword(p, salt);
-    const r = await env.DB.prepare("INSERT INTO users (email, name, pw_hash, pw_salt) VALUES (?, ?, ?, ?)").bind(e, n, hash, salt).run();
+    // email 列は必須のため、メールなしの人には「@」を含まない仮の値を入れる（表示や照合には使わない）
+    const r = await env.DB.prepare("INSERT INTO users (email, login, name, pw_hash, pw_salt) VALUES (?, ?, ?, ?, ?)")
+      .bind("nomail:" + randomToken(12), key, n, hash, salt).run();
     const cookie = await startSession(env, r.meta.last_row_id);
     return json({ ok: true }, 200, { "Set-Cookie": cookie });
   }
 
   if (path === "/api/login" && method === "POST") {
-    const { email = "", password = "" } = await readBody(req);
-    const e = String(email).trim().toLowerCase();
-    if (await limited(env, "login:" + e, 10) || await limited(env, "loginip:" + ip, 30))
+    // ニックネームでログイン。前からの登録者はメールアドレスでもログインできる
+    const { id = "", email = "", password = "" } = await readBody(req);
+    const raw = String(id || email).trim();
+    const byMail = raw.includes("@"), key = byMail ? raw.toLowerCase() : loginKey(raw);
+    if (!key) return fail("ニックネームを入力してください");
+    if (await limited(env, "login:" + key, 10) || await limited(env, "loginip:" + ip, 30))
       return fail("ログインの試行回数が多すぎます。15分ほどおいてからお試しください", 429);
-    const u = await env.DB.prepare("SELECT id, pw_hash, pw_salt FROM users WHERE email = ?").bind(e).first();
+    const u = await env.DB.prepare(`SELECT id, pw_hash, pw_salt FROM users WHERE ${byMail ? "email" : "login"} = ?`).bind(key).first();
     if (!u || !safeEqual(await hashPassword(String(password), u.pw_salt), u.pw_hash))
-      return fail("メールアドレスかパスワードが違います", 401);
+      return fail("ニックネームかパスワードが違います", 401);
     const cookie = await startSession(env, u.id);
     return json({ ok: true }, 200, { "Set-Cookie": cookie });
   }
@@ -183,7 +193,7 @@ async function handle(req, env) {
   if (path === "/api/me" && method === "GET") {
     if (!user) return json({ user: null });
     return json({
-      user: { name: user.name, email: user.email, admin: !!user.is_admin, oshi: user.oshi || null },
+      user: { name: user.name, email: realEmail(user.email), admin: !!user.is_admin, oshi: user.oshi || null },
       shows: await showsWithVisits(env, user.id),
       tickets: await ticketTotal(env, user.id),
     });
@@ -345,7 +355,7 @@ async function handle(req, env) {
     if (path === "/api/admin/visits-export" && method === "GET") {
       const show = url.searchParams.get("show") || "";
       const { results } = await env.DB.prepare(
-        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, u.email, u.is_admin, u.oshi,
+        `SELECT s.id AS show_id, s.label, s.date, s.venue, v.at, u.name, CASE WHEN u.email LIKE '%@%' THEN u.email ELSE '' END AS email, u.is_admin, u.oshi,
                 CASE WHEN u.is_admin = 1 THEN NULL
                      ELSE ROW_NUMBER() OVER (PARTITION BY v.show_id, u.is_admin ORDER BY v.at) END AS entry_no,
                 (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
@@ -358,7 +368,7 @@ async function handle(req, env) {
     // 登録者の一覧（ニックネーム・メールアドレス・登録日・入場数・チケット枚数）
     if (path === "/api/admin/members" && method === "GET") {
       const { results } = await env.DB.prepare(
-        `SELECT u.id, u.name, u.email, u.is_admin, u.created_at, u.oshi,
+        `SELECT u.id, u.name, CASE WHEN u.email LIKE '%@%' THEN u.email ELSE '' END AS email, u.is_admin, u.created_at, u.oshi,
                 (SELECT COUNT(*) FROM visits v WHERE v.user_id = u.id) AS visits,
                 (SELECT group_concat(s.city, '・') FROM visits v JOIN shows s ON s.id = v.show_id WHERE v.user_id = u.id) AS visited,
                 (SELECT COALESCE(SUM(t.count), 0) FROM tickets t WHERE t.user_id = u.id) AS tickets
@@ -372,7 +382,7 @@ async function handle(req, env) {
       if (!q) return json({ users: [] });
       const like = "%" + q.replace(/[%_\\]/g, "\\$&") + "%";
       const { results: users } = await env.DB.prepare(
-        "SELECT id, name, email, is_admin FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
+        "SELECT id, name, CASE WHEN email LIKE '%@%' THEN email ELSE '' END AS email, is_admin FROM users WHERE lower(name) LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT 30"
       ).bind(like).all();
       if (!users.length) return json({ users: [] });
       const ids = users.map((u) => u.id);
@@ -473,7 +483,7 @@ async function handle(req, env) {
       await syncVouchers(env);
       const { results } = await env.DB.prepare(
         `SELECT v.id, v.oshi, v.tier, v.text, v.kind, v.expires_at, v.granted_at, v.used_at, v.shipped_at,
-                u.id AS user_id, u.name AS nickname, u.email, a.name AS ship_name, a.zip, a.address
+                u.id AS user_id, u.name AS nickname, CASE WHEN u.email LIKE '%@%' THEN u.email ELSE '' END AS email, a.name AS ship_name, a.zip, a.address
            FROM vouchers v JOIN users u ON u.id = v.user_id LEFT JOIN addresses a ON a.user_id = v.user_id
           WHERE u.is_admin = 0 OR ?1 = 1
           ORDER BY v.granted_at DESC, v.oshi, v.tier LIMIT 5000`
@@ -497,7 +507,7 @@ async function handle(req, env) {
     }
     // 管理者の一覧と、管理者にする／外す
     if (path === "/api/admin/admins" && method === "GET") {
-      const { results } = await env.DB.prepare("SELECT id, name, email FROM users WHERE is_admin = 1 ORDER BY id").all();
+      const { results } = await env.DB.prepare("SELECT id, name, CASE WHEN email LIKE '%@%' THEN email ELSE '' END AS email FROM users WHERE is_admin = 1 ORDER BY id").all();
       return json({ admins: results, me: user.id });
     }
     if ((m = path.match(/^\/api\/admin\/users\/(\d+)\/admin$/)) && method === "POST") {
@@ -525,9 +535,10 @@ async function handle(req, env) {
       return json({ ok: true });
     }
     if (path === "/api/admin/reset-password" && method === "POST") {
-      const { email = "" } = await readBody(req);
-      const u = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(String(email).trim().toLowerCase()).first();
-      if (!u) return fail("そのメールアドレスの登録はありません", 404);
+      const { id = "", email = "" } = await readBody(req);
+      const raw = String(id || email).trim(), byMail = raw.includes("@");
+      const u = raw && await env.DB.prepare(`SELECT id FROM users WHERE ${byMail ? "email" : "login"} = ?`).bind(byMail ? raw.toLowerCase() : loginKey(raw)).first();
+      if (!u) return fail("そのニックネーム（メールアドレス）の登録はありません", 404);
       const temp = randomToken(6);
       const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
       await env.DB.batch([

@@ -37,14 +37,13 @@ export function mountAuth(root, onDone) {
     </div>
     <form novalidate>
       <p class="msg" hidden></p>
-      <label class="field" data-only="signup"><span>ニックネーム</span>
-        <input name="name" maxlength="20" autocomplete="nickname" placeholder="例：どろちゅん大好き">
-        <small>マイページに表示されます（20文字まで）</small></label>
-      <label class="field"><span>メールアドレス</span>
-        <input name="email" type="email" inputmode="email" autocomplete="email" required></label>
+      <label class="field"><span data-only="signup">ニックネーム</span><span data-only="login">ニックネーム（またはメールアドレス）</span>
+        <input name="name" maxlength="200" autocomplete="username" placeholder="例：どろちゅん大好き" required>
+        <small data-only="signup">ログインに使います。マイページや入場チケットにも表示されます（20文字まで・ほかの人と同じものは使えません）</small>
+        <small data-only="login">前にメールアドレスで登録した方は、メールアドレスでもログインできます</small></label>
       <label class="field"><span>パスワード</span>
         <input name="password" type="password" minlength="8" autocomplete="new-password" required>
-        <small data-only="signup">8文字以上。忘れたときは会場のスタッフ・運営にお問い合わせください</small></label>
+        <small data-only="signup">8文字以上。ニックネームとパスワードは忘れないようにメモしておいてください。忘れたときは会場のスタッフか、ツアーサイトのお問い合わせから運営にご連絡ください</small></label>
       <button class="btn btn--fill btn--wide" type="submit">登録してはじめる</button>
       <p class="fine" data-only="signup">登録すると<a href="/privacy-policy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします</p>
     </form>`;
@@ -63,8 +62,9 @@ export function mountAuth(root, onDone) {
     e.preventDefault();
     msg.hidden = true;
     submit.disabled = true;
-    const body = { email: form.email.value, password: form.password.value };
-    if (mode === "signup") body.name = form.name.value;
+    const body = mode === "signup"
+      ? { name: form.name.value, password: form.password.value }
+      : { id: form.name.value, password: form.password.value };
     try {
       await api(mode === "signup" ? "/signup" : "/login", body);
       onDone();
