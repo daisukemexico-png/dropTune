@@ -172,6 +172,16 @@ a{color:inherit}
 .kv__cta{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .kv__cta .btn{font-size:16px;padding:15px 40px;box-shadow:0 10px 24px -12px rgba(46,74,114,.6)}
 .kv__cta small{font-size:12px;color:var(--mute)}
+.kv__sold{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 34px;border-radius:14px;color:#fff;font-size:22px;font-weight:700;letter-spacing:.12em;
+  background:linear-gradient(135deg,#5B86E0,#9FB8EE 45%,#F6AFC8);box-shadow:0 10px 24px -12px rgba(46,74,114,.6)}
+.kv__sold b{font-size:13px;font-weight:600;letter-spacing:.08em}
+.kv__sold small{font-size:12px;color:#fff;font-weight:500;letter-spacing:.02em}
+.show{position:relative}
+.show__sold{position:absolute;top:-13px;right:24px;border-radius:99px;z-index:2;padding:4px 14px;background:linear-gradient(135deg,#5B86E0,#F6AFC8);color:#fff;
+  font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.18em;box-shadow:0 4px 10px -4px rgba(46,74,114,.6)}
+.sold-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 18px;border-radius:99px;white-space:nowrap;
+  color:#fff;font-weight:700;font-size:14px;letter-spacing:.1em;background:linear-gradient(135deg,#5B86E0,#F6AFC8)}
+.sold-btn small{font-size:11px;font-weight:600;letter-spacing:.2em}
 
 /* ---------- goods ---------- */
 .goods{max-width:720px;margin:0 auto;padding:clamp(48px,8vw,80px) 20px;text-align:center}
@@ -530,7 +540,7 @@ const TOUR = {
   shows: [
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
       open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
-      ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo" },
+      ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo", soldout:true },
     { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:null },
     { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:null },
     { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
@@ -603,8 +613,8 @@ $("#shows").innerHTML = TOUR.shows.map(s => {
     <div class="show__links"><span class="btn btn--line" aria-disabled="true">チケット申込</span></div>
   </article>`;
   const d = parse(s.date);
-  return `<article class="show frame">
-    <i class="gem gem--tl"></i><i class="gem gem--br"></i>
+  return `<article class="show frame${s.soldout?" is-soldout":""}">
+    <i class="gem gem--tl"></i><i class="gem gem--br"></i>${s.soldout?`<span class="show__sold">SOLD OUT</span>`:""}
     <p class="show__date"><b>${md(d)}</b><span>${d.getFullYear()}（${day(s)}）</span></p>
     <div>
       <h3 class="show__city">${s.city}<small>${s.jp}</small></h3>
@@ -612,7 +622,7 @@ $("#shows").innerHTML = TOUR.shows.map(s => {
       <p class="show__time">${s.open?`OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra}</em>`:""}`:`<em>開場・開演時間は後日発表</em>`}</p>
     </div>
     <div class="show__links">
-      ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>`:`<span class="btn btn--line" aria-disabled="true">チケット COMING SOON</span>`}
+      ${s.soldout?`<span class="sold-btn">チケット完売御礼</span>`:s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>`:`<span class="btn btn--line" aria-disabled="true">チケット COMING SOON</span>`}
       ${s.flyer?`<button class="btn btn--line" data-flyer="${s.flyer}" data-alt="${s.jp} フライヤー">フライヤーを見る</button>`:""}
       <a class="btn btn--line" href="${s.access || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.venue)}" target="_blank" rel="noopener">会場アクセス</a>
     </div>
@@ -633,14 +643,16 @@ $("#prices").innerHTML = TOUR.prices.map(p => `<div class="price"><span class="p
   <span class="price__note">${p.note}</span><span class="price__yen">¥${p.yen}<small>+1D</small></span></div>`).join("");
 
 // KV：受付中のチケットへのボタン（最初にURLがある公演）
-const main = TOUR.shows.find(s => s.ticket);
-if (main) $("#kvCta").innerHTML = `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
-  <small>${main.venue}／TicketDive で受付中</small>`;
+const main = TOUR.shows.find(s => s.ticket && !s.soldout);
+const sold = TOUR.shows.filter(s => s.soldout);
+$("#kvCta").innerHTML = sold.map(s => `<p class="kv__sold"><b>${md(parse(s.date))} ${s.jp}</b>チケット完売御礼<small>たくさんのお申し込み、本当にありがとうございました！</small></p>`).join("") +
+  (main ? `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
+  <small>${main.venue}／TicketDive で受付中</small>` : "");
 
 // 公演別チケット
-$("#tix").innerHTML = TOUR.shows.map(s => `<li class="${s.ticket?"":"is-soon"}">
+$("#tix").innerHTML = TOUR.shows.map(s => `<li class="${s.soldout?"is-sold":s.ticket?"":"is-soon"}">
   <div class="tix__info"><span class="tix__date">${md(parse(s.date))}</span>${s.jp}<br><span class="tix__venue">${s.venue}</span></div>
-  ${s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>`:`<span class="soon">COMING SOON</span>`}
+  ${s.soldout?`<span class="sold-btn">SOLD OUT<small>完売御礼</small></span>`:s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>`:`<span class="soon">COMING SOON</span>`}
 </li>`).join("");
 
 // members
