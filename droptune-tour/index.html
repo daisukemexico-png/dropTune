@@ -178,6 +178,15 @@ a{color:inherit}
 .goods__soon{font-family:var(--script);font-size:clamp(48px,8vw,76px);color:var(--steel);line-height:1.1}
 .goods__jp{font-size:clamp(18px,2.4vw,22px);font-weight:700;letter-spacing:.3em;color:var(--steel);margin-top:6px}
 .goods__note{font-size:13px;color:var(--mute);margin-top:14px}
+.goods__img{display:block;max-width:440px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(40,70,120,.15)}
+.goods__img img{display:block;width:100%;height:auto}
+.goods__item{margin-top:26px}
+.goods__name{font-size:clamp(18px,2.6vw,22px);font-weight:700;color:var(--steel)}
+.goods__name small{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.goods__price{font-family:var(--serif);font-size:clamp(32px,5vw,40px);color:var(--steel);margin-top:4px}
+.goods__colors{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:12px;font-size:13px}
+.goods__colors li{display:flex;align-items:center;gap:6px}
+.goods__colors li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(40,70,120,.3)}
 
 /* ---------- teaser（動画） ---------- */
 .teaser{max-width:880px;margin:0 auto}
@@ -376,9 +385,17 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <div class="sec__ttl"><h2>GOODS</h2><p>ツアーグッズ</p></div>
       <div class="goods frame">
         <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
-        <p class="goods__soon">Coming Soon</p>
-        <p class="goods__jp">乞うご期待</p>
-        <p class="goods__note">ツアーグッズの情報は、決まり次第このページと公式SNSでお知らせします。</p>
+        <a class="goods__img" href="/img/goods-menu.jpg" target="_blank" rel="noopener">
+          <img src="/img/goods-menu.jpg" width="1024" height="1536" loading="lazy" alt="Goods Menu：メンバーカラーTシャツ（グッズサイン券付き）¥4,000。白・ピンク・青・黄・紫の5色">
+        </a>
+        <div class="goods__item">
+          <p class="goods__name">メンバーカラーTシャツ<small>（グッズサイン券付き）</small></p>
+          <p class="goods__price">¥4,000</p>
+          <ul class="goods__colors" aria-label="カラー">
+            <li style="--c:#FFFFFF">霜凪あお</li><li style="--c:#F6AFC8">空音くるみ</li><li style="--c:#1F4C8F">星山せな</li><li style="--c:#E9CF4A">丸知るう</li><li style="--c:#B693BE">藤咲かれん</li>
+          </ul>
+          <p class="goods__note">販売場所・販売時間などの詳細は、公式SNSでお知らせします。</p>
+        </div>
       </div>
     </div>
   </section>
