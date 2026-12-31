@@ -106,3 +106,20 @@ CREATE TABLE IF NOT EXISTS addresses (
   address TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+-- チケット購入番号（ファンがマイページで登録。1つの購入番号は1人だけ）
+CREATE TABLE IF NOT EXISTS order_claims (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  show_id TEXT NOT NULL REFERENCES shows(id),
+  order_no TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE (show_id, order_no)
+);
+-- TicketDive の購入者 CSV から取り込んだ購入番号と枚数（個人情報は保存しない）
+CREATE TABLE IF NOT EXISTS ticket_orders (
+  show_id TEXT NOT NULL REFERENCES shows(id),
+  order_no TEXT NOT NULL,
+  qty INTEGER NOT NULL,
+  imported_at INTEGER NOT NULL,
+  PRIMARY KEY (show_id, order_no)
+);

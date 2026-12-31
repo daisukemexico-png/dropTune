@@ -1,8 +1,10 @@
 // マイページ／入場記録／管理画面の共通処理
 // API は同じサイトの /api/*（Vercel が Cloudflare Workers に転送する）
 
-export async function api(path, body) {
-  const opt = body === undefined
+export async function api(path, body, method) {
+  const opt = method === "DELETE"
+    ? { method: "DELETE", credentials: "same-origin" }
+    : body === undefined
     ? { credentials: "same-origin" }
     : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   let res;

@@ -72,6 +72,19 @@
       <div id="oshiPerks"><p class="fine" style="text-align:center">読み込み中…</p></div>
     </section>
 
+    <section class="frame" id="orderBox">
+      <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
+      <h2 class="h2">Tickets<small>チケット購入番号の登録</small></h2>
+      <p class="fine" style="text-align:center;margin-bottom:14px">TicketDive の購入完了メールや購入履歴にある「購入番号」を登録してください。<br>運営が購入情報を確認すると、チケット枚数に反映されます。</p>
+      <form id="orderForm" class="order-form">
+        <label class="field"><span>公演</span><select name="show" required></select></label>
+        <label class="field"><span>購入番号</span><input name="order_no" maxlength="60" autocomplete="off" placeholder="例：A1B2C3D4" required></label>
+        <button class="btn btn--fill btn--wide">購入番号を登録</button>
+        <p class="msg" id="orderMsg" hidden></p>
+      </form>
+      <ul class="order-list" id="orderList"></ul>
+    </section>
+
     <section class="frame" id="voucherBox" hidden>
       <i class="gem gem--tl"></i><i class="gem gem--tr"></i><i class="gem gem--bl"></i><i class="gem gem--br"></i>
       <h2 class="h2">Vouchers<small>電子引換券</small></h2>
@@ -155,6 +168,22 @@ function render(me, newId) {
     ? visited.map((s) => `<li><time>${fmtDateTime(s.visited_at)}</time><span>${esc(s.label)}<br><small>${esc(s.venue)}</small></span></li>`).join("")
     : `<li class="empty">まだ入場記録はありません</li>`;
   renderOshi(me);
+  loadOrders(me);
+  $("#orderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target, msg = $("#orderMsg"), b = f.querySelector("button");
+    msg.hidden = true; b.disabled = true;
+    try {
+      await api("/orders", { show: f.show.value, order_no: f.order_no.value });
+      f.order_no.value = ""; msg.textContent = "購入番号を登録しました"; msg.hidden = false;
+      await loadOrders(me); renderOshi(me);
+    } catch (err) { msg.textContent = err.message; msg.hidden = false; }
+    finally { b.disabled = false; }
+  });
+  $("#orderList").addEventListener("click", async (e) => {
+    const b = e.target.closest(".order-del"); if (!b || !confirm("この購入番号を削除しますか？")) return;
+    try { await api(`/orders/${b.dataset.id}`, null, "DELETE"); await loadOrders(me); } catch (err) { alert(err.message); }
+  });
   $("#voucherList").addEventListener("click", (e) => { const b = e.target.closest(".vc"); if (b) openVoucher(Number(b.dataset.id)); });
   $("#addressForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -303,6 +332,20 @@ function openVoucher(id) {
     }
   });
   dlg.addEventListener("close", () => dlg.remove());
+}
+
+// ---- チケット購入番号 ----
+async function loadOrders(me) {
+  let r;
+  try { r = await api("/orders"); } catch { return; }
+  const sel = $("#orderForm").show;
+  if (!sel.options.length) sel.innerHTML = me.shows.map((s) => `<option value="${esc(s.id)}">${md(s.date)} ${esc(s.label)}</option>`).join("");
+  $("#orderList").innerHTML = r.orders.map((o) => {
+    const st = o.qty ? `<em class="is-ok">反映済み ${o.qty}枚</em>`
+      : r.imported[o.show_id] ? `<em class="is-ng">購入情報に見つかりません</em>` : `<em>確認待ち</em>`;
+    return `<li><span><small>${md(o.date)} ${esc(o.label)}</small><b>${esc(o.order_no)}</b></span>${st}
+      ${o.qty ? "" : `<button type="button" class="order-del" data-id="${o.id}" aria-label="この購入番号を消す">削除</button>`}</li>`;
+  }).join("");
 }
 
 async function saveOshi(me, oshi) {
