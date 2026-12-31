@@ -87,12 +87,14 @@ export async function logout() {
 export function renderStops(el, shows, newId) {
   el.innerHTML = shows.map((s) => {
     const on = !!s.visited_at;
-    return `<li class="stop${on ? " is-on" : ""}">
+    const open = !on && s.is_open;
+    return `<li class="stop${on ? " is-on" : ""}${open ? " is-open" : ""}">
       <div class="stop__slot">${on
         ? `<span class="stamp${s.id === newId ? " is-new" : ""}"><span><b>${md(s.date)}</b><small>ENTRY</small></span></span>`
         : esc(s.city)}</div>
       <p class="stop__city">${esc(s.city)}</p>
       <p class="stop__meta">${md(s.date)}<br>${esc(s.venue)}</p>
+      ${open ? `<span class="stop__open">本日受付中</span>` : ""}
     </li>`;
   }).join("");
 }
