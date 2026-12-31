@@ -145,7 +145,7 @@ export function applyOshi(id) {
 }
 
 // ---- 入場チケット（スタンプを押したとき／スタンプをタップしたときのポップアップ） ----
-const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg" }; // 公演ごとのフライヤーが届いたら追加
+const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg", "nagoya-0110": "/img/flyer-nagoya.jpg" }; // 公演ごとのフライヤーが届いたら追加
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 
 export function openTicket(show, name, { fresh = false, actions = true, oshi = null } = {}) {
