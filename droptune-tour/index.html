@@ -544,7 +544,8 @@ const TOUR = {
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
       open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
       ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo", soldout:true },
-    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:null },
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE",
+      ticket:"https://ticketdive.com/event/DropTune-1stTOUR-Caerublazia-Nagoya" },
     { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:null },
     { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
   ],
@@ -649,7 +650,7 @@ $("#prices").innerHTML = TOUR.prices.map(p => `<div class="price"><span class="p
 const main = TOUR.shows.find(s => s.ticket && !s.soldout);
 const sold = TOUR.shows.filter(s => s.soldout);
 $("#kvCta").innerHTML = sold.map(s => `<p class="kv__sold"><b>${md(parse(s.date))} ${s.jp}</b><span class="kv__sold-en">THANK YOU<br>SOLD OUT!!</span>チケット完売御礼<small>たくさんのお申し込み、本当にありがとうございました！</small></p>`).join("") +
-  (main ? `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
+  (main ? `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp} チケット申込</a>
   <small>${main.venue}／TicketDive で受付中</small>` : "");
 
 // 公演別チケット
