@@ -54,6 +54,28 @@
       <div id="contactList"></div>
     </section>
 
+    <section class="show-card" id="orderAdmin">
+      <h3>チケット購入番号・CSV 取り込み</h3>
+      <p class="meta">ファンがマイページで登録した購入番号と、TicketDive の購入者 CSV を照らし合わせて、チケット枚数に自動で反映します。CSV はこのブラウザの中で読み、購入番号と枚数だけをサーバーに送ります（名前やメールアドレスは送りません）。公演ごとに、最新の CSV を丸ごと取り込んでください（前回の取り込み分は置き換わります）。</p>
+      <div class="ord-row">
+        <label class="meta">公演 <select id="ordShow"></select></label>
+        <label class="btn btn--sm btn--line ord-file">CSV ファイルを選ぶ<input type="file" id="ordFile" accept=".csv,text/csv" hidden></label>
+        <span class="meta" id="ordFileName"></span>
+      </div>
+      <div id="ordMap" hidden>
+        <div class="ord-row">
+          <label class="meta">購入番号の列 <select id="ordNoCol"></select></label>
+          <label class="meta">枚数の列 <select id="ordQtyCol"></select></label>
+        </div>
+        <p class="meta" id="ordPreview"></p>
+        <div style="overflow:auto"><table class="tbl" id="ordSample"></table></div>
+        <div class="ord-row"><button type="button" class="btn btn--sm btn--fill" id="ordImport">この内容で取り込む</button></div>
+      </div>
+      <p class="msg is-ok" id="ordResult" hidden></p>
+      <p class="meta" id="ordStatus" style="margin-top:12px"></p>
+      <div class="adm-members"><table class="tbl" id="ordClaims"></table></div>
+    </section>
+
     <section class="show-card">
       <h3>チケット購入枚数</h3>
       <p class="meta">ファンをニックネームかメールアドレスで探して、公演ごとの購入枚数を入れてください。合計の枚数で限定特典が見られるようになります。</p>
@@ -396,6 +418,96 @@ $("#opkList").addEventListener("submit", async (e) => {
   } catch (err) { alert(err.message); }
 });
 
+// ---- チケット購入番号・CSV 取り込み ----
+let ORD = { header: [], rows: [] };
+// CSV を1行ずつ配列にする（"..." の中のカンマ・改行・"" に対応）
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = ""; if (row.some((c) => c.trim() !== "")) rows.push(row); row = [];
+    } else cell += ch;
+  }
+  row.push(cell); if (row.some((c) => c.trim() !== "")) rows.push(row);
+  return rows;
+}
+// 文字コードは UTF-8 を試し、文字化けしたら Shift_JIS で読み直す
+async function readCsvFile(file) {
+  const buf = await file.arrayBuffer();
+  let t = new TextDecoder("utf-8").decode(buf);
+  if (t.includes("\ufffd")) t = new TextDecoder("shift_jis").decode(buf);
+  return parseCsv(t.replace(/^\ufeff/, ""));
+}
+const guessCol = (header, words) => header.findIndex((h) => words.some((w) => h.replace(/\s/g, "").toLowerCase().includes(w)));
+function ordOrders() {
+  const ni = Number($("#ordNoCol").value), qi = $("#ordQtyCol").value;
+  return ORD.rows.map((r) => ({ no: (r[ni] || "").trim(), qty: qi === "row" ? 1 : parseInt(String(r[Number(qi)] || "").normalize("NFKC").replace(/[^0-9]/g, ""), 10) }))
+    .filter((o) => o.no && Number.isInteger(o.qty));
+}
+function renderOrdPreview() {
+  const list = ordOrders(), nos = new Set(list.map((o) => o.no));
+  $("#ordPreview").textContent = `${ORD.rows.length} 行を読み込みました → 購入番号 ${nos.size} 件・チケット ${list.reduce((a, o) => a + o.qty, 0)} 枚として取り込みます。`;
+  const ni = Number($("#ordNoCol").value), qi = $("#ordQtyCol").value;
+  $("#ordSample").innerHTML = `<tr><th>購入番号</th><th>枚数</th></tr>` + ORD.rows.slice(0, 3).map((r) =>
+    `<tr><td>${esc(r[ni] || "")}</td><td>${qi === "row" ? 1 : esc(r[Number(qi)] || "")}</td></tr>`).join("") + (ORD.rows.length > 3 ? `<tr><td colspan="2" class="meta">ほか ${ORD.rows.length - 3} 行</td></tr>` : "");
+}
+$("#ordFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  $("#ordResult").hidden = true;
+  const rows = await readCsvFile(file);
+  if (rows.length < 2) return alert("CSV にデータがありません");
+  ORD = { header: rows[0].map((h) => h.trim()), rows: rows.slice(1) };
+  $("#ordFileName").textContent = file.name;
+  const opts = ORD.header.map((h, i) => `<option value="${i}">${esc(h || `${i + 1}列目`)}</option>`).join("");
+  $("#ordNoCol").innerHTML = opts;
+  $("#ordQtyCol").innerHTML = `<option value="row">（列なし：1行＝1枚）</option>` + opts;
+  const n = guessCol(ORD.header, ["購入番号", "申込番号", "注文番号", "予約番号", "受付番号", "order", "番号"]);
+  const q = guessCol(ORD.header, ["枚数", "数量", "購入数", "qty", "quantity", "count"]);
+  $("#ordNoCol").value = String(n >= 0 ? n : 0);
+  $("#ordQtyCol").value = q >= 0 ? String(q) : "row";
+  $("#ordMap").hidden = false;
+  renderOrdPreview();
+  e.target.value = "";
+});
+$("#ordNoCol").addEventListener("change", renderOrdPreview);
+$("#ordQtyCol").addEventListener("change", renderOrdPreview);
+$("#ordImport").addEventListener("click", async () => {
+  const orders = ordOrders(), show = $("#ordShow");
+  if (!orders.length) return alert("購入番号と枚数を読み取れませんでした。列の選び方を確かめてください");
+  if (!confirm(`${show.options[show.selectedIndex].text} の購入情報として ${orders.length} 行を取り込みます。前回の取り込み分は置き換わります。よろしいですか？`)) return;
+  const b = $("#ordImport"); b.disabled = true;
+  try {
+    const r = await api("/admin/orders/import", { show: show.value, orders });
+    $("#ordResult").textContent = `取り込みました：購入番号 ${r.orders} 件・チケット ${r.tickets} 枚。登録された購入番号 ${r.claims} 件のうち ${r.matched} 件が一致し、${r.users} 人の枚数を更新しました。`;
+    $("#ordResult").hidden = false; $("#ordMap").hidden = true; ORD = { header: [], rows: [] };
+    await loadOrdersAdmin();
+  } catch (err) { alert(err.message); } finally { b.disabled = false; }
+});
+async function loadOrdersAdmin() {
+  const show = $("#ordShow").value; if (!show) return;
+  const { claims, imported } = await api(`/admin/orders?show=${encodeURIComponent(show)}`);
+  const ok = claims.filter((c) => c.qty).length;
+  $("#ordStatus").textContent = (imported.at ? `最終取り込み ${fmtDateTime(imported.at)}（購入番号 ${imported.orders} 件・${imported.tickets} 枚）` : "まだ CSV を取り込んでいません") +
+    `／ファンが登録した購入番号 ${claims.length} 件（一致 ${ok} 件）`;
+  $("#ordClaims").innerHTML = claims.length ? `<tr><th>登録日時</th><th>ニックネーム</th><th>購入番号</th><th>状態</th><th></th></tr>` + claims.map((c) => `<tr>
+    <td>${fmtDateTime(c.created_at)}</td><td>${esc(c.name)}${c.is_admin ? ' <span class="adm-contact__tag">管理者</span>' : ""}</td><td>${esc(c.order_no)}</td>
+    <td>${c.qty ? `<b>一致 ${c.qty}枚</b>` : imported.at ? '<span style="color:#c2410c">見つからない</span>' : '<span class="meta">確認待ち</span>'}</td>
+    <td><button class="btn btn--sm btn--line" data-del="${c.id}">削除</button></td></tr>`).join("") : '<tr><td class="meta">登録された購入番号はまだありません</td></tr>';
+}
+$("#ordShow").addEventListener("change", () => { $("#ordResult").hidden = true; loadOrdersAdmin(); });
+$("#ordClaims").addEventListener("click", async (e) => {
+  const id = e.target.dataset.del; if (!id) return;
+  if (!confirm("この購入番号の登録を削除しますか？（このファンのこの公演のチケット枚数も、残りの購入番号の分だけになります）")) return;
+  try { await api(`/admin/orders/${id}`, null, "DELETE"); await loadOrdersAdmin(); } catch (err) { alert(err.message); }
+});
+
 // ---- 特典の引換状況 ----
 let VCS = [];
 const vcStatus = (v) => v.kind === "mail"
@@ -563,6 +675,8 @@ $("#reset").addEventListener("submit", async (e) => {
     await load();
     await loadPerks();
     await loadOshiPerksAdmin();
+    $("#ordShow").innerHTML = (await api("/admin/shows")).shows.map((s) => `<option value="${esc(s.id)}">${md(s.date)} ${esc(s.label)}</option>`).join("");
+    await loadOrdersAdmin();
     await loadVouchersAdmin();
     await loadContacts();
     await loadAdmins();

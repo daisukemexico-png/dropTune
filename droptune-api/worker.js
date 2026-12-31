@@ -96,6 +96,24 @@ async function syncVouchers(env, userId = 0) {
 // 日付（YYYY-MM-DD）→ その日の 23:59:59（日本時間）のミリ秒
 const endOfDayJst = (d) => Date.parse(`${d}T23:59:59+09:00`);
 
+// 購入番号：全角半角・大文字小文字・空白・ハイフンの違いを無視してそろえる
+const orderKey = (n) => String(n ?? "").normalize("NFKC").toUpperCase().replace(/[\s\-‐－ー−_#＃]/g, "");
+// 購入番号が登録されている人の、その公演のチケット枚数を「一致した購入番号の枚数の合計」にする
+async function applyOrders(env, showId, userIds = null) {
+  const where = userIds ? `AND c.user_id IN (${userIds.map(() => "?").join(",")})` : "";
+  const { results } = await env.DB.prepare(
+    `SELECT c.user_id, COALESCE(SUM(o.qty), 0) AS n FROM order_claims c
+       LEFT JOIN ticket_orders o ON o.show_id = c.show_id AND o.order_no = c.order_no
+      WHERE c.show_id = ? ${where} GROUP BY c.user_id`
+  ).bind(showId, ...(userIds || [])).all();
+  const stmts = results.map((r) => env.DB.prepare(
+    "INSERT INTO tickets (user_id, show_id, count) VALUES (?, ?, ?) ON CONFLICT(user_id, show_id) DO UPDATE SET count = excluded.count"
+  ).bind(r.user_id, showId, r.n));
+  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  for (const r of results) await syncVouchers(env, r.user_id);
+  return results.length;
+}
+
 // ログイン名：ニックネームを全角半角・大文字小文字・空白の違いを無視した形にそろえる
 const loginKey = (n) => String(n).normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 const realEmail = (e) => (String(e || "").includes("@") ? e : "");
@@ -260,6 +278,44 @@ async function handle(req, env) {
       oshi: user.oshi, title: st.title, show: st.show, showLabel: st.showLabel, tickets: t.n,
       groups: ids.map((id) => ({ oshi: id, perks: results.filter((p) => p.oshi === id).map(({ tier, text, kind, expires_at }) => ({ tier, text, kind, expires_at })) })),
     });
+  }
+
+  // ---- チケット購入番号（ファンが登録 → 運営が取り込んだ CSV と一致したら枚数に反映） ----
+  if (path === "/api/orders" && method === "GET") {
+    if (!user) return fail("ログインしてください", 401);
+    const { results } = await env.DB.prepare(
+      `SELECT c.id, c.show_id, c.order_no, c.created_at, o.qty, s.label, s.date
+         FROM order_claims c JOIN shows s ON s.id = c.show_id
+         LEFT JOIN ticket_orders o ON o.show_id = c.show_id AND o.order_no = c.order_no
+        WHERE c.user_id = ? ORDER BY s.sort, c.id`
+    ).bind(user.id).all();
+    const imported = await env.DB.prepare("SELECT show_id, MAX(imported_at) AS at FROM ticket_orders GROUP BY show_id").all();
+    return json({ orders: results, imported: Object.fromEntries(imported.results.map((r) => [r.show_id, r.at])) });
+  }
+  if (path === "/api/orders" && method === "POST") {
+    if (!user) return fail("ログインしてください", 401);
+    if (await limited(env, "order:" + user.id, 20)) return fail("登録が続いています。しばらく時間をおいてからお試しください", 429);
+    const { show = "", order_no = "" } = await readBody(req);
+    const no = orderKey(order_no);
+    if (!/^[0-9A-Z]{4,40}$/.test(no)) return fail("購入番号を正しく入力してください（英数字）");
+    if (!(await env.DB.prepare("SELECT 1 FROM shows WHERE id = ?").bind(String(show)).first())) return fail("公演を選んでください");
+    const mine = await env.DB.prepare("SELECT COUNT(*) AS n FROM order_claims WHERE user_id = ? AND show_id = ?").bind(user.id, show).first();
+    if (mine.n >= 10) return fail("1つの公演に登録できる購入番号は10件までです");
+    const taken = await env.DB.prepare("SELECT user_id FROM order_claims WHERE show_id = ? AND order_no = ?").bind(show, no).first();
+    if (taken) return fail(taken.user_id === user.id ? "この購入番号はすでに登録済みです" : "この購入番号はほかのアカウントで登録されています。心当たりがない場合はお問い合わせください", 409);
+    await env.DB.prepare("INSERT INTO order_claims (user_id, show_id, order_no, created_at) VALUES (?, ?, ?, ?)").bind(user.id, show, no, Date.now()).run();
+    await applyOrders(env, show, [user.id]);
+    return json({ ok: true });
+  }
+  const om = path.match(/^\/api\/orders\/(\d+)$/);
+  if (om && method === "DELETE") {
+    if (!user) return fail("ログインしてください", 401);
+    const c = await env.DB.prepare("SELECT c.show_id, o.qty FROM order_claims c LEFT JOIN ticket_orders o ON o.show_id = c.show_id AND o.order_no = c.order_no WHERE c.id = ? AND c.user_id = ?").bind(Number(om[1]), user.id).first();
+    if (!c) return fail("見つかりません", 404);
+    if (c.qty) return fail("枚数に反映済みの購入番号は削除できません。お問い合わせください");
+    await env.DB.prepare("DELETE FROM order_claims WHERE id = ?").bind(Number(om[1])).run();
+    await applyOrders(env, c.show_id, [user.id]);
+    return json({ ok: true });
   }
 
   // ---- 電子引換券とお届け先 ----
@@ -476,6 +532,50 @@ async function handle(req, env) {
                            AND vouchers.oshi = ? AND vouchers.used_at IS NULL AND vouchers.shipped_at IS NULL`).bind(oshi),
       ]);
       await syncVouchers(env);
+      return json({ ok: true });
+    }
+    // TicketDive の CSV から取り込んだ購入番号と枚数（ブラウザで購入番号と枚数だけ取り出して送る）
+    if (path === "/api/admin/orders/import" && method === "POST") {
+      const { show = "", orders = [], replace = true } = await readBody(req);
+      if (!(await env.DB.prepare("SELECT 1 FROM shows WHERE id = ?").bind(String(show)).first())) return fail("公演を選んでください");
+      if (!Array.isArray(orders) || !orders.length || orders.length > 5000) return fail("取り込む購入番号がありません（5000件まで）");
+      const map = new Map();
+      for (const o of orders) {
+        const no = orderKey(o?.no), q = Number(o?.qty);
+        if (!/^[0-9A-Z]{1,40}$/.test(no) || !Number.isInteger(q) || q < 0 || q > 999) continue;
+        map.set(no, (map.get(no) || 0) + q);
+      }
+      if (!map.size) return fail("購入番号と枚数を読み取れませんでした。列の選び方を確かめてください");
+      const now = Date.now();
+      const stmts = [...map].map(([no, q]) => env.DB.prepare(
+        "INSERT INTO ticket_orders (show_id, order_no, qty, imported_at) VALUES (?, ?, ?, ?) ON CONFLICT(show_id, order_no) DO UPDATE SET qty = excluded.qty, imported_at = excluded.imported_at"
+      ).bind(show, no, q, now));
+      if (replace) await env.DB.prepare("DELETE FROM ticket_orders WHERE show_id = ?").bind(show).run();
+      for (let i = 0; i < stmts.length; i += 100) await env.DB.batch(stmts.slice(i, i + 100));
+      const users = await applyOrders(env, show);
+      const m2 = await env.DB.prepare(
+        "SELECT COUNT(*) AS claims, SUM(CASE WHEN o.order_no IS NOT NULL THEN 1 ELSE 0 END) AS matched FROM order_claims c LEFT JOIN ticket_orders o ON o.show_id = c.show_id AND o.order_no = c.order_no WHERE c.show_id = ?"
+      ).bind(show).first();
+      return json({ ok: true, orders: map.size, tickets: [...map.values()].reduce((a, b) => a + b, 0), users, claims: m2.claims, matched: m2.matched || 0 });
+    }
+    if (path === "/api/admin/orders" && method === "GET") {
+      const show = url.searchParams.get("show") || "";
+      const { results } = await env.DB.prepare(
+        `SELECT c.id, c.order_no, c.created_at, o.qty, u.id AS user_id, u.name, u.is_admin
+           FROM order_claims c JOIN users u ON u.id = c.user_id
+           LEFT JOIN ticket_orders o ON o.show_id = c.show_id AND o.order_no = c.order_no
+          WHERE c.show_id = ? ORDER BY c.created_at DESC LIMIT 5000`
+      ).bind(show).all();
+      const t = await env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(qty), 0) AS q, MAX(imported_at) AS at FROM ticket_orders WHERE show_id = ?").bind(show).first();
+      return json({ claims: results, imported: { orders: t.n, tickets: t.q, at: t.at } });
+    }
+    if ((m = path.match(/^\/api\/admin\/orders\/(\d+)$/)) && method === "DELETE") {
+      const c = await env.DB.prepare("SELECT show_id, user_id FROM order_claims WHERE id = ?").bind(Number(m[1])).first();
+      if (!c) return fail("見つかりません", 404);
+      await env.DB.prepare("DELETE FROM order_claims WHERE id = ?").bind(Number(m[1])).run();
+      const left = await env.DB.prepare("SELECT 1 FROM order_claims WHERE user_id = ? AND show_id = ?").bind(c.user_id, c.show_id).first();
+      if (left) await applyOrders(env, c.show_id, [c.user_id]);
+      else { await env.DB.prepare("UPDATE tickets SET count = 0 WHERE user_id = ? AND show_id = ?").bind(c.user_id, c.show_id).run(); await syncVouchers(env, c.user_id); }
       return json({ ok: true });
     }
     // 電子引換券の一覧（誰がどの特典を使ったか／郵送の送り先）

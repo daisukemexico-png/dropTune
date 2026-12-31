@@ -121,6 +121,7 @@ a{color:inherit}
 .show__date{font-family:var(--serif);color:var(--steel);line-height:1.1;text-align:center}
 .show__date b{display:block;font-size:46px;font-weight:500}
 .show__date span{font-family:var(--jp);font-size:13px;color:var(--mute)}
+.show__guest{font-size:13px;color:var(--mute);margin-top:4px}
 .show__date .tba{font-size:22px;letter-spacing:.06em;display:block;padding:8px 0}
 .show__city{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:.12em;color:var(--steel);line-height:1.3}
 .show__city small{font-family:var(--jp);font-size:13px;font-weight:600;color:var(--mute);margin-left:12px;letter-spacing:.05em}
@@ -544,7 +545,9 @@ const TOUR = {
     { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
       open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
       ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo", soldout:true },
-    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"RADNINE", ticket:null },
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"名古屋RADNINE",
+      open:"18:10", start:"18:40", extra:"特典会 20:10", guest:"O.G. 姫翠桃菜", flyer:"img/flyer-nagoya.jpg",
+      ticket:"https://ticketdive.com/event/DropTune-1stTOUR-Caerublazia-Nagoya" },
     { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:null },
     { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
   ],
@@ -623,6 +626,7 @@ $("#shows").innerHTML = TOUR.shows.map(s => {
       <h3 class="show__city">${s.city}<small>${s.jp}</small></h3>
       <p class="show__venue">${s.venue}</p>
       <p class="show__time">${s.open?`OPEN ${s.open} / START ${s.start}${s.extra?` / <em>${s.extra}</em>`:""}`:`<em>開場・開演時間は後日発表</em>`}</p>
+      ${s.guest?`<p class="show__guest">${s.guest}</p>`:""}
     </div>
     <div class="show__links">
       ${s.soldout?`<span class="sold-btn">THANK YOU SOLD OUT!!<small>チケット完売御礼</small></span>`:s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">チケット申込</a>`:`<span class="btn btn--line" aria-disabled="true">チケット COMING SOON</span>`}
@@ -649,7 +653,7 @@ $("#prices").innerHTML = TOUR.prices.map(p => `<div class="price"><span class="p
 const main = TOUR.shows.find(s => s.ticket && !s.soldout);
 const sold = TOUR.shows.filter(s => s.soldout);
 $("#kvCta").innerHTML = sold.map(s => `<p class="kv__sold"><b>${md(parse(s.date))} ${s.jp}</b><span class="kv__sold-en">THANK YOU<br>SOLD OUT!!</span>チケット完売御礼<small>たくさんのお申し込み、本当にありがとうございました！</small></p>`).join("") +
-  (main ? `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp}のチケットを申し込む</a>
+  (main ? `<a class="btn btn--fill" href="${main.ticket}" target="_blank" rel="noopener">${md(parse(main.date))} ${main.jp} チケット申込</a>
   <small>${main.venue}／TicketDive で受付中</small>` : "");
 
 // 公演別チケット

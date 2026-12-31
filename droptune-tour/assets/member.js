@@ -1,8 +1,10 @@
 // マイページ／入場記録／管理画面の共通処理
 // API は同じサイトの /api/*（Vercel が Cloudflare Workers に転送する）
 
-export async function api(path, body) {
-  const opt = body === undefined
+export async function api(path, body, method) {
+  const opt = method === "DELETE"
+    ? { method: "DELETE", credentials: "same-origin" }
+    : body === undefined
     ? { credentials: "same-origin" }
     : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   let res;
@@ -143,7 +145,7 @@ export function applyOshi(id) {
 }
 
 // ---- 入場チケット（スタンプを押したとき／スタンプをタップしたときのポップアップ） ----
-const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg" }; // 公演ごとのフライヤーが届いたら追加
+const TICKET_ART = { "tokyo-1231": "/img/flyer-tokyo.jpg", "nagoya-0110": "/img/flyer-nagoya.jpg" }; // 公演ごとのフライヤーが届いたら追加
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
 
 export function openTicket(show, name, { fresh = false, actions = true, oshi = null } = {}) {
