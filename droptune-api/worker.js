@@ -115,14 +115,14 @@ async function showsWithVisits(env, userId) {
   const u = await env.DB.prepare("SELECT is_admin FROM users WHERE id = ?").bind(userId).first();
   const demo = u && u.is_admin ? 1 : 0;
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.label, s.city, s.venue, s.date, v.at AS visited_at,
+    `SELECT s.id, s.label, s.city, s.venue, s.date, v.at AS visited_at, (s.opens_at <= ?3 AND ?3 <= s.closes_at) AS is_open,
             CASE WHEN v.at IS NULL OR ?2 = 1 THEN NULL
                  ELSE (SELECT COUNT(*) FROM visits v2 JOIN users u2 ON u2.id = v2.user_id
                         WHERE v2.show_id = s.id AND v2.at <= v.at AND u2.is_admin = 0) END AS entry_no
        FROM shows s LEFT JOIN visits v ON v.show_id = s.id AND v.user_id = ?1
       ORDER BY s.sort`
-  ).bind(userId, demo).all();
-  return results.map((r) => ({ ...r, demo: !!(demo && r.visited_at) }));
+  ).bind(userId, demo, Date.now()).all();
+  return results.map((r) => ({ ...r, is_open: !!r.is_open, demo: !!(demo && r.visited_at) }));
 }
 
 async function ticketTotal(env, userId) {
