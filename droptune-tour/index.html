@@ -133,6 +133,9 @@ a{color:inherit}
 .show__time em{font-style:normal;font-family:var(--jp);font-size:13px}
 .show__links{display:flex;flex-direction:column;gap:8px;min-width:160px}
 .show.is-tba{opacity:.75}
+.show.is-tba:has(.show__added){opacity:1}
+.show__added{display:inline-block;margin:0 0 6px;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.08em;color:#fff;background:linear-gradient(90deg,#7CC3F0,#4F7BD9)}
+.tix__info .show__added{margin:0 0 0 8px;padding:2px 9px;font-size:11px;vertical-align:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--jp);font-size:14px;font-weight:700;text-decoration:none;
   padding:11px 20px;border-radius:99px;border:1px solid var(--steel);color:var(--steel);background:#fff;transition:background .2s,color .2s;cursor:pointer}
 .btn--fill{background:var(--steel);color:#fff}
@@ -166,6 +169,7 @@ a{color:inherit}
 .tix li{display:flex;align-items:center;gap:16px;padding:14px 18px;background:#fff;border:1px solid var(--silver)}
 .tix__info{flex:1;line-height:1.5}
 .tix__date{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--steel);margin-right:8px}
+.tix__date.is-tba{font-family:inherit;font-size:13px;letter-spacing:.06em}
 .tix__venue{font-size:13px;color:var(--mute)}
 .tix .btn{padding:9px 16px;font-size:13px;white-space:nowrap}
 .tix li.is-soon{background:rgba(255,255,255,.55)}
@@ -346,7 +350,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
       <div class="sec__ttl"><h2>SCHEDULE</h2><p>公演スケジュール</p></div>
 
       <div class="route" aria-hidden="true">
-        <svg viewBox="0 0 900 290" id="route">
+        <svg viewBox="0 0 900 330" id="route">
           <defs>
             <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="900" y1="0" x2="0" y2="0">
               <stop offset="0" stop-color="#BFDDF1"/><stop offset="1" stop-color="#2B86C9"/>
@@ -546,14 +550,16 @@ const TOUR = {
   lastUpdate: "2026.12.14",
   shareText: "彗星♪dropTune 1st TOUR -Caerublazia- 東名阪ツアー開催！",
   shows: [
-    { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha",
+    { city:"TOKYO", jp:"東京公演", date:"2026-12-31", dayLabel:"木・祝", venue:"赤羽 ReNY alpha", map:[600,230],
       open:"15:00", start:"15:30", extra:"特典会 16:15", flyer:"img/flyer-tokyo.jpg",
       ticket:"https://ticketdive.com/event/dorochun1stTOUR-tokyo", soldout:true },
-    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"名古屋RADNINE",
+    { city:"NAGOYA", jp:"名古屋公演", date:"2027-01-10", venue:"名古屋RADNINE", map:[370,215],
       open:"18:10", start:"18:40", extra:"特典会 20:10", guest:"O.G. 姫翠桃菜", flyer:"img/flyer-nagoya.jpg",
       ticket:"https://ticketdive.com/event/DropTune-1stTOUR-Caerublazia-Nagoya" },
-    { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", ticket:null },
-    { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", ticket:null },
+    { city:"OSAKA",  jp:"大阪公演",   date:"2027-02-06", venue:"OsakaRUIDO", map:[130,215], ticket:null },
+    { city:"GUNMA", jp:"群馬公演", date:null, added:true, venue:"", map:[500,95], ticket:null },
+    { city:"HOKKAIDO", jp:"北海道公演", date:null, added:true, venue:"", map:[730,50], ticket:null },
+    { city:"TOKYO", jp:"東京ファイナル公演", date:"2027-03-21", venue:"渋谷音楽堂", map:[770,175], ticket:null },
   ],
   prices: [
     { tag:"VIP",  note:"", yen:"7,000" },
@@ -613,13 +619,13 @@ $("#lastUpdate").textContent = TOUR.lastUpdate;
 // KV dates
 $("#kvDates").innerHTML = TOUR.shows.map(s => s.date
   ? `<li><b>${md(parse(s.date))}</b><span>${s.jp.replace("公演","")}（${day(s)}）</span></li>`
-  : `<li class="tba"><b>COMING SOON</b><span>${s.jp.replace("公演","")}</span></li>`).join("");
+  : `<li class="tba"><b>${s.added?"追加公演":"COMING SOON"}</b><span>${s.jp.replace("公演","")}</span></li>`).join("");
 
 // schedule cards
 $("#shows").innerHTML = TOUR.shows.map(s => {
   if (!s.date) return `<article class="show frame is-tba">
     <p class="show__date"><span class="tba">COMING<br>SOON</span></p>
-    <div><h3 class="show__city">${s.city}<small>${s.jp}</small></h3><p class="show__time"><em>日程・会場は後日発表</em></p></div>
+    <div>${s.added?`<span class="show__added">追加公演決定</span>`:""}<h3 class="show__city">${s.city}<small>${s.jp}</small></h3><p class="show__time"><em>日程・会場は後日発表</em></p></div>
     <div class="show__links"><span class="btn btn--line" aria-disabled="true">チケット申込</span></div>
   </article>`;
   const d = parse(s.date);
@@ -662,7 +668,7 @@ $("#kvCta").innerHTML = sold.map(s => `<p class="kv__sold"><b>${md(parse(s.date)
 
 // 公演別チケット
 $("#tix").innerHTML = TOUR.shows.map(s => `<li class="${s.soldout?"is-sold":s.ticket?"":"is-soon"}">
-  <div class="tix__info"><span class="tix__date">${md(parse(s.date))}</span>${s.jp}<br><span class="tix__venue">${s.venue}</span></div>
+  <div class="tix__info">${s.date?`<span class="tix__date">${md(parse(s.date))}</span>`:`<span class="tix__date is-tba">日程未定</span>`}${s.jp}${s.added?`<span class="show__added">追加公演</span>`:""}<br><span class="tix__venue">${s.venue||"会場は後日発表"}</span></div>
   ${s.soldout?`<span class="sold-btn">THANK YOU<br>SOLD OUT!!<small>完売御礼</small></span>`:s.ticket?`<a class="btn btn--fill" href="${s.ticket}" target="_blank" rel="noopener">TicketDive で申し込む</a>`:`<span class="soon">COMING SOON</span>`}
 </li>`).join("");
 
@@ -733,10 +739,7 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
 
 /* ---------- SCHEDULE: 彗星が公演順に都市をたどる ---------- */
 (function route(){
-  const X = { TOKYO:630, NAGOYA:400, OSAKA:150 }, Y = { TOKYO:175, NAGOYA:150, OSAKA:150 };
-  const seen = {};
-  const pts = TOUR.shows.map(s => { const n = seen[s.city] = (seen[s.city]||0) + 1;   // 同じ都市2回目は少し北東にずらす
-    return { x:(X[s.city]??450) + (n-1)*180, y:(Y[s.city]??150) - (n-1)*85, s }; });
+  const pts = TOUR.shows.map((s,i) => ({ x:s.map?.[0] ?? 100 + i*140, y:s.map?.[1] ?? 160, s }));
   let d = `M 900 0 Q ${pts[0].x+60} ${pts[0].y-120} ${pts[0].x} ${pts[0].y}`;
   for (let i=1;i<pts.length;i++){
     const a = pts[i-1], b = pts[i];
@@ -747,7 +750,7 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
   const todayJst = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
   const star = (x,y,R=17,r=7.2) => `<polygon class="route__star" points="${Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5, q=k%2?r:R; return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`;}).join(" ")}"/>`;
   $("#routePoints").innerHTML = pts.map((p,i) => `${p.s.date && p.s.date < todayJst ? star(p.x,p.y) : `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>`}
-      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):"COMING SOON"}${i===pts.length-1?" FINAL":""}</text>
+      <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):p.s.added?"追加公演":"COMING SOON"}${i===pts.length-1?" FINAL":""}</text>
       <text class="route__city" x="${p.x}" y="${p.y+62}" text-anchor="middle">${p.s.city}</text>`).join("");
   const path = $("#routePath"), head = $("#routeHead"), L = path.getTotalLength();
   const place = e => { const pt = path.getPointAtLength(L*e); head.setAttribute("cx",pt.x); head.setAttribute("cy",pt.y); };
