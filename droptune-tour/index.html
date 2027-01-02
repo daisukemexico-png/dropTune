@@ -113,6 +113,9 @@ a{color:inherit}
 .route__dot{fill:#fff;stroke:var(--steel);stroke-width:1.5}
 .route__city{font-family:var(--serif);font-size:20px;font-weight:600;fill:var(--steel);letter-spacing:.1em}
 .route__no{font-family:var(--serif);font-size:15px;fill:var(--mute)}
+.route__star{fill:url(#starFill);stroke:#fff;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #7CC3F0);transform-box:fill-box;transform-origin:center;animation:starTwinkle 3.2s ease-in-out infinite}
+@keyframes starTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.route__star{animation:none}}
 .route__head{fill:#fff;filter:drop-shadow(0 0 4px #7CC3F0) drop-shadow(0 0 10px var(--sapphire))}
 
 /* ---------- schedule cards ---------- */
@@ -349,6 +352,7 @@ dialog img{width:100%;max-height:86vh;object-fit:contain}
               <stop offset="0" stop-color="#BFDDF1"/><stop offset="1" stop-color="#2B86C9"/>
             </linearGradient>
           </defs>
+          <defs><linearGradient id="starFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6F4FF"/><stop offset=".55" stop-color="#7CC3F0"/><stop offset="1" stop-color="#4F7BD9"/></linearGradient></defs>
           <path class="route__guide" id="routeGuide"/>
           <path class="route__path" id="routePath"/>
           <g id="routePoints"></g>
@@ -739,7 +743,10 @@ addEventListener("scroll", onScroll, {passive:true}); onScroll();
     d += ` Q ${(a.x+b.x)/2} ${Math.min(a.y,b.y) + (i%2 ? 90 : -110)} ${b.x} ${b.y}`;
   }
   $("#routePath").setAttribute("d", d); $("#routeGuide").setAttribute("d", d);
-  $("#routePoints").innerHTML = pts.map((p,i) => `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>
+  // 公演日が過ぎた（日本時間で翌日以降）公演は、丸の代わりに星を置く
+  const todayJst = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
+  const star = (x,y,R=17,r=7.2) => `<polygon class="route__star" points="${Array.from({length:10},(_,k)=>{const a=-Math.PI/2+k*Math.PI/5, q=k%2?r:R; return `${(x+q*Math.cos(a)).toFixed(1)},${(y+q*Math.sin(a)).toFixed(1)}`;}).join(" ")}"/>`;
+  $("#routePoints").innerHTML = pts.map((p,i) => `${p.s.date && p.s.date < todayJst ? star(p.x,p.y) : `<circle class="route__dot" cx="${p.x}" cy="${p.y}" r="5"/>`}
       <text class="route__no" x="${p.x}" y="${p.y+34}" text-anchor="middle">${p.s.date?md(parse(p.s.date)):"COMING SOON"}${i===pts.length-1?" FINAL":""}</text>
       <text class="route__city" x="${p.x}" y="${p.y+62}" text-anchor="middle">${p.s.city}</text>`).join("");
   const path = $("#routePath"), head = $("#routeHead"), L = path.getTotalLength();
